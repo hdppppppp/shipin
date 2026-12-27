@@ -72,8 +72,9 @@ jobs:
       - name: Install media dependencies
         if: steps.film.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends fonts-arphic-ukai fonts-noto-cjk ffmpeg
+          if ! command -v ffmpeg || ! command -v ffprobe; then media=ffmpeg; else media=; fi
+          sudo timeout 80 apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=12 -o Acquire::http::Timeout=12 update -qq || true
+          sudo timeout 160 apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=15 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends fonts-arphic-ukai fonts-noto-cjk $media
           python -m pip install -q -r scripts/requirements-voice.txt Pillow==12.1.0 opencv-python-headless==4.12.0.88
           mkdir -p build/final build/check
           python scripts/story.py "stories/$EP.txt" build/lines.json
@@ -108,4 +109,4 @@ jobs:
           name: proof-${{ matrix.episode }}
           path: build/check/
           if-no-files-found: error
-          retention-days: 5
+          retention-days: 14

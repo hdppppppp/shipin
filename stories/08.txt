@@ -23,7 +23,7 @@
 那天，我故意走得很慢。|yard me.umbrella.happy|time=rain drift=90
 看着低年级的小孩抱着脑袋，/从我身边跑过去。|yard girl.run.sad me.umbrella.happy pink.run.sad|time=rain fx=step
 心里有一种说不出来的*舒服*。|yard me.umbrella.happy|time=rain focus=me gap=0.55
-就在这时候，/校长宣布了一件事。|stage teacher.hold.neutral.mic|title=全校大会
+就在这时候，/校长宣布了一件事。|stage principal.hold.neutral.mic|title=全校大会
 从下周一开始，/所有年级都可以打伞了。|note 新校规~下雨天~全校都能打伞|kind=list fx=page
 一年级的小朋友高兴得跳了起来。|class pink.clap.happy mint.wave.happy white.clap.happy|title=一年级 fx=clap
 我们班却*炸开了锅*。|room talk me.sit.surprise girl.raise.angry boy.point.angry|title=六年级

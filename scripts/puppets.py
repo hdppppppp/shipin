@@ -30,6 +30,8 @@ NAVY = '#33405b'
 GOLD = '#f4bd41'
 # skin, hair, top, haircut
 CAST = {
+    'principal': ('#e7ae80','#68605c','#425a55','part'),
+    'cook':    ('#e6ab7e','#413239','#c65d4a','lowbun'),
     'me':      ('#f0ae7d','#392226','#d99922','wave'),
     'fat':     ('#efb587','#402726','#b66b3f','bowl'),
     'girl':    ('#f1bc95','#332225','#328672','braids'),
@@ -295,6 +297,10 @@ def _face(p,person,skin,hair,cut,mood,pose,ph):
         if cut=='bun':
             p.dot(-16,-245,5,'#fabd6d')
             p.dot(-9,-249,4,'#e98565')
+    if person=='cook':
+        p.rect(-43,-249,43,-222,'#fff8dc',6)
+        for j in (-1,0,1):p.dot(26*j,-248,20,'#fff9e6')
+        p.rect(-41,-230,41,-227,'#e3d2ab')
     if cut=='cap':
         p.rect(-43,-255,43,-225,'#3d5472',10)
         p.rect(-46,-232,46,-221,'#2a3448',5)
@@ -307,7 +313,7 @@ def _face(p,person,skin,hair,cut,mood,pose,ph):
         mood='shut'
     sh = {'left':-5,'right':5}.get(mood,0)
     lower = 4 if mood in ('sad','shy','worry') or pose in ('read','write') else 0
-    if person == 'fat':
+    if person in ('fat','principal'):
         for d in (-1,1):
             p.dot(d*16,-207,14,'#64412d')
             p.dot(d*16,-207,11,skin)
@@ -444,6 +450,15 @@ def _uniform(p,who,top,pose):
         p.line([(-18,-170),(2,-158),(17,-171)],'#bc533a',10)
         p.poly([(0,-158),(11,-163),(25,-142),(12,-144)],'#dc744b')
         p.dot(5,-159,5,'#db6c44')
+    elif who=='principal':
+        p.poly([(-20,-175),(0,-164),(20,-175),(0,-111)],'#f4e7c5')
+        p.poly([(-4,-165),(4,-165),(6,-128),(0,-118),(-6,-128)],'#a84c3d')
+        p.dot(0,-105,3,'#d5ad69')
+        p.rect(17,-133,31,-130,'#ece7ce')
+    elif who=='cook':
+        for i in [-1,1]:p.line([(i*22,-173),(i*20,-135)],'#f8e8cb',8)
+        p.rect(-31,-153,31,-85,'#fff2cd',5)
+        p.rect(-15,-126,15,-105,'#ce7754',2)
     elif who=='guard':
         p.poly([(-6,-164),(6,-164),(8,-124),(0,-115),(-8,-124)],'#2c354e')
         p.rect(-35,-99,35,-88,'#39363b')
@@ -482,7 +497,7 @@ def _uniform(p,who,top,pose):
 @lru_cache(maxsize=180)
 def _sprite(who,s,pose,mood,frame,flip,badge,prop):
     skin,hair,top,cut=CAST.get(who,CAST['boy'])
-    adult=who in ('teacher','guard','mom')
+    adult=who in ('teacher','guard','mom','principal','cook')
     if adult:
         s*=1.22
     p=_Cut(149 if pose=='umbrella' else 131,362 if pose=='umbrella' else 323,s)

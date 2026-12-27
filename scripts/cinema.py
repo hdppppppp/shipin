@@ -207,7 +207,7 @@ def frame(episode,title,i,shot,timing,k,fps,last):
     h,m=map(int,o.get('clock','10:10').split(':'))
     im=background(loc,time,side,o.get('title','我们班'),(h,m),fan_phase=t/(3.5 if p=='park' else .86))
     if p=='note':
-        insert(im,' '.join(a),o.get('kind','note'),v)
+        insert(im,' '.join(a),o.get('kind','note'),ease(k/max(1,timing['end'])))
         zoom=1.042+.073*v
         tx,ty=360,570
         roll=(-1 if i%2 else 1)*(2.5-.6*v)
@@ -232,6 +232,8 @@ def frame(episode,title,i,shot,timing,k,fps,last):
     if p!='note':
         mat[0,2]=max(720*(1-zoom),min(0,(360-tx)*(.15 if target else .032)*v+mat[0,2]))
         mat[1,2]=max(1280*(1-zoom),min(0,mat[1,2]))
+        if p=='room':
+            mat[1,2]=min(mat[1,2],930-916*zoom)
     arr=cv2.warpAffine(raw,mat,(720,1280),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
     arr=cv2.cvtColor(arr,cv2.COLOR_RGBA2RGB)
     rgb=Image.fromarray(cv2.add(arr,grain(),dtype=cv2.CV_8U))
