@@ -21,7 +21,7 @@ def parse(path):
 
 if __name__=='__main__':
     title,shots=parse(sys.argv[1])
-    cues=[s['text'].replace('*','').replace('/','') for s in shots]
+    cues=[s['text'] for s in shots]  # Keep emphasis and captions until phoneme alignment.
     print(title,len(cues),'shots',sum(map(len,cues)),'characters')
     Path(sys.argv[2]).write_text(json.dumps(cues,ensure_ascii=False),encoding='utf-8')
 

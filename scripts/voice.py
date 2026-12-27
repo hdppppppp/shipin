@@ -79,7 +79,6 @@ def spoken(cue):
     # Commas sometimes just mark a change of shot or subtitle.
     s = re.sub(r"^(老师说|我说|我觉得|他跟我说|我问她|刚开始|本来|后来|有一天|这回|那天),", r"\1", s)
     s = s.replace("有时候,连", "有时候连").replace("一直讲到,", "一直讲到")
-    s = s.replace("四十个人,四十只手", "四十个人,四十只手")
     if not s:
         raise ValueError("Empty narration")
     return s if s[-1] in PAUSES else s + "."
@@ -122,7 +121,13 @@ class Narrator:
             "空着": "ㄎ 中 4 ㄓ ㄜ 5", "空的": "ㄎ 中 1 ㄉ ㄜ 5",
             "阿远": "ㄚ 1 元 3", "小胖": "ㄒ 要 3 ㄆ ㄤ 4",
             "奔头": "ㄅ ㄣ 4 ㄊ ㄡ 5", "朋友": "ㄆ ㄥ 2 又 5",
-            "头一": "ㄊ ㄡ 2 ㄧ 1", "干干净净": "ㄍ ㄢ 1 ㄍ ㄢ 1 ㄐ 应 4 ㄐ 应 4",
+            "干干净净": "ㄍ ㄢ 1 ㄍ ㄢ 1 ㄐ 应 4 ㄐ 应 4",
+            "一份": "ㄧ 2 ㄈ ㄣ 4", "答应": "ㄉ ㄚ 1 应 5",
+            "下来": "ㄒ 压 4 ㄌ ㄞ 5", "起来": "ㄑ ㄧ 3 ㄌ ㄞ 5",
+            "下雨": "ㄒ 压 4 ㄩ 3", "一年级": "ㄧ 1 ㄋ 言 2 ㄐ ㄧ 2",
+            "扇底": "ㄕ ㄢ 4 ㄉ ㄧ 3", "雨衣": "ㄩ 3 ㄧ 1",
+            "馒头": "ㄇ ㄢ 2 ㄊ ㄡ 5", "桌子": "ㄓ 我 1 ㄗ ㄭ 5",
+            "教室": "ㄐ 要 4 ㄕ 十 4", "孩子": "ㄏ ㄞ 2 ㄗ ㄭ 5",
         }
         self.lex.update({k: v.split() for k, v in corrections.items()})
         self.maxword = max(map(len, self.lex))
@@ -160,7 +165,7 @@ class Narrator:
             after = seq[i+1]
             if not syllable or not after or after[-1] not in ("1","2","3","4","5"):
                 continue
-            if ch == "一" and (i == 0 or text[i-1] not in "第十百千周期初"):
+            if ch == "一" and (i == 0 or text[i-1] not in "第十百千周期初") and text[i:i+3] != "一年级":
                 syllable[-1] = "2" if after[-1] in ("4", "5") else "4"
             elif ch == "不" and syllable[-1] != "5":
                 syllable[-1] = "2" if after[-1] == "4" else "4"
@@ -185,13 +190,14 @@ class Narrator:
         # This export returns its token lengths alongside audio. In older
         # exports, fall back to locating breaths from a syllable-length prior.
         dur = result[1].ravel() if len(result) > 1 else np.empty(0)
-        if len(dur) == n and dur.min() >= 0 and dur.sum() > 0:
+        exact = len(dur) == n and dur.min() >= 0 and dur.sum() > 0
+        if exact:
             offsets = np.cumsum([1, *map(len, seq)])
             marks = np.rint(np.insert(dur.cumsum(), 0, 0)[offsets] * len(x) / dur.sum())
         else:
             weights = [0.80 if ch in PAUSES else 1.0 for ch in text]
             marks = np.cumsum([0, *weights]) * len(x) / sum(weights)
-        return x, marks.astype(int)
+        return x, marks.astype(int), bool(exact)
 
 
 def _trim(x):
@@ -231,27 +237,98 @@ def _tempo(i, total, text):
     return 0.99
 
 
+def _groups(lines):
+    """Give related clauses a shared contour, even across a camera cut."""
+    i = 0
+    while i < len(lines):
+        first = lines[i]
+        n = 1
+        if 0 < i < len(lines)-2:
+            second = lines[i+1]
+            contrast = first.startswith(("考得越好", "我看了看", "小胖也看", "那盏灯", "我才发现",
+                                          "小安凑过来", "第二天", "四年级", "五年级", "有人说"))
+            connected = second.startswith(("我也", "小胖也", "就只", "也想起", "那人", "还夸",
+                                           "后来才", "才发现", "就拿", "黑板也", "第三天", "第四天"))
+            short = min(len(first), len(second)) < 7 and first.endswith(".") and second.endswith(".")
+            if (len(first + second) <= 33 and not first.endswith(("?", "!", "…"))
+                    and (first.endswith(",") or contrast or connected or short)):
+                n = 2
+        yield i, lines[i:i+n]
+        i += n
+
+
+def _divide(x, at):
+    """Find a low-energy 20 ms window near the predicted punctuation."""
+    radius = round(RATE*.14)
+    a, b = max(round(RATE*.32), at-radius), min(len(x)-round(RATE*.32), at+radius)
+    if a >= b:
+        return None
+    w = round(RATE*.010)
+    indices = np.arange(a, b, RATE//250)
+    cum = np.insert(np.cumsum(x*x, dtype=np.float64), 0, 0.0)
+    rms = np.sqrt(np.maximum(0, (cum[indices+w]-cum[indices-w])/(2*w)))
+    ref = max(1e-5, float(np.sqrt(np.mean(x*x))))
+    score = rms/ref + .10*((indices-at)/radius)**2
+    best = np.argmin(score)
+    if rms[best]/ref > .14:
+        return None
+    return int(indices[best])
+
+
+def _read_group(tts, lines, sid, tempo):
+    text = "".join(lines)
+    x, marks, exact = tts.say(text, sid, tempo)
+    if len(lines) == 1:
+        return [(x, marks, exact)]
+    # Never cut through a phone if the engine has no reliable alignment.
+    n = len(lines[0])
+    split = _divide(x, (marks[n-1]+marks[n])//2) if exact else None
+    if split is None:
+        return [tts.say(s, sid, tempo) for s in lines]
+    return [(x[:split], np.minimum(marks[:n+1], split), True),
+            (x[split:], np.maximum(0, marks[n:] - split), True)]
+
+
+def _caption_cuts(cue, text, marks, shift, duration):
+    cuts = []
+    count = 0
+    spoken_indices = [i for i, c in enumerate(text) if c not in PAUSES]
+    for chunk in cue.split("/")[:-1]:
+        count += len(re.findall(r"[\u3400-\u9fff]", chunk))
+        if not 0 < count < len(spoken_indices):
+            return []
+        i = spoken_indices[count]
+        change = (marks[i]-shift)/RATE - 0.040
+        cuts.append(round(float(np.clip(change, .055, duration-.055)), 4))
+    return cuts
+
+
 def render(tts, cues, sid, speed, directory=None):
-    selected = []
-    for i, cue in enumerate(cues):
-        text = spoken(cue)
-        tempo = speed * _tempo(i, len(cues), text)
-        x, marks = tts.say(text, sid, tempo)
-        for span in re.findall(r"\*([^*]+)\*", cue):
-            j = text.find(span)
-            if j >= 0:
-                a, b = marks[j], marks[j+len(span)]
-                x[a:b] *= 1 + 0.15 * np.hanning(b-a)
-        x, _ = _trim(x)
-        duration = len(x)/RATE
-        print(f"{i:03}  {sid=}  {tempo:.2f}x  {duration:.2f}s  {text}", flush=True)
-        if directory is None:
-            env = np.sqrt(np.mean(x*x))
-            selected.extend([x * (.095 / max(env, .001)), np.zeros(round(.22 * RATE), np.float32)])
-        else:
-            _write(directory / f"{i:04d}.wav", x)
+    selected, records = [], []
+    for first, lines in _groups([spoken(cue) for cue in cues]):
+        tempo = speed * _tempo(first, len(cues), lines[0])
+        group = _read_group(tts, lines, sid, tempo)
+        for j, (x, marks, exact) in enumerate(group):
+            i, text = first + j, lines[j]
+            for span in re.findall(r"\*([^*]+)\*", cues[i]):
+                k = text.find(span)
+                if k >= 0:
+                    a, b = marks[k], marks[k+len(span)]
+                    x[a:b] *= 1 + 0.15 * np.hanning(b-a)
+            x, head = _trim(x)
+            duration = len(x)/RATE
+            print(f"{i:03}  {sid=}  {tempo:.2f}x  {duration:.2f}s  aligned={exact}  {text}", flush=True)
+            if directory is None:
+                env = np.sqrt(np.mean(x*x))
+                silence = .075 if j+1 < len(group) else .19
+                selected.extend([x * (.095 / max(env, .001)), np.zeros(round(silence * RATE), np.float32)])
+            else:
+                _write(directory / f"{i:04d}.wav", x)
+                cuts = _caption_cuts(cues[i], text, marks, head, duration) if exact else []
+                records.append(dict(joined=j+1 < len(group), breaks=cuts))
     if selected:
         return np.concatenate(selected)
+    (directory / "alignment.json").write_text(json.dumps(records), "utf8")
 
 
 def main():
@@ -280,7 +357,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     if args.audition:
         subset = cues[:4] + (cues[-1:] if len(cues)>4 else [])
-        for sid in [59, 62, 3]:
+        for sid in [59, 62, 3, 49, 52, 55, 65, 72, 76, 80, 89, 98]:
             x = render(tts, subset, sid, args.speed)
             _write(args.output / f"sid-{sid}.wav", x)
     else:

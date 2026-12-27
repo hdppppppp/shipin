@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import json
 import re
 import wave
 from functools import lru_cache
@@ -42,7 +43,7 @@ def _energy(x, window):
     return np.sqrt((blocks ** 2).mean(axis=1))
 
 
-def _narration(path):
+def _narration(path, aligned):
     with wave.open(str(path), "rb") as w:
         if w.getnchannels() != 1 or w.getsampwidth() != 2:
             raise ValueError(f"{path} must be mono PCM16")
@@ -54,15 +55,49 @@ def _narration(path):
         x = np.interp(np.arange(round(len(x) * SR / sr)) * sr / SR,
                       np.arange(len(x)), x).astype(np.float32)
     x -= np.mean(x)
-    # Leave room for low-energy fricatives before or after voiced syllables.
-    env = _energy(x, 441)
-    nz = np.flatnonzero(env >= np.max(env) * 0.013)
-    a, b = max(0, (nz[0] - 7) * 441), (nz[-1] + 10) * 441
-    x = _fade(x[a:b])
+    if not aligned:
+        # A supplied recording can include long silence. Generated WAVs are
+        # already trimmed, and any further trim would invalidate the time map.
+        env = _energy(x, 441)
+        nz = np.flatnonzero(env >= np.max(env) * 0.013)
+        a, b = max(0, (nz[0] - 5) * 441), (nz[-1] + 7) * 441
+        x = _fade(x[a:b])
     env = _energy(x, 441)
     active = env[env > env.max() * 0.085]
-    x *= 0.128 / max(1e-6, float(np.sqrt(np.mean(active ** 2))))
+    x *= 0.146 / max(1e-6, float(np.sqrt(np.mean(active ** 2))))
     return x
+
+
+def _mouth(x, start, frames, fps):
+    """Open on vowel energy, close during breaths and silent handles."""
+    env = _energy(x, round(SR/fps))
+    reference = max(1e-5, float(np.percentile(env, 93)))
+    opening = np.clip((env/reference - 0.055) / 0.945, 0, 1) ** 0.67
+    # A little anticipation and decay, without moving during a long pause.
+    padded = np.pad(opening, 1)
+    opening = np.maximum(opening, 0.21*padded[2:] + 0.13*padded[:-2])
+    result = [0.0] * frames
+    for i, value in enumerate(opening[:frames-start], start):
+        result[i] = round(float(value), 3)
+    return result
+
+
+def _pause(text, following, joined, final):
+    if final:
+        return 2.0
+    if joined:
+        return 0.025
+    if text.endswith(("，", "、", "：")):
+        return 0.055
+    if text.endswith(("？", "！", "……")):
+        return 0.25
+    if following.startswith(("有一天", "从那以后", "第二天", "后来", "等到", "那天", "一个月", "放暑假")):
+        return 0.22
+    if following.startswith(("可是", "可我", "却", "原来", "我才")):
+        return 0.19
+    if following.startswith(("他", "她", "就", "也", "我也", "还", "只", "再", "又")):
+        return 0.085
+    return 0.14
 
 
 def _breaks(text, x, start, end, fps):
@@ -252,20 +287,36 @@ def build(episode, shots, voicedir, outwav, fps):
     index = (int(episode) - 1) % len(_SCORES)
     rng = np.random.default_rng(4407 + index)
     timeline, voices, offsets = [], [], [0]
+    alignment = Path(voicedir) / "alignment.json"
+    marks = json.loads(alignment.read_text("utf8")) if alignment.is_file() else [{} for _ in shots]
+    if len(marks) != len(shots):
+        raise ValueError("Voice timing does not match shot count; regenerate narration.")
     for i, shot in enumerate(shots):
-        x = _narration(Path(voicedir) / f"{i:04d}.wav")
+        record = marks[i]
+        x = _narration(Path(voicedir) / f"{i:04d}.wav", bool(record))
         opts = shot.get("opts", {})
         text = shot["text"]
         final = i == len(shots) - 1
-        start = max(1, round((0.32 if final else 0.16 if i == 0 else 0.078) * fps))
+        incoming = i > 0 and marks[i-1].get("joined")
+        start = 0 if incoming else round((0.18 if final else 0.12 if i == 0 else 0.0) * fps)
         end = start + math.ceil(len(x) * fps / SR)
         gap = float(opts.get("gap", 0))
         if gap < 0 or not math.isfinite(gap):
             raise ValueError(f"Bad pause in shot {i + 1}")
-        tail = 2.06 if final else (0.23 if "？" in text else 0.13)
-        frames = end + math.ceil((tail + gap) * fps)
-        timeline.append(dict(frames=frames, start=start, end=end,
-                             breaks=_breaks(text, x, start, end, fps)))
+        following = "" if final else shots[i+1]["text"].replace("*", "")
+        tail = _pause(text, following, record.get("joined"), final)
+        frames = end + round((tail + gap) * fps)
+        if len(record.get("breaks", [])) == text.count("/"):
+            times = record.get("breaks", [])
+            breaks = []
+            for j, second in enumerate(times):
+                first = breaks[-1] + 1 if breaks else start + 1
+                last = end - (len(times)-j)
+                breaks.append(min(last, max(first, round(second*fps) + start)))
+        else:
+            breaks = _breaks(text, x, start, end, fps)
+        timeline.append(dict(frames=frames, start=start, end=end, breaks=breaks,
+                             voice=_mouth(x, start, frames, fps)))
         offsets.append(offsets[-1] + frames)
         voices.append(x)
 
