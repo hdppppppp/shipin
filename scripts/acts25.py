@@ -13,6 +13,10 @@ CUTS = {
     'bookcase', 'lonelybook', 'screen', 'dino', 'jokes', 'fullshelf', 'cardfront', 'cardmany', 'reading', 'swing', 'cardturn', 'promise', 'firststar', 'twostars',
     'boiler', 'meter', 'leak', 'drops', 'spanner', 'washer', 'fixed', 'praise', 'dry', 'stopmop', 'kettles', 'doorhead', 'found', 'envelope', 'again',
     'socktest', 'sockwalk', 'specks', 'mopping', 'muddy', 'slippers', 'gone', 'hanging', 'repair', 'lift', 'knocks', 'peek', 'handshoes', 'bare',
+    'chairline', 'wobble', 'threelegs', 'missing', 'hook', 'penciltrail', 'repairslip', 'fray', 'toolbox', 'drag', 'rummage', 'onescrew', 'fasten', 'stumble', 'register', 'aisle', 'seatfour',
+    'curtain', 'lostdesk', 'embroider', 'scarf', 'knitting', 'learning', 'sixscarves', 'busride', 'fringe', 'stitches', 'buslook', 'hole', 'asking', 'replying', 'turnscarf', 'mended', 'whitethread', 'liang',
+    'binscale', 'binparade', 'lightest', 'oranges', 'peels', 'rainpane', 'mould', 'heaviest', 'hiddenorange', 'closedcase', 'sendfruit', 'photo', 'nextdoor', 'againfruit', 'foldedhands', 'barefruit', 'leftovers',
+    'ten', 'plant', 'hangtag', 'saplings', 'tinybucket', 'little', 'water', 'storm', 'brace', 'taller', 'grown', 'counting', 'green', 'oldtag', 'bucketdown', 'treeend',
 }
 
 PAPER = '#fff0ce'
@@ -897,5 +901,875 @@ def paint(im,shot,t,u):
         _floor(d,key,t,u)
     elif key in ('hanging','repair','lift','knocks','peek','handshoes','bare'):
         _door(im,d,key,t,u)
+    elif key in ('chairline','wobble','threelegs','drag'):
+        _chairqueue(im,d,key,t,u)
+    elif key in ('missing','hook','fasten'):
+        _joint(im,d,key,t,u)
+    elif key in ('penciltrail','repairslip','fray','register'):
+        _letter(d,key,t,u)
+    elif key in ('toolbox','rummage','onescrew'):
+        _tools(d,key,t,u)
+    elif key=='stumble':
+        _run(d,t,u)
+    elif key in ('aisle','seatfour'):
+        _seatmap(d,key,t,u)
+    elif key in ('curtain','lostdesk','sixscarves'):
+        _lost(im,d,key,t,u)
+    elif key in ('embroider','scarf','knitting','learning'):
+        _knit(d,key,t,u)
+    elif key in ('busride','fringe','buslook','asking','replying'):
+        _bus(im,d,key,t,u)
+    elif key in ('stitches','hole','turnscarf','mended','whitethread','liang'):
+        _thread(im,d,key,t,u)
+    elif key in ('binscale','binparade','lightest','heaviest','nextdoor'):
+        _bins(im,d,key,t,u)
+    elif key in ('oranges','hiddenorange','closedcase','sendfruit','photo','againfruit','foldedhands'):
+        _gift(im,d,key,t,u)
+    elif key in ('peels','rainpane','mould'):
+        _window(d,key,t,u)
+    elif key in ('barefruit','leftovers'):
+        _split(d,key,t,u)
+    elif key in ('ten','saplings','grown','counting','green'):
+        _manytrees(im,d,key,t,u)
+    elif key in ('hangtag','oldtag'):
+        _treecard(im,d,key,t,u)
+    elif key in ('plant','tinybucket','little','water','storm','brace','taller','bucketdown','treeend'):
+        _one_tree(im,d,key,t,u)
     else:
         raise ValueError(f'Unknown shot insert {key}')
+
+
+# 29. A row of waiting chairs. The loose joint at the start and the
+# single pencilled ring in the register end up in the same screen position.
+@lru_cache(maxsize=6)
+def _seat(missing=False, damaged=False, slip=False):
+    side=Image.new('RGBA',(360,460))
+    d=ImageDraw.Draw(side)
+    for i in (-1,1):
+        x=180+104*i
+        box(d,x-14,61,28,336,'#70452f',3)
+        box(d,x-9,61,8,336,'#ad7342',3)
+        if not (damaged and i==1):
+            box(d,x-13+i*35,251,26,188,'#75442c',4)
+            box(d,x-10+i*35,251,9,188,'#c08448',3)
+        else:
+            d.polygon([(305,251),(331,251),(331,296),(318,277),(307,302)],'#70452f')
+    box(d,42,25,276,99,'#6c4228',8)
+    box(d,42,22,276,90,'#bc7e48',8)
+    box(d,46,27,267,7,'#d9a367',3)
+    for j in range(5):line(d,[(69+j*31,53+j*9),(102+j*34,52+j*9)],'#ce9051',2)
+    for x in (75,285):
+        dot(d,x,78,10,'#7c4628')
+        dot(d,x,78,7,'#bfcbc1')
+    box(d,26,246,307,34,'#73442b',2)
+    d.polygon([(25,251),(60,198),(301,198),(334,251)],'#d59c5c')
+    box(d,26,250,308,13,'#b16a36')
+    box(d,28,252,304,3,'#edbd7f')
+    for x in (44,317):
+        dot(d,x,267,9,INK)
+        if not (missing and x==317):dot(d,x,267,7,'#c7d4c7')
+    if slip:
+        box(d,94,41,168,131,'#f6dfb6')
+        box(d,143,33,80,20,'#e7c483')
+        word(d,178,79,'报修单',31,RUST,True)
+        for i in range(3):box(d,113,113+18*i,129,2,'#b8a58c')
+    return side
+
+
+def _chairqueue(im,d,key,t,u):
+    if key=='chairline':
+        d.polygon([(132,454),(130,375),(207,375),(207,323),(317,415),
+                   (207,505),(207,454)],'#b47748')
+        for j in range(4):
+            v=ease(u,.11*j,.43+.11*j)
+            x=73+j*178+32*(1-v)
+            y=595+28*j-21*sin(v*pi)
+            dot(d,x,y+114,93,'#95714b',13)
+            mount(im,_seat(j==3,j==0,True),x,y,-7+5*j,.52)
+        return
+    if key=='drag':
+        v=ease(u,.07,.85)
+        x=62+447*v
+        y=608+64*v+6*sin(t*27.5)*sin(pi*v)
+        standing(im,x+90,y+162,1.23,'me','walk','neutral',t)
+        dot(d,x-56,y+180,145,'#99714f',17)
+        mount(im,_seat(True,False,True),x-54,y+35,11-11*v,.67)
+        for j in range(2):
+            line(d,[(35,763+j*20),(max(35,x-153),y+157+j*20)],'#ad8763',2)
+        return
+    v=ease(u,.09,.63)
+    x=354+19*sin(t*9) if key=='wobble' else 361+34*v
+    angle=4.4*sin(t*9) if key=='wobble' else -13*v
+    dot(d,350,856,223,'#997454',20)
+    mount(im,_seat(True,key=='threelegs'),x,556,angle,1.33)
+    if key=='threelegs':
+        line(d,[(496+53*v,779+57*v),(633,812)],'#794529',36)
+        line(d,[(496+53*v,776+57*v),(633,808)],'#c18a53',9)
+
+
+def _joint(im,d,key,t,u):
+    box(d,0,0,720,1280,'#c2c6ac')
+    box(d,0,219,720,322,'#a3bba1')
+    box(d,0,532,720,48,'#546f64')
+    box(d,0,580,720,700,'#cca274')
+    v=ease(u,.15,.68)
+    shift=0 if key=='fasten' else 64*sin(t*5)*(1-v if key=='hook' else 1)
+    line(d,[(357,544),(360+shift,875)],'#71452d',138)
+    line(d,[(324,544),(327+shift,875)],'#a67442',42)
+    box(d,0,383,523,238,'#935631',7)
+    box(d,0,375,521,211,'#b57646',7)
+    box(d,0,337,562,82,'#d39c64',7)
+    box(d,0,340,561,13,'#eece92')
+    for j in range(9):
+        x=(j*39)%181
+        line(d,[(x,436+j*18),(x+86,435+j*18)],'#a56743',2)
+    dot(d,351,512,52,'#845234')
+    dot(d,351,512,41,'#492d22')
+    if key=='hook':
+        x=103+179*v
+        line(d,[(-70,394),(80,659),(x,760)],'#323e59',112)
+        box(d,x-58,716,103,97,PAPER,15)
+        box(d,x-166,777,237,95,'#9e4933',48)
+        box(d,x-164,845,233,25,PAPER,10)
+        for i in range(3):line(d,[(x-83+i*23,762),(x-105+i*23,807)],PAPER,7)
+    elif key=='fasten':
+        _nut(d,351+226*(1-v),512+161*(1-v),62,pi*7*ease(u,.34,.95))
+
+
+def _nut(d,x,y,r,angle):
+    dot(d,x+4,y+6,r,'#584839')
+    dot(d,x,y,r,'#728482')
+    dot(d,x,y-r*.1,r*.91,'#c9d0be')
+    d.arc((x-.78*r,y-.92*r,x+.78*r,y+.61*r),195,315,'#fff2cf',max(2,round(r*.08)))
+    for j in range(2):
+        a=angle+pi*.5*j
+        dx,dy=.62*r*cos(a),.62*r*sin(a)
+        line(d,[(x-dx,y-dy),(x+dx,y+dy)],'#44564f',max(4,round(r*.21)))
+
+
+def _letter(d,key,t,u):
+    wood(d)
+    x,y=113,301
+    box(d,x+13,y+12,493,527,'#95603b')
+    box(d,x,y,493,527,PAPER)
+    for j in range(7):line(d,[(x+30,y+143+53*j),(x+466,y+143+53*j)],'#a4b7ac',2)
+    if key=='penciltrail':
+        word(d,360,386,'生 字 本',41,PINE,True)
+        q=ease(u,.08,.83)
+        for j in range(5):
+            if j<q*5:
+                word(d,194+j*87,495+17*sin(j*4),'横平竖直。'[j],45,'#4d6277',True)
+        x,y=151+427*q,659+37*sin(q*11)
+        line(d,[(153+j,659+37*sin(j/427*11)) for j in range(-1,max(2,round(427*q)),2)],'#3d596d',4)
+        line(d,[(x+21,y-28),(x+186,y-268)],GOLD,29)
+        line(d,[(x,y),(x+27,y-36)],'#704931',8)
+        return
+    if key=='register':
+        word(d,357,378,'校 医 登 记 簿',42,PINE,True)
+        word(d,350,479,'姓　名　　林小满',31,INK,True)
+        word(d,350,584,'地　点　　教　室',31,INK,True)
+        word(d,349,694,'座　位　　　　　',31,INK,True)
+        y=690+8*sin(t*5)
+        x=384+39*ease(u,.12,.67)
+        line(d,[(x,y),(x+158,y-242)],'#3f5364',16)
+        line(d,[(x-5,y+6),(x+12,y-17)],INK,6)
+        return
+    word(d,363,379,'报 修 单',52,RUST,True)
+    word(d,355,475,'林小满  ·  第三组',35,INK,True)
+    word(d,354,581,'椅子缺一颗螺丝',39,PINE,True)
+    word(d,353,687,'申请日期  三月一日',33,INK,True)
+    box(d,246,273,231,58,'#e5c687')
+    if key=='fray':
+        for j in range(83):
+            x=147+(51*j)%406
+            y=432+(67*j)%318
+            r=2+8*abs(sin(5*j))
+            line(d,[(x-r,y),(x+r,y+1)],'#e2c89b' if j%3 else '#e6d8bb',5)
+        for j in range(28):
+            x=117+17*j
+            size=18+22*sin(j*.4+u*.47)
+            d.polygon([(x,829),(x+17,830),(x+8,821-size)],'#cb905f')
+        for j in range(6):
+            line(d,[(418+8*j,791),(415+8*j+11*sin(t*4+j),845-2*j)],PAPER,4)
+    else:
+        xx=186+326*ease(u,.05,.86)
+        dot(d,xx,327,44,SKIN)
+        line(d,[(xx-56,92),(xx,327)],SKIN,73)
+
+
+def _tools(d,key,t,u):
+    wood(d)
+    if key=='toolbox':
+        y=491-393*(1-ease(u,.02,.52))+21*sin(ease(u,.52,.82)*pi)
+        box(d,228,y-127,264,171,INK,33)
+        box(d,253,y-94,213,112,'#c88e5b',24)
+        box(d,73,y,574,296,'#6a3c32',27)
+        box(d,78,y+18,564,256,'#b64731',19)
+        box(d,76,y+93,569,15,'#743630')
+        for x in (150,500):
+            box(d,x,y+65,69,90,'#888f7f',6)
+            box(d,x+8,y+74,53,48,'#c0c5b4',5)
+        word(d,358,y+193,'维修',44,PAPER,True)
+        return
+    box(d,43,239,635,640,'#742d26',22)
+    box(d,58,250,602,605,'#bb6144',14)
+    box(d,86,276,545,550,'#883e31',11)
+    _nut(d,351,512,59 if key=='rummage' else 74,1.4+ease(u)*.8)
+    if key=='rummage':
+        q=ease(u,.04,.75)
+        for j in range(7):
+            x,y=146+49*j+79*q,393+47*j+74*q
+            line(d,[(x-31,y+76),(x+42,y-117)],'#5f7168',17)
+            dot(d,x+42,y-117,28,'#9ca391')
+            dot(d,x+42,y-117,13,'#64352a')
+        for j in range(3):
+            x,y=500+71*sin(t*6)+j*61,563+51*sin(4*t+j)
+            line(d,[(768,468+38*j),(x,y)],SKIN,56)
+            dot(d,x,y,28,SKIN)
+    else:
+        for j in range(8):
+            a=j*pi/4
+            r=89+17*sin(t*4+j)
+            line(d,[(351+r*sin(a),512+r*cos(a)),(351+119*sin(a),512+119*cos(a))],PAPER,4)
+
+
+def _run(d,t,u):
+    box(d,0,0,720,1280,'#ae5745')
+    for j in range(6):
+        y=49+j*275
+        line(d,[(0,y),(720,y-126)],'#f1dfb7',9)
+    q=ease(u,.03,.57)
+    x=142+343*q
+    y=482+340*q*q
+    line(d,[(-80,y-190),(x-74,y-94),(x,y)],'#344354',117)
+    line(d,[(x-23,y-51),(x,y)],PAPER,95)
+    box(d,x-60,y-37,195,90,'#853f2e',25)
+    box(d,x-59,y+31,193,21,PAPER,8)
+    for j in range(13):
+        z=ease(u,.44,.85)
+        if z>0:dot(d,477+z*211*sin(j*4),848-(34+j*10)*sin(pi*z),7*(1-z),'#de9a61')
+
+
+def _seatmap(d,key,t,u):
+    wood(d)
+    box(d,69,139,601,755,'#815639',4)
+    box(d,58,124,601,751,PAPER,3)
+    box(d,189,181,344,84,PINE,3)
+    word(d,361,223,'黑 板',40,PAPER,True)
+    for col in range(5):
+        x=148+104*col
+        word(d,x,318,'一二三四五'[col]+'组',24,INK,True)
+        for j in range(5):
+            y=366+j*95
+            box(d,x-35,y,71,39,'#b6925d',4)
+            box(d,x-26,y+45,52,23,GREEN,4)
+    v=ease(u,.06,.78) if key=='aisle' else 1
+    line(d,[(408,334),(408,334+467*v)],RUST,4)
+    if key=='seatfour':
+        for j in range(4):
+            if u>=j*.113:word(d,358,381+j*95,'一二三四'[j],26,PAPER)
+        q=ease(u,.35,.72)
+        d.arc((309,635,403,727),224,224+354*q,RUST,7)
+
+
+# 30. One imperfect edge in a row of six identical red scarves.
+# The bus brakes. A dangling end lifts, and we see the stitches up close.
+def _stripe(d,x,y,w,h,shade='#b13e35',fringe=0):
+    box(d,x,y,w,h,shade,5)
+    for j in range(6):
+        xx=x+(j+.5)*w/6
+        line(d,[(xx,y+6),(xx,y+h-10)],'#c65643',max(1,round(w*.024)))
+        line(d,[(xx-6,y+h-2),(xx+fringe-5,y+h+w*.46)],'#8a352b',max(2,round(w*.038)))
+        line(d,[(xx,y+h-5),(xx+fringe,y+h+w*.42)],'#bf453b',max(2,round(w*.04)))
+    for k in range(2):
+        line(d,[(x+4,y+h-12-11*k),(x+w-4,y+h-12-11*k)],'#eea05c',3)
+
+
+def _lost(im,d,key,t,u):
+    if key=='lostdesk':
+        box(d,0,0,720,517,'#8b5940')
+        box(d,0,16,720,484,'#477975')
+        for j in range(16):
+            x=j*46
+            box(d,x,16,12,484,'#356760')
+            box(d,x+18,16,13,484,'#508278')
+        box(d,202,63,326,90,'#714b35')
+        word(d,364,104,'失物招领处',47,PAPER,True)
+        box(d,-1,473,723,261,'#aa794c')
+        box(d,0,468,720,21,'#e1b17a')
+        standing(im,322+50*ease(u),843,1.41,'me','back','neutral',t)
+        return
+    box(d,0,0,720,1280,'#936343')
+    box(d,18,77,689,948,'#63442f')
+    box(d,26,103,666,891,'#49352b')
+    line(d,[(29,311),(690,311)],'#e1ba78',18)
+    for j in range(6):
+        x=68+j*103
+        swing=11*sin(t*3+j*2.7)
+        d.arc((x+3,288,x+51,365),176,351,'#d7c498',6)
+        line(d,[(x+28,321),(x-8,392),(x+63,392),(x+28,321)],'#c9ad85',5)
+        _stripe(d,x,386,66,325+27*sin(j*4),'#be493b',swing)
+        box(d,x-7,366,80,64,'#9e322e',13)
+        box(d,x-7,380,80,9,'#cb5a44')
+        box(d,x+4,803,53,52,PAPER,3)
+        word(d,x+30,827,str(j+1),30,INK,True)
+    q=1-ease(u,.05,.71) if key=='sixscarves' else ease(u,.04,.69)
+    for side in (-1,1):
+        x=10+(353+12*sin(t*3))*q if side<0 else 710-(353+16*sin(t*3+.6))*q
+        left=x-413 if side<0 else x
+        box(d,left,0,413,1077,'#427269')
+        for j in range(8):
+            box(d,left+53*j,0,17,1077,'#345751',6)
+            box(d,left+53*j+19,0,13,1071,'#548679',6)
+        box(d,left,994,413,27,'#c9ad80')
+
+
+def _knit(d,key,t,u):
+    wood(d)
+    if key=='embroider':
+        d.polygon([(123,319),(281,227),(447,227),(601,324),(732,689),
+                   (572,727),(545,629),(536,957),(169,957),(163,610),(126,743),(-8,683)],'#d59e35')
+        dot(d,361,253,93,'#544031',76)
+        d.polygon([(264,211),(365,325),(276,395),(206,276)],PAPER)
+        d.polygon([(447,206),(365,325),(446,398),(513,274)],PAPER)
+        box(d,351,334,15,611,'#ae782d')
+        for i in range(5):dot(d,358,408+113*i,9,PAPER)
+        box(d,381,427,152,169,'#be852e',7)
+        box(d,386,427,142,159,'#daa648',5)
+        word(d,457,503,'满',91,PAPER,True)
+        v=ease(u,.08,.87)
+        x=479+156*v
+        line(d,[(493,545),(x,572+94*sin(v*pi)),(662,711)],PAPER,4)
+        line(d,[(x-40,555),(x+36,457)],'#d1d5ca',6)
+        return
+    if key=='scarf':
+        _stripe(d,184,297,175,490,'#b53a32',8*sin(t*4))
+        _stripe(d,387,287,155,418,'#a8302f',-11*sin(t*4))
+        box(d,103,279,492,171,'#b54231',67)
+        box(d,105,265,486,151,'#c44b37',62)
+        for j in range(8):line(d,[(162,278+18*j),(527,278+18*j)],'#d15b46',5)
+        return
+    phone=key=='learning'
+    if phone:
+        box(d,48,165,221,357,'#352e2c',25)
+        box(d,62,187,193,306,'#ebd3ac',16)
+        box(d,75,277,166,149,RUST)
+        word(d,160,237,'围巾收针',33,INK,True)
+        line(d,[(83,452),(232,452)],'#715e4a',5)
+        dot(d,84+146*u,452,7,RUST)
+        for j in (-1,1):
+            line(d,[(156+j*70,286),(155-j*45,361+21*sin(j+t*6))],PAPER,7)
+    x=433 if phone else 337
+    _stripe(d,x-147,532,294,265)
+    for i in (-1,1):
+        v=sin(t*6+i*.7)
+        x1,y1=x+241*i,348+49*v
+        line(d,[(x1,y1),(x-i*127,629-76*v)],'#69432b',15)
+        line(d,[(x1,y1-2),(x-i*124,621-76*v)],'#f1c580',9)
+        line(d,[(x+394*i,y1-115),(x+217*i,y1+29)],SKIN,84)
+        dot(d,x+217*i,y1+31,51,SKIN)
+    for j in range(10):
+        cx=x-132+29*j
+        lift=7*sin(t*7+j*.67)
+        if phone and j==6:lift+=29*ease(u,.3,.77)
+        d.arc((cx-17,495+lift,cx+17,568),133,383,'#a8372e',10)
+    dot(d,97,865,82,'#ad3e32')
+    for j in range(5):
+        d.arc((20+j*11,801,152+j*7,922),113,272,'#d0634b',5)
+    line(d,[(164,871),(248,849),(373,899),(586,741),(571,523)],'#ad3a2a',6)
+
+
+def _passenger(im,d,x,y,scale,who,t,u,brake):
+    box(d,x-118,470,239,349,'#245754',38)
+    box(d,x-110,481,223,281,'#42827e',37)
+    box(d,x-123,693,246,66,'#306b66',25)
+    box(d,x-109,695,225,11,'#649b89',6)
+    person(im,x,y,who,scale,'sit','shy' if who=='me' else 'happy',t*.35,
+           t=t,gaze=.79 if who=='me' else -.52,seated=True)
+    if who=='white':
+        xx=x+2*sin(t*3)
+        yy=y-162*scale
+        swing=17*sin(t*2.9)+35*brake
+        _stripe(d,xx-37*scale,yy,36*scale,82*scale,'#a83931',swing)
+        _stripe(d,xx+2*scale,yy,33*scale,71*scale,'#ca4736',.58*swing)
+        box(d,xx-47*scale,yy-12*scale,94*scale,34*scale,'#ad342d',15)
+        box(d,xx-37*scale,yy+9*scale,77*scale,4*scale,'#e86c48',4)
+
+
+def _bus(im,d,key,t,u):
+    box(d,0,0,720,1280,'#c6b695')
+    box(d,0,106,720,461,'#ffca90')
+    brake=sin(tau*ease(u,.15,.94)) if key=='fringe' else 0
+    v=1-(1-u)**2 if key=='fringe' else u
+    for j in range(10):
+        x=(j*145-410*v)%1197-230
+        y=173+49*sin(j*7)
+        box(d,x,y,123,389,'#a8a48e' if j%2 else '#b0b69d')
+        for i in range(4):
+            for k in range(4):
+                box(d,x+8+29*k,y+14+52*i,19,37,'#f8d498' if (i+k+j)%4==0 else '#869b8e')
+    for j in range(6):
+        x=(j*221-585*v)%1191-240
+        box(d,x,409,19,179,'#675744')
+        for i in range(3):dot(d,x+i*22-22,390-29*(i%2),54,'#7f9158')
+    for x in (4,341,704):box(d,x,91,22,490,'#595f57')
+    box(d,0,523,720,27,PINE)
+    box(d,0,696,720,580,'#897e6b')
+    box(d,0,42,720,16,'#706953')
+    for x in (98,271,457,624):
+        dx=7*sin(t*3.1+x)+56*brake
+        line(d,[(x,53),(x+dx,153)],'#705638',11)
+        d.ellipse((x+dx-34,147,x+dx+34,215),outline='#f2d692',width=12)
+    bounce=7*sin(t*5)
+    if key=='busride':
+        _passenger(im,d,175,801+bounce,1.27,'me',t,u,brake)
+        _passenger(im,d,502,799+bounce,1.22,'white',t,u,brake)
+    elif key in ('fringe','asking'):
+        _passenger(im,d,366+17*brake,830+bounce,2.0,'white',t,u,brake)
+    else:
+        _passenger(im,d,355,865+bounce,2.1,'me',t,u,brake)
+
+
+def _thread(im,d,key,t,u):
+    box(d,0,0,720,1280,'#c9ae89')
+    q=ease(u,.1,.86) if key=='turnscarf' else 0
+    w=round(545*abs(cos(q*pi)))
+    left=360-w/2
+    for j in range(13):
+        x=left+(j+.5)*w/13
+        dx=12*sin(t*3+j*.13)
+        line(d,[(x,731),(x+dx,848+9*sin(t*4+j*.2))],'#a4332d',19)
+        line(d,[(x+7,731),(x+dx+6,841)],'#d85235',6)
+    if w<=16:return
+    box(d,left,-4,w,758,'#a9332e')
+    stitch=w/13
+    for j in range(13):
+        x=left+(j+.5)*stitch
+        for k in range(14):
+            yy=48+48*k
+            irregular=k==13 and j in (3,4,8,10)
+            yy+=18 if irregular else -3
+            if j==6 and k==13 and key in ('hole','stitches'):continue
+            line(d,[(x-.41*stitch,yy-30),(x,yy),(x+.41*stitch,yy-30)],'#c94a37',10)
+            line(d,[(x-.31*stitch,yy-28),(x,yy-11)],'#e2684a',4)
+    if key in ('hole','stitches'):
+        r=11+18*(ease(u,.08,.72) if key=='hole' else 0)
+        dot(d,360,656,r+7,'#73372d')
+        dot(d,360,656,r,'#c9ae89')
+        if key=='hole':
+            line(d,[(499,650),(451,680),(398,679)],PAPER,4)
+            dot(d,393,679,5,PAPER)
+    if key in ('mended','whitethread','liang') or key=='turnscarf' and q>.5:
+        for j in range(7):
+            line(d,[(360-39*w/545,628+j*9),(360+39*w/545,630+j*9)],'#db5b46',6)
+    if key in ('whitethread','liang'):
+        v=.61*ease(u,.03,.84) if key=='whitethread' else .61+.39*ease(u,.04,.47)
+        # Reveal the existing white embroidery as the bent edge straightens.
+        crop=Image.new('RGBA',(234,235))
+        p=ImageDraw.Draw(crop)
+        word(p,117,116,'亮',193,PAPER)
+        h=max(1,round(235*v))
+        im.alpha_composite(crop.crop((0,0,234,h)),(243,314))
+        if v<1:
+            yy=313+h
+            box(d,95,yy,530,26,'#97342c',7)
+            box(d,95,yy,530,7,'#db5641',4)
+    if key=='turnscarf':
+        dot(d,left+w+33,454,94,SKIN,63)
+        box(d,left+w-43,439,173,64,SKIN,25)
+        box(d,left+w-35,447,56,37,'#f6c9a0',18)
+
+
+# 31. The oranges travel right through a doorway. Their peels make
+# the same trip, then separate from the fruit in the closing image.
+def _orange(d,x,y,r,peeled=False):
+    dot(d,x,y+4,r,'#a84f23' if not peeled else '#cf7b36',r*.9)
+    dot(d,x,y,r,'#ef8b20' if not peeled else '#ffca66',r*.9)
+    if peeled:
+        for i in (-1,0,1):
+            for j in range(2):
+                a=(.5+i*.32)*pi
+                b=1 if j else -1
+                line(d,[(x+b*(.16+.6*abs(i))*r*sin(v*pi/14),
+                         y-.8*r*cos(v*pi/14)*sin(a)) for v in range(15)],PAPER,max(1,round(.03*r)))
+        dot(d,x,y-.68*r,.12*r,PAPER)
+    else:
+        dot(d,x-r*.45,y-r*.36,r*.21,'#ffc54b',r*.13)
+        dot(d,x,y-r*.78,r*.13,PINE)
+        d.polygon([(x,y-.8*r),(x+.3*r,y-1.1*r),(x+.69*r,y-1.15*r),(x+.36*r,y-.81*r)],'#577d3b')
+        for k in range(5):
+            dot(d,x+r*.6*cos(.7*k),y+r*.54*sin(.7*k),max(1,r*.035),'#d66b1d')
+
+
+def _peel(d,x,y,r,angle=0):
+    for i in range(4):
+        a=angle+i*pi/2
+        p=x+r*cos(a)*.53
+        q=y+r*sin(a)*.44
+        dot(d,p,q,r*.48,'#ce7126',r*.31)
+        dot(d,p,q-4,r*.4,'#f5b34a',r*.25)
+    dot(d,x,y,r*.29,'#ffe0a3',r*.22)
+
+
+def _bin(d,x,y,s,tag,full=False):
+    d.polygon([(x-112*s,y-249*s),(x+112*s,y-249*s),
+               (x+87*s,y),(x-87*s,y)],'#487367')
+    d.polygon([(x+70*s,y-249*s),(x+112*s,y-249*s),
+               (x+87*s,y),(x+51*s,y)],'#325951')
+    box(d,x-123*s,y-255*s,246*s,27*s,'#749e83',6)
+    dot(d,x,y-247*s,111*s,'#30453b',14*s)
+    if full:
+        for j in range(5):_peel(d,x+(j-2)*36*s,y-(245+13*sin(2*j))*s,31*s,j)
+    if tag:
+        box(d,x-67*s,y-173*s,131*s,65*s,PAPER,4)
+        word(d,x,y-141*s,tag,round(29*s),PINE,True)
+
+
+def _bins(im,d,key,t,u):
+    if key=='binparade':
+        for j,who in enumerate(('boy','red','mint','me')):
+            x=-39+180*j+119*ease(u)
+            y=738+34*(j%2)
+            standing(im,x,y,.83,who,'walk','neutral',t+.08*j)
+            xx=x+52+8*sin(t*6+j*.67)
+            yy=y-30+4*sin(t*11+j*.41)
+            _bin(d,xx,yy,.34,None)
+            d.arc((xx-33,yy-112,xx+34,yy-56),180,360,INK,4)
+        return
+    tag='一年级' if key=='nextdoor' else '四年级'
+    heavy=key in ('heaviest','nextdoor')
+    box(d,0,0,720,1280,'#b2c6ae')
+    box(d,0,506,720,776,'#d8bb90')
+    for j in range(4):
+        box(d,0,622+j*158,720,3,'#bc996c')
+    for j in range(6):
+        line(d,[(j*146,508),(j*207-168,1280)],'#c7a679',3)
+    q=ease(u,.07,.6)
+    y=677-66*(1-q)+6*sin(q*3*pi)
+    dot(d,360,884,248,'#af8b64',21)
+    box(d,138,669,448,201,'#466363',24)
+    box(d,127,654+11*q,464,62,'#84948a',9)
+    box(d,199,744,325,86,'#d9d5a7',7)
+    n=round((4270 if heavy else 510)*q)
+    word(d,359,788,str(n)+' 克',44,INK)
+    _bin(d,358,y,1.34,tag,heavy)
+
+
+def _crate(d,x,y,s,closed=False):
+    w=404*s
+    box(d,x-w/2,y-109*s,w,169*s,'#87502a',round(10*s))
+    if not closed:
+        for j in range(8):
+            xx=x+(j%4-1.5)*88*s
+            yy=y-(129 if j<4 else 92)*s
+            _orange(d,xx,yy,45*s)
+    else:
+        box(d,x-w/2,y-130*s,w,49*s,'#efc07c')
+        box(d,x-34*s,y-130*s,68*s,185*s,'#a25f33')
+    for j in range(2):
+        box(d,x-w/2,y+(-83+73*j)*s,w,66*s,'#cc8c4c')
+        box(d,x-w/2,y+(-81+73*j)*s,w,7*s,'#eeb472')
+    for i in (-1,1):
+        box(d,x+i*(w/2-21*s)-22*s,y-88*s,44*s,150*s,'#aa6535')
+        for k in (-61,36):dot(d,x+i*(w/2-21*s),y+k*s,6*s,INK)
+    if s>.45:
+        box(d,x-90*s,y-63*s,180*s,101*s,PAPER,5)
+        word(d,x,y-12*s,'鲜 橘',round(s*45),RUST,True)
+
+
+def _window(d,key,t,u):
+    rainy=key!='peels'
+    box(d,0,0,720,1280,'#9c693e')
+    box(d,35,15,650,619,'#94b0b5' if rainy else '#b9d7d0')
+    if not rainy:dot(d,517,185,76,'#fce3a3')
+    for j in range(11):
+        dot(d,27+68*j,487+54*sin(j*11),91,'#779875' if rainy else '#8fa957')
+    if rainy:
+        for j in range(56):
+            y=35+(j*13+t*(252+(j%4)*66))%476
+            x=42+((j*139)%603)
+            line(d,[(x,y),(x-12,y+51)],'#dce3db',3)
+            dot(d,x-12,y+51,2,'#e8e8d5',5)
+    box(d,0,363,720,33,'#97613a')
+    box(d,332,10,37,604,'#8b5c36')
+    box(d,0,577,720,281,'#daaa73')
+    box(d,0,856,720,39,'#ba824b')
+    box(d,0,895,720,387,'#d4c6a1')
+    for j in range(12):
+        x,y=93+106*(j%6),656+116*(j//6)
+        if not rainy:
+            q=ease(u,.051*j,.051*j+.26)
+            if not q:continue
+            y-=415*(1-q)
+        _peel(d,x,y,56,4*j)
+        if key=='mould':
+            for v in range(14):
+                a=v*2.39
+                r=ease(u,.021*v,.06*v+.21)*(12-v*.46)
+                if r:dot(d,x+v*3*cos(a),y+v*2*sin(a),r,'#efeacb' if v%3 else '#a0b492')
+
+
+def _gift(im,d,key,t,u):
+    if key=='hiddenorange':
+        wood(d,True)
+        box(d,0,185,720,632,'#5e392b')
+        for j in range(4):
+            box(d,21+43*j,544+39*j,276,53,SPINES[j])
+            box(d,25+43*j,551+39*j,261,36,PAPER)
+        x,y=499,653
+        _orange(d,x,y,95)
+        for j in range(3):
+            a=ease(u,.08+j*.17,.61+j*.17)
+            _peel(d,x-54*j+32,y+73*a,41*a if a else 1,a*4)
+        for j in range(3):
+            q=(t*.43+j/3)%1
+            line(d,[(x+28*j+11*sin(i*.2+t*4),609-216*q-5*i) for i in range(20)],'#f6be61',3)
+        box(d,0,139,720,101,'#935936')
+        box(d,0,160,720,17,'#ca9158')
+        return
+    if key=='sendfruit':
+        q=ease(u,.18,.78)
+        standing(im,181,818,1.41,'me','give','happy',t,action=ease(u,.04,.4))
+        standing(im,544,809,1.11,'girl','reach','happy',t,flip=True,action=ease(u,.27,.66))
+        x,y=302+129*q,676-24*sin(pi*q)
+        _crate(d,x,y,.68,True)
+        for s in (-1,1):dot(d,x+s*128,y-19,14,SKIN)
+        return
+    if key=='photo':
+        box(d,0,0,720,1280,'#795231')
+        box(d,29,0,662,1280,'#327065')
+        box(d,47,188,611,615,'#fff1d0')
+        box(d,64,204,577,492,'#9fc0b1')
+        box(d,65,514,569,181,'#d7be8b')
+        for j,who in enumerate(('red','me','girl','white')):
+            person(im,158+j*138,632,who,1.08,'wave','happy',j*.12,t=j*.13)
+        _crate(d,354,633,.64,True)
+        word(d,354,749,'给弟弟妹妹的礼物',42,PINE,True)
+        for i in (77,623):
+            v=ease(u,(i==623)*.31,.44+(i==623)*.31)
+            dot(d,i,223-105*(1-v),18,RUST)
+            dot(d,i-4,217-105*(1-v),7,'#f69066')
+        return
+    if key=='foldedhands':
+        standing(im,148,660,1.31,'me','stand','neutral',t)
+        q=ease(u,.04,.65)
+        x,y=429,889
+        kid=Image.new('RGBA',im.size)
+        person(kid,x,y,'girl',1.94,'back','neutral',t*.45,t=t)
+        p=ImageDraw.Draw(kid)
+        for x0 in (x-152,x+67):
+            box(p,x0,610,85,118,(0,0,0,0))
+        im.alpha_composite(kid)
+        for i in (-1,1):
+            a=x+i*76
+            b=x+i*(89-77*q)
+            line(d,[(a,585),(a+i*18,650),(b,694+i*7)],'#338572',31)
+            dot(d,b,694+i*7,18,'#edaf84')
+        return
+    x=360+32*sin(pi*u) if key=='againfruit' else 360
+    y=701-238*(1-ease(u,.08,.59))+14*sin(ease(u,.58,.84)*pi)
+    dot(d,363,798,256,'#90663e',34)
+    _crate(d,x,y,1.21,key=='closedcase')
+
+
+def _split(d,key,t,u):
+    wood(d)
+    q=ease(u,.04,.84) if key=='barefruit' else 1
+    for j in range(6):
+        x,y=235+(j%3)*103,459+j//3*222
+        _orange(d,x+189*q,y-60*q,50,q>.45)
+        if q>.01:
+            _peel(d,x-152*q,y+89*q,50*q,q*2.6+j)
+    if key=='leftovers':
+        v=ease(u,.34,.72)
+        line(d,[(364,226),(364,226+605*v)],PAPER,4)
+        if v>.36:
+            word(d,196,301,'四年级',40,PAPER,True)
+            word(d,527,301,'一年级',40,PAPER,True)
+
+
+# 32. A path in the grove stays fixed. The tree grows relative to the
+# child, its brace and the enamel pail. Only the hanging card stays small.
+def _garden(d,evening=False,storm=False):
+    sky='#859fa6' if storm else '#f5b986' if evening else '#b8d7d3'
+    box(d,0,0,720,1280,sky)
+    if not storm:
+        dot(d,602,265 if evening else 84,67,'#f9df96')
+        for x in (147,385,587):
+            for j in range(4):dot(d,x+43*j,99+45*sin(x)-23*(j==1),38,'#f9ecd0')
+    box(d,0,331,720,281,'#ab7e59' if evening else '#cf9a70')
+    box(d,0,324,720,23,'#954f37')
+    for j in range(8):
+        x=j*100-20
+        dot(d,x,431,38,'#6d7f73')
+        box(d,x-38,431,76,158,'#6d7f73')
+        dot(d,x+4,446,28,'#92aaa0')
+        box(d,x-24,446,56,158,'#92aaa0')
+    for j in range(23):
+        dot(d,j*34,539+22*sin(j*8),48,'#637c53')
+    box(d,0,544,720,745,'#859860' if not evening else '#85874f')
+    d.polygon([(0,768),(720,848),(720,1280),(0,1280)],'#c6aa72' if evening else '#d6bd8d')
+    for j in range(41):
+        x=(j*173)%710
+        y=624+(29*j)%169
+        line(d,[(x-7,y-13),(x,y),(x+6,y-17)],'#627d48',3)
+
+
+def _tree(d,x,y,s,t,lean=0,tag=False,small=False,braced=False):
+    dot(d,x,y,110*s,'#657949',20*s)
+    trunk='#815333'
+    top=x+lean*s
+    height=320 if small else 383
+    r=11 if small else 24
+    d.polygon([(x-r*s,y),(top-r*.62*s,y-height*s),
+               (top+r*.7*s,y-height*s),(x+r*s,y)],trunk)
+    line(d,[(x-6*s,y),(top-5*s,y-(height-36)*s)],'#a97548',max(2,round(s*5)))
+    for i in (-1,1):
+        line(d,[(x+lean*.64*s,y-235*s),(top+i*89*s,y-328*s)],trunk,max(2,round(s*(10 if small else 17))))
+    if braced:
+        line(d,[(x-53*s,y+7*s),(x+10*s,y-291*s)],'#d7b96c',max(4,round(s*14)))
+        for k in range(4):
+            line(d,[(x-28*s,y-(202+k*6)*s),(x+26*s,y-(207+k*6)*s)],INK,max(2,round(s*3)))
+    leaves=('#4f7953','#648a49','#8fa752','#a5b85e','#739f57')
+    for j,(dx,dy,r) in enumerate(((-95,347,103),(83,369,116),(-54,430,111),
+                                    (49,466,106),(0,378,97))):
+        a=3*sin(t*2+j*4)
+        k=.55 if small else 1
+        cx=top+(dx*k+a)*s
+        cy=y-(dy if not small else dy*.84)*s
+        dot(d,cx,cy,r*s*k,leaves[j])
+        for n in range(6):
+            xx=cx+cos(n*4.7+t*.03)*r*.73*s*k
+            yy=cy+r*.7*sin(2.6*n+j)*s*k
+            dot(d,xx,yy,7*s,leaves[(j+n)%5],4*s)
+    if tag:
+        xx=x+.29*s*lean
+        line(d,[(xx-26*s,y-124*s),(xx,y-161*s),(xx+26*s,y-124*s)],INK,max(1,round(2*s)))
+        box(d,xx-42*s,y-128*s,84*s,53*s,'#8e6036',2)
+        box(d,xx-42*s,y-131*s,84*s,51*s,'#edc585',2)
+        if s>.93:word(d,xx,y-104*s,'陈嘉明',round(21*s),INK,True)
+        else:line(d,[(xx-23*s,y-101*s),(xx+20*s,y-101*s)],INK,2)
+
+
+def _pail(d,x,y,s):
+    d.arc((x-53*s,y-60*s,x+53*s,y+62*s),180,360,'#4a4440',max(2,round(5*s)))
+    d.polygon([(x-57*s,y),(x+57*s,y),(x+42*s,y+89*s),(x-42*s,y+89*s)],'#44898c')
+    box(d,x-60*s,y,120*s,13*s,'#194e56',3)
+    box(d,x-55*s,y+16*s,110*s,7*s,'#e6dbaa',3)
+    box(d,x-31*s,y+29*s,16*s,43*s,'#77b4ad',3)
+
+
+def _manytrees(im,d,key,t,u):
+    _garden(d,key=='counting')
+    for j in range(10):
+        row,col=divmod(j,5)
+        x=80+137*col+21*row
+        y=544+179*row
+        q=ease(u,.03*j,.03*j+.41)
+        s=.46 if key=='saplings' else .49+.05*row
+        if key=='grown':s*=.44+.86*q
+        _tree(d,x,y,s,t+j*.03,0,tag=key!='saplings',small=key=='saplings')
+        if key=='ten' and q>.3:
+            dot(d,x,y+34,21,PAPER)
+            word(d,x,y+34,str(j+1),23,PINE)
+        if key=='saplings':
+            box(d,x-28,y-33,56,40,'#9a5736',6)
+    if key=='counting':
+        q=(u*2.99)%1
+        x=79+550*q
+        if .33<u<.67:x=713-x
+        standing(im,x,897,.84,'me','walk','shy',t,flip=.33<u<.67)
+        for j in range(3):
+            if u>j/3:
+                box(d,313+j*37,279,8,48,PAPER,2)
+    if key=='green':
+        for j in range(4):
+            x=55+177*j+28*sin(t*2+j)
+            y=254+390*u+29*j
+            dot(d,x,y,21,'#6d8738',12)
+            line(d,[(x-17,y-5),(x+20,y+8)],'#b1bc61',3)
+
+
+def _treecard(im,d,key,t,u):
+    _garden(d,key=='oldtag')
+    box(d,145,-6,451,1113,'#78452c')
+    box(d,174,0,202,1221,'#915732')
+    for j in range(14):
+        x=171+28*j
+        line(d,[(x+13*sin(k*.31+j),-16+k*42) for k in range(33)],'#734930' if j%2 else '#a56838',5)
+    if key=='oldtag':
+        for j in range(9):
+            x=202+42*j
+            y=103+j*56
+            line(d,[(x,y),(x+6,y+109)],'#b2784b',3)
+    plate=Image.new('RGBA',(420,231))
+    p=ImageDraw.Draw(plate)
+    box(p,7,12,411,216,'#4a3420',9)
+    box(p,2,0,401,218,'#c48248' if key=='oldtag' else '#dfaa60',8)
+    box(p,13,10,379,196,'#d49a61' if key=='oldtag' else '#f5c978',6)
+    word(p,202,117,'陈嘉明',86,INK,True)
+    for x in (44,360):dot(p,x,36,11,'#754531')
+    for j in range(7):
+        x=47+40*j
+        line(p,[(x,176+8*sin(j)),(x+40,174+8*sin(j))],'#b7814c',2)
+    q=ease(u,.05,.63) if key=='hangtag' else 1
+    x,y=356+14*sin(t*2.24),606-411*(1-q)
+    line(d,[(x-167,y-82),(374,268-69*(1-q)),(x+147,y-83)],'#d6b97c',9)
+    dot(d,373,264,17,INK)
+    mount(im,plate,x,y,4*sin(t*2.26))
+    if key=='hangtag':
+        a=723+331*ease(u,.65,.93)
+        line(d,[(754,a),(x+189,y+40+347*ease(u,.65,.93))],SKIN,69)
+
+
+def _one_tree(im,d,key,t,u):
+    _garden(d,key in ('bucketdown','treeend'),key=='storm')
+    x,y=261,763
+    if key=='tinybucket':
+        for i,who in enumerate(('girl','me','boy')):
+            x=129+226*i
+            standing(im,x,817,1.12,who,'stand','happy',t+i*.2)
+            _pail(d,x+61,757-56*ease(u,.07+i*.2,.48+i*.2),.83)
+        return
+    if key in ('plant','little','water','storm','brace','taller'):
+        v=ease(u,.07,.89)
+        s=.73 if key!='taller' else .74+.32*v
+        lean=0
+        if key=='storm':lean=59*v+35*sin(t*6)
+        if key=='brace':lean=77*(1-v)
+        if key=='plant':
+            dot(d,x,762,112,'#835f42',39)
+            y-=119*(1-v)
+        _tree(d,x,y,s,t,lean,tag=key!='plant',small=key!='taller',braced=key in ('brace','taller'))
+        if key=='storm':
+            for j in range(107):
+                xx=(119*j+t*269)%728
+                yy=(j*43+t*(479+19*(j%7)))%1250
+                line(d,[(xx,yy),(xx+19,yy+31)],'#c9ded0',2)
+        elif key=='brace':
+            standing(im,478,817,1.27,'dad','bow','neutral',t,flip=True,action=ease(u,.11,.73))
+            standing(im,106,840,.91,'me','reach','happy',t,action=v)
+        elif key=='water':
+            standing(im,498,816,1.13,'me','reach','happy',t,flip=True,action=v)
+            xx,yy=408-62*v,643-46*v
+            _pail(d,xx,yy,.86)
+            for j in range(19):
+                q=(t*1.12+.059*j)%1
+                if u>.19 and u<.93:
+                    dot(d,xx-43-96*q,yy+19+146*q*q,4,'#c9e4dd',6)
+        else:
+            standing(im,484,812,1.16 if key!='plant' else 1.49,
+                     'me' if key!='plant' else 'boy','bow' if key=='plant' else 'stand','happy',t,
+                     flip=True,action=v)
+        return
+    _tree(d,x,y,1.41,t,tag=True,braced=True)
+    v=ease(u,.14,.74)
+    if key=='bucketdown':
+        standing(im,499,831,1.28,'me','bow','sad',t,flip=True,action=v)
+        _pail(d,431-25*v,651+112*v,.86)
+    else:
+        _pail(d,406,763,.86)
+        standing(im,475+312*v,837,1.28,'me','walk','shy',t)
+        for j in range(3):
+            v=(u*1.1+j*.33)%1
+            dot(d,403+40*v+9*sin(pi*v*4),764-40*v,4*(1-v),'#c6ded4')

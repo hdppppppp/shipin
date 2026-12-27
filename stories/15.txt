@@ -1,0 +1,30 @@
+第七封信
+小川给我写的第七封信，/我一直没等到。|hall|cut=seven_letters cam=still fx=page
+我们班，弄坏了别人的东西，/除了要赔，|class teacher.hold.neutral.eraser boy.stand.shy|title=班会课
+还得写封道歉信。|seat boy.write.shy|title=班会课 desk=paper
+人家在底下签了名，/这事才算过去。|note 道歉信~对不起~我原谅你了~林小满|kind=sign fx=chalk
+要是不肯签，就得*再写一封*。|seat boy.sit.sad|title=班会课 desk=papers
+小川以前是我最好的朋友。|track me.run.happy boy.run.happy|focus=boy label=小川
+他转学以后，/一直没给我回过信。|class|cut=mailbox cam=still
+后来，他又转回来了。|yard boy.walk.happy me.wave.happy|title=梧桐小学 fx=bell
+坐在我斜后头。|room sit me.sit.right boy.sit.right|order=brown,red,girl,violet,boy,mint,me,pink,fat title=开学了 focus=boy
+课间，他总跟新认识的几个男生打球。|track|cut=ball_game title=操场 cam=wide
+我给他带的那包酸梅糖，/在书包里都放化了。|class|cut=plum cam=still gap=0.4
+上个星期，他一脚踩坏了我的纸飞机。|class|cut=shoe cam=still fx=step
+当天就赔了我一架。|hall|cut=new_plane cam=still
+信上写着，对不起，我没看见。|class|cut=first_letter cam=push fx=page
+我说，你连我那架飞机/是什么颜色都没写。|hall me.talk.shy boy.stand.left|focus=me
+第二封，他想起来了，/是蓝色的。|class|cut=blue_letter cam=still
+第三封，他还想起，/以前我们总跑到楼顶上放飞机。|class|cut=rooftop cam=wide
+有一回，飞机飞进了对面人家的阳台。|class|cut=flight cam=still
+第二天，晾衣绳上，/就多了架夹得好好的蓝飞机。|class|cut=peg cam=pull gap=0.48
+第四封，写了两张纸。|class|cut=long_letter cam=still fx=page
+第五封，他在信背面，/画了他转去的那所学校。|class|cut=old_school cam=still
+第六封，他问我，/咱们以前埋在沙坑底下的，|park me.back boy.back|time=evening cam=wide
+那罐玻璃球，你挖出来了没有？|class|cut=sandpit cam=still gap=0.42
+我连夜写了三张纸，|class|cut=my_answer time=night cam=still fx=chalk
+打算第二天一起带给他。|crossing me.walk.happy|cam=wide
+早上，刚走到教室门口，/我听见他在跟老师商量。|hall|cut=doorway cam=still fx=step
+老师，我能不能再赔他几架？|class boy.talk.worry -teacher.stand|title=星期一 focus=boy
+我都快把以前的事写完了。|class boy.talk.sad|title=星期一 cam=close gap=0.4
+他怎么还不肯*原谅我*呀？|class|cut=blank_line cam=pull gap=0.82

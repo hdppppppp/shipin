@@ -1,0 +1,30 @@
+红围巾上的洞
+在我们学校，/去领自己弄丢的东西，/是*不能看*的。|hall|cut=curtain cam=still fx=bell
+你得站在一块布帘子外头，|hall|title=失物招领 cut=lostdesk cam=still
+说一个只有你知道的记号。|hall red.talk.neutral me.stand.left|title=失物招领 focus=red label=值日生
+说对了，值日生才把东西递出来。|hall red.stand.happy boy.stand.happy|pass=red:boy:bottle title=失物招领
+我妈给我每件衣服，/都绣了一个小小的满字。|class|cut=embroider cam=still
+就一条红围巾上没有。|class|cut=scarf cam=push
+那是外婆给我织的。|class|cut=knitting cam=still
+快织好的时候，外婆住院了。|clinic gran.stand.sad me.stand.shy mom.stand.worry|time=evening focus=gran label=外婆
+最后那几针，/是妈妈照着手机上的视频学的。|class|cut=learning cam=still
+后来，我把围巾弄丢了。|crossing me.stand.worry -girl.walk boy.walk|focus=me cam=pull
+我隔着帘子，比画了半天。|hall me.shrug.neutral|title=失物招领
+红色的，长长的，/两头还有穗子。|hall me.talk.worry|title=失物招领 cam=close
+值日生说，里头有六条。|hall|cut=sixscarves cam=still
+你说的这几样，*条条都有*。|hall red.talk.neutral|title=失物招领 gap=0.38
+过了两天，/我在公交车上看见它了。|stop me.walk.neutral|time=evening cam=wide
+就围在我对面，一个小男孩的脖子上。|stop|cut=busride cam=still
+车子一刹车，/围巾的穗子晃了一下。|stop|cut=fringe cam=still
+我看见了最底下那一行。|class|cut=stitches cam=still
+歪歪扭扭的。/我这才想起来，|stop|cam=push cut=buslook
+妈妈当时漏了一针，/那儿有个*小洞*。|class|cut=hole cam=still gap=0.38
+我问他，你领围巾的时候，/怎么知道那里有个洞啊？|stop|cut=asking cam=still
+他说，我不知道呀。|stop|cut=replying cam=still
+我就说，我那条围巾破了。|hall white.talk.shy|title=失物招领
+他们问我，/是不是最底下那一行？|hall -red.talk.neutral white.stand.left|title=失物招领 focus=red
+我就点了点头。|hall white.nod.neutral|title=失物招领 gap=0.48
+我伸出手，/把围巾翻了过来。|stop|cut=turnscarf cam=still
+那个小洞，已经给补好了。|stop|cut=mended cam=still gap=0.25
+上面还用白线，工工整整地，|stop|cut=whitethread cam=still
+绣了一个*亮字*。|stop|cut=liang cam=still gap=1.8

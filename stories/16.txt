@@ -1,0 +1,30 @@
+借来的课间
+上课铃一响，/我们班就有人跑去黑板前头，|class girl.run boy.run pink.run|title=数学课 clock=10:00 cam=wide fx=bell
+看看老师又欠了我们几分钟。|class|cut=debt cam=still
+学校规定，老师讲题拖了堂，/就得打张欠条。|seat teacher.write|title=数学课 clock=10:43 desk=paper
+写清楚，今天借用课间几分钟。|class|cut=borrow cam=still fx=chalk
+攒够四十分钟，/就还我们*一整节*自由活动课。|track me.run.happy boy.run.happy girl.wave.happy|cam=wide
+我负责保管欠条。|class teacher.stand me.stand.happy|title=数学课 pass=teacher:me:paper
+我找了只透明的笔袋，/挂在黑板边上。|class|cut=bag cam=still fx=page
+每天下课都有人来数。|class boy.back mint.back girl.back me.back|cut=ledger title=数学课 cam=wide
+头一个月，我们攒了三十九分钟。|class|cut=waiting cam=still fx=tick gap=0.34
+星期三，数学老师刚合上书，|class teacher.hold.happy.book|title=数学课 clock=10:40
+我就举起了手。|seat me.raise.shy|title=数学课 clock=10:40 desk=paper fx=bell
+老师，最后一步，/我还是没听明白。|seat me.talk.shy|title=数学课 clock=10:40 desk=paper cam=close
+老师又讲了*两分钟*。|class teacher.point|title=数学课 clock=10:42
+我拿着新打的欠条往回走。|class me.hold.happy.paper|title=数学课 clock=10:42
+桌子底下，好几只手伸过来，/偷偷跟我击掌。|class|cut=palms cam=still fx=clap
+星期五下午，/我们领到了那节自由活动课。|campus girl.run.happy mint.run.happy white.run.happy|time=day cam=wide fx=bell
+有人抱了足球，/有人带了跳绳。|class|cut=recess cam=still
+老师刚说解散，/后排的小葵就举了手。|room sit pink.raise.shy|order=boy,pink,girl,violet,fat,mint,me,red,brown focus=pink label=小葵 title=自由活动 desk=none clock=15:00
+老师，我能不能先去上个厕所？|seat pink.talk.shy|title=自由活动 clock=15:00 desk=none cam=close
+大家都笑了。|room clap pink.sit.shy me.sit.happy|order=boy,pink,girl,violet,fat,mint,me,red,brown title=自由活动 desk=none clock=15:00
+老师说，这四十分钟全是你们自己的。|class teacher.talk.happy|title=自由活动 clock=15:00
+想干什么就干什么。|track boy.run.happy girl.run.happy mint.wave|cam=wide fx=step
+小葵没笑。|seat pink.sit.shy|title=自由活动 desk=none clock=15:01 cam=close gap=0.41
+她走到黑板前头，/从笔袋里抽出一张欠条。|class|cut=extract cam=still fx=page
+是上个星期二的，/借了*八分钟*。|class|cut=tuesday cam=still gap=0.32
+她问我，这张用过了，/能送给我吗？|class pink.talk.shy me.nod|title=自由活动 clock=15:02
+她把那张纸折好，/放进裤子口袋里。|class|cut=pocket cam=still
+她说，我妈到现在还以为，|hall pink.talk.sad me.stand.left|focus=pink
+我那天下课，/光顾着玩了。|class|cut=doorclock cam=pull gap=0.86

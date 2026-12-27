@@ -776,11 +776,785 @@ def paint(im,shot,t,u):
     raise ValueError('Unregistered campus insert '+key)
 
 
+
+
+# 21. The parents carry the children on their backs. Both cropped portraits
+# share the same shoulder height, even as the heads trade places.
+@lru_cache(9)
+def _player_card(n):
+    im=Image.new('RGBA',(122,165),PAPER)
+    d=ImageDraw.Draw(im)
+    c=('#9e4334','#31586d','#547159')[n%3]
+    d.rectangle((5,5,116,159),c)
+    d.rectangle((12,12,109,153),outline='#ebb963',width=2)
+    person(im,62,151,('mint','girl','red','fat','boy','white','pink','violet','brown')[n],.465,
+           'run','happy',phase=.12*n,t=n)
+    for i in (-1,1):
+        d.polygon([(61+i*39,93),(61+i*49,64),(61+i*48,96)],GOLD)
+    _dot(d,31,133,16,PAPER)
+    _text(d,31,133,str(7+n),16,c)
+    _dot(d,89,125,13,PAPER)
+    _dot(d,89,125,5,INK)
+    for j in range(5):
+        _dot(d,89+11*cos(j*tau/5),125+11*sin(j*tau/5),3,INK)
+    return im
+
+
+def _parcel(d,x,y,w,h):
+    d.rectangle((x,y,x+w,y+h),'#bb8656',outline='#7b4e34',width=3)
+    d.rectangle((x+5,y+4,x+w-7,y+h-7),'#d19b65')
+    d.rectangle((x+w*.42,y+1,x+w*.58,y+h-5),'#a97752')
+    d.rectangle((x+w*.65,y+h*.23,x+w*.88,y+h*.67),PAPER)
+    for j in range(3):
+        d.line((x+w*.68,y+h*(.33+.1*j),x+w*.86,y+h*(.33+.1*j)),'#715944',1)
+
+
+def _piggy(im,x,y,s,t,child):
+    d=ImageDraw.Draw(im)
+    ph=t*1.46
+    bob=sin(2*tau*ph-.82)
+    h=y-153*s+7*s*bob
+    _dot(d,x,y,103*s,'#96452f',11*s)
+    person(im,x-63*s,h,child,s*.87,'wave','happy',phase=t*.8,t=t)
+    person(im,x,y,'dad',s,'run','happy',phase=ph,t=t)
+    a,b=x-31*s,h-134*s
+    _stroke(d,[(a,b),(a+24*s,b+37*s),(a+63*s,b+76*s)],CAST[child][2],17*s)
+    _dot(d,a+63*s,b+76*s,10*s,CAST[child][0])
+    _stroke(d,[(x-55*s,h-61*s),(x-28*s,h-29*s),(x-21*s,h+9*s)],'#32384a',19*s)
+    _dot(d,x-16*s,h+9*s,13*s,'#7a372c',8*s)
+
+
+@lru_cache(2)
+def _race_picture(index):
+    paper=Image.new('RGBA',(278,414),PAPER)
+    d=ImageDraw.Draw(paper)
+    d.rectangle((11,12,267,356),'#a3c8c5')
+    d.rectangle((11,190,267,356),'#94a261')
+    d.rectangle((11,263,267,356),'#b55c43')
+    for y in (280,328):d.line((11,y,267,y),PAPER,3)
+    d.line((11,64,267,54),'#805333',2)
+    for j in range(6):
+        x=20+j*40
+        y=64-j*1.6
+        d.polygon([(x,y),(x+30,y-1),(x+17,y+23)],(GOLD,RED,PAPER)[j%3])
+    person(paper,63,277,('boy','me')[index],.69,'stand','happy',t=.2)
+    person(paper,169,341,('dad','guard')[index],.82,'stand','happy',t=.2)
+    _stroke(d,[(90,167),(127,196),(179,201)],('#497b9b','#d99922')[index],12)
+    _dot(d,176,203,8,('#deb08c','#f0ae7d')[index])
+    _text(d,139,384,('小文','林小满')[index],25,TEAL)
+    return paper
+
+
+def _borrow(im,key,t,u):
+    d=ImageDraw.Draw(im)
+    if key in ('nine_cards','trade_card'):
+        if key=='nine_cards':
+            _wood(d)
+            for j in range(9):
+                i,r=j%3,j//3
+                f=1-_ease(u,.057*j,.057*j+.42)
+                _place(im,_player_card(j),187+i*171+f*(i-1)*248,376+r*174-590*f,1,-4*sin(j*.86)-f*24)
+        else:
+            person(im,205,799,'boy',1.56,'give','happy',t=t,action=_ease(u,0,.46))
+            person(im,496,799,'me',1.56,'reach','happy',t=t,flip=True,action=_ease(u,.06,.49)*(1-_ease(u,.54,.99)))
+            x=245+105*_ease(u,0,.41)+112*_ease(u,.54,.98)
+            _place(im,_player_card(0),x,570-22*sin(pi*u),.69,-9+18*u)
+    elif key in ('bookings','cross_names'):
+        _wood(d)
+        _paper(d,129,162 if key=='cross_names' else 255,462,566)
+        y=224 if key=='cross_names' else 312
+        _text(d,360,y,'周六  ·  五十米接力',32,TEAL)
+        for j,name in enumerate(('小文','班长','妹妹','小冬','小雨','乐乐','阳阳','小北','小春','林小满')):
+            b=y+48+j*43
+            d.line((160,b+21,556,b+21),'#cabc9b',2)
+            _text(d,207,b,str(j+1).zfill(2),24,'#987248')
+            _text(d,365,b,name,27,INK if j<9 else RED)
+            if key=='cross_names' and j<9:
+                f=_ease(u,.08*j,.08*j+.12)
+                if f>0:d.line((192,b+8,192+286*f,b+8-15*f),RED,4)
+            if key=='bookings' and j<9:
+                a=1-_ease(u,.063*j,.063*j+.27)
+                _place(im,_player_card(j),498+377*a,b,.25,16*a)
+    elif key=='depot':
+        d.rectangle((0,0,720,1280),'#c9b290')
+        d.rectangle((0,0,720,705),'#826449')
+        for j in range(3):
+            b=143+j*174
+            for k in range(5):
+                h=79+(k*39+j*21)%66
+                _parcel(d,8+k*144,b+145-h,127,h)
+            d.rectangle((0,b+143,720,b+158),'#465d61')
+        d.rectangle((88,34,630,141),TEAL)
+        _text(d,359,88,'梧 桐 路 配 送 站',41,PAPER)
+        x=234+219*u
+        person(im,x,831,'dad',1.29,'walk','happy',phase=t,t=t)
+        y=552+8*sin(2*tau*t)
+        _parcel(d,x-85,y,169,132)
+        for i in (-1,1):_dot(d,x+83*i,y+76,16,'#e1a479')
+    elif key in ('practice_lap','wen_lap','grandma_cam'):
+        if key=='grandma_cam':
+            x=506-168*sin(u*pi)
+            y=681+105*sin(pi*.68*u)
+            _piggy(im,x,y,1.01+.15*u,t,'boy')
+            person(im,126,861,'gran',1.09,'hold','happy',t=t,prop='paper')
+            d.rounded_rectangle((66,639,181,707),8,INK)
+            _dot(d,82,654,9,'#6b7672')
+            _finder(d,x-22,y-238,289,367)
+            _cover(im,(251,243,221),.65*(1-_ease(abs(u-.74),0,.064)))
+        else:
+            _piggy(im,163+367*u,828+28*u,1.24,t,'me' if key=='practice_lap' else 'boy')
+    elif key=='trainers':
+        _cover(im,(94,59,35),.47)
+        for i in (-1,1):
+            x=355+130*i
+            d.rectangle((x-65,0,x+60,527),'#26374e')
+            d.rectangle((x-48,484,x+51,642),PAPER)
+            d.rounded_rectangle((x-71,572,x+83,770),42,'#2c4e61')
+            d.rounded_rectangle((x-73,640,x+123,770),46,'#436880')
+            d.rounded_rectangle((x-73,743,x+119,776),11,PAPER)
+            for j in range(4):
+                _stroke(d,[(x-35,601+j*26),(x+49,611+j*26)],PAPER,7)
+            for k in (-1,1):
+                _stroke(d,[(x,624),(x+k*(35+46*_ease(u)),574-29*sin(u*pi))],PAPER,8)
+    elif key=='sore_knee':
+        a=_ease(u,.08,.42)
+        b=_ease(u,.56,.78)*(1-_ease(u,.79,.97))
+        person(im,187,815,'me',1.17,'stand','happy' if u<.44 else 'worry',t=t,gaze=.82)
+        # A low crop creates weight as the bent knee takes the body.
+        person(im,420,801+71*a-16*b,'dad',1.34,'bow','worry' if a>.67 else 'happy',t=t,action=a-.21*b)
+        _stroke(d,[(379,723+63*a),(439+80*a,690+23*a),(433+40*a,813)],'#36425b',49)
+        if a>.72:
+            _dot(d,512,725-14*b,17,'#dda274')
+            for j in range(3):
+                dx,dy=cos(-.85+.45*j),sin(-.85+.45*j)
+                _stroke(d,[(514+38*dx,725+38*dy),(514+64*dx,725+64*dy)],GOLD,6)
+    elif key=='call_next':_relay(im,'horn',t,u)
+    elif key=='scooter':
+        x=185+317*_ease(u)
+        person(im,x-25,767,'guard',1.02,'stand','happy',t=t)
+        for a in (x-96,x+102):
+            _dot(d,a,803,58,INK)
+            _dot(d,a,803,42,'#bbbaa2')
+            for j in range(5):
+                z=j*tau/5+6*_ease(u)
+                d.line((a,803,a+41*cos(z),803+41*sin(z)),'#776f6a',4)
+        _stroke(d,[(x-91,734),(x-74,775),(x+56,775),(x+96,701),(x+85,626)],'#267b77',37)
+        _stroke(d,[(x-118,698),(x-40,698)],INK,22)
+        _stroke(d,[(x+56,618),(x+118,618)],INK,16)
+        _dot(d,x+112,651,18,GOLD)
+        _stroke(d,[(x+19,589),(x+26,636),(x+65,618)],'#466079',22)
+        _dot(d,x+65,618,13,'#d4986e')
+    else:
+        _wood(d)
+        for j in (0,1):
+            x,y=60+j*322,308
+            _place(im,_race_picture(j),x+139,y+207)
+            if key=='scissors':
+                a=_ease(u,.33*j,.33*j+.59)
+                for i in range(round(a*15)):
+                    d.line((x+101+i*9,y+164,x+106+i*9,y+164),RED,2)
+                if .02<a<.99:
+                    xx=x+100+132*a
+                    for sign in (-1,1):
+                        h=sign*(6+12*abs(sin(t*11)))
+                        _stroke(d,[(xx+17,y+164+h),(xx-47,y+164-h)],'#7f8880',7)
+                        _ring(d,xx-57,y+164-h,12,'#b44c33',7)
+            if key=='swap_heads':
+                d.rectangle((x+101,y+71,x+235,y+163),'#a3c8c5')
+        if key=='swap_heads':
+            a=_ease(u,.08,.62)
+            for j in (0,1):
+                k=1-2*j
+                x=228+322*j+322*k*a
+                y=425-146*sin(a*pi)*k
+                _place(im,_race_picture(j).crop((101,71,236,164)),x,y,1,11*k*sin(a*pi))
+                if u>.61:
+                    d.rectangle((x-52,y+42,x-52+round(104*_ease(u,.61,.77)),y+51),'#e1c991')
+
+
+# 22. Hands branch out across three balconies. During the silent applause,
+# the tiny meter is the only part of the auditorium that barely moves.
+def _hand(d,x,y,s,angle,skin):
+    def p(a,b):return x+s*(a*cos(angle)-b*sin(angle)),y+s*(a*sin(angle)+b*cos(angle))
+    _dot(d,x,y,11*s,skin,13*s)
+    for j in range(5):
+        a,b=(j-2)*4.25,(-26,-34,-38,-35,-28)[j]
+        _stroke(d,[p(a,-7),p(1.91*a,b)],skin,4.8*s)
+
+
+def _applause(d,x,y,s,t,color,skin,seed,strength):
+    for i in (-1,1):
+        a=seed+sin(t*5.2+seed*.2)+t*10.8
+        h=sin(a)*.38*i
+        mid=(x+i*(85+5*cos(a))*s,y-(43+71*strength)*s)
+        top=(x+i*(63+12*sin(a))*s,y-(39+151*strength)*s)
+        _stroke(d,[(x+i*44*s,y-94*s),mid],color,25*s)
+        _stroke(d,[mid,top],color,19*s)
+        _hand(d,*top,1.22*s,h,skin)
+
+
+def _balcony(im,t,u,kind):
+    d=ImageDraw.Draw(im)
+    d.rectangle((0,0,720,1280),'#3a2833')
+    crowd=('dad','mom','gran','guard','teacher','principal','cook')
+    for j in range(3):
+        y=291+j*255
+        s=.69+j*.095
+        d.rectangle((0,y-65,720,y+14),'#8c423d')
+        for k in range(5):
+            who=crowd[(k+2*j)%len(crowd)]
+            x=77+k*144
+            a=_ease(u,(2-j)*.22+.019*k,(2-j)*.22+.3+.019*k)
+            if kind=='audience_photo':a=1.
+            y0=y+60-55*a
+            person(im,x,y0,who,s,'stand','happy',t=t+.17*k)
+            skin,hair,top,_=CAST[who]
+            _applause(d,x,y0-66*s,s,t,top,skin,j+k,a)
+        d.rectangle((0,y-52,720,y+8),'#8b5044')
+        d.rectangle((0,y-57,720,y-44),'#d8a85a')
+        d.line((0,y+7,720,y+7),'#aa6d47',3)
+
+
+def _meter(d,y,seconds,level,on):
+    d.rounded_rectangle((131,y,592,y+307),23,'#3c2d29')
+    d.rounded_rectangle((138,y+5,582,y+299),22,'#647a73')
+    d.rounded_rectangle((152,y+18,570,y+286),13,'#e9d8ac')
+    _text(d,359,y+58,'掌 声 记 录 仪',35,TEAL)
+    d.rounded_rectangle((177,y+94,547,y+206),6,'#27363b')
+    _text(d,297,y+147,str(round(level)).zfill(2),68,'#f4bf41')
+    _text(d,395,y+157,'分贝',23,'#aebfa3')
+    _text(d,479,y+150,str(seconds).zfill(2),32,'#e78560')
+    for j in range(16):
+        x=177+23*j
+        d.rectangle((x,y+223,x+17,y+256),('#597f5a' if j<11 else RED) if j<round(level*.16) else '#bba886')
+    _dot(d,361,y-15,49,'#62362c',58)
+    _dot(d,361,y-20,43,'#e5452c' if on else '#813c31',53)
+    _dot(d,346,y-40,9,'#f49966' if on else '#ad5942',15)
+    d.rounded_rectangle((301,y-8,421,y+11),5,'#423533')
+    if on:
+        for j in range(5):
+            a=pi*(1+.25*j)
+            _stroke(d,[(361+62*cos(a),y-15+72*sin(a)),(361+81*cos(a),y-15+95*sin(a))],'#f7c44a',6)
+
+
+def _violin(im,t,u):
+    d=ImageDraw.Draw(im)
+    person(im,356,826,'me',1.75,'stand','shut',t=t)
+    y=536+5*sin(t*3.3)
+    for i in (0,1):
+        x=361+76*i
+        _dot(d,x,y,54-i*14,'#763625',56-i*13)
+        _dot(d,x,y-3,49-i*14,'#c37037',50-i*13)
+    _stroke(d,[(387,y),(556,y-13)],'#502d29',17)
+    _dot(d,555,y-14,14,'#422831')
+    for j in range(3):
+        d.line((333,y-5+j*4,539,y-18+j*4),'#f3d68d',2)
+    f=sin(t*5.1)
+    x=319+35*f
+    v=y+102-70*f
+    _stroke(d,[(277,568),(214,666),(x,v)],'#d99922',33)
+    _stroke(d,[(417,574),(439,618),(502,y+8)],'#d99922',31)
+    _stroke(d,[(x-4,v+13),(x+145,v-294)],'#5f3630',8)
+    d.line((x+7,v+13,x+154,v-286),PAPER,4)
+    for a,b in ((x,v),(501,y+4)):_dot(d,a,b,18,'#e9ad7e')
+
+
+def _audition(im,key,t,u):
+    d=ImageDraw.Draw(im)
+    if key in ('meter_open','ten_seconds','score_test','lamp','little_sound','quiet_score','high_score'):
+        on=key not in ('quiet_score','meter_open') and u<.95
+        secs=10-round(10*_ease(u,0,.94))
+        if key=='meter_open':
+            secs=10
+            level=29
+        elif key in ('score_test','high_score'):level=32+62*_ease(u,.1,.47)+3*sin(16*t)
+        else:level=29+1.2*sin(7*t)
+        if key=='lamp':
+            secs=10
+            on=u>.43
+        if key=='quiet_score':secs=0
+        _meter(d,463-42*_ease(u,.01,.63) if key=='meter_open' else 457,secs,level,on)
+    elif key in ('violin_practice','violin_stage'):_violin(im,t,u)
+    elif key in ('parents_wave','aunts','aunts_wave','fingers','uncle'):
+        d.rectangle((0,0,720,1280),'#382636')
+        if key=='parents_wave':
+            members=('dad','mom')
+            s=1.37
+        elif key=='uncle':
+            members=('dad',)
+            s=1.76
+        else:
+            members=('mom','cook','gran','teacher')
+            s=.86
+        for j,who in enumerate(members):
+            a=720/len(members)
+            x=a*(j+.5)
+            y=845
+            d.rounded_rectangle((x-a*.44,463,x+a*.44,876),24,'#a44b40')
+            skin,_,top,_=CAST[who]
+            person(im,x,y,who,s,'stand','happy',t=t+.18*j)
+            if key in ('parents_wave','aunts_wave'):
+                lift=_ease(u,j*.043,.33+j*.043)
+                _applause(d,x,y-97*s,s,t,top,skin,j+1,lift)
+            elif key=='uncle':
+                a=_ease(u,.05,.31)
+                for side in (-1,1):
+                    _stroke(d,[(x+side*86,510),(x+side*121,577),(x+side*(81-72*a),571-132*a)],top,40)
+                    _dot(d,x+side*(81-72*a),571-132*a,21,skin)
+                for j in range(3):
+                    r=37+(t*145+j*38)%123
+                    d.arc((x-r,437-r,x+r,437+r),-37,24,PAPER,4)
+        d.rectangle((0,777,720,1280),'#793d39')
+        d.rectangle((0,776,720,795),'#b76048')
+        if key=='fingers':
+            _cover(im,(29,27,42),.76)
+            for i in (-1,1):
+                x=360+i*(156+24*sin(t*5))
+                y=494+22*sin(t*5.31+i)
+                _stroke(d,[(360+i*225,1291),(x,y)],TEAL,103)
+                _hand(d,x,y,4.8,.38*sin(t*8+i),'#edb681')
+    elif key in ('sea','audience_photo'):
+        _balcony(im,t,u,key)
+        if key=='audience_photo':
+            _finder(d,361,482,615,729)
+            _cover(im,(47,36,47),.7*_ease(u,.66,1))
+    elif key=='sign':
+        person(im,358,824,'violet',1.92,'stand','happy',t=t)
+        # Evoke the rhythm of the performance without captioning a sign.
+        for i in (-1,1):
+            a=sin(t*3.9+i)
+            b=(358+i*(95+35*a),555+24*a)
+            c=(358+i*(61+46*cos(t*3.1+i)),496+62*sin(t*3.1+i))
+            _stroke(d,[(358+i*69,526),b,c],'#87608f',36)
+            _hand(d,*c,1.36,i*.62*a,'#e8ad88')
+    elif key=='curtain':
+        person(im,246,823-21*abs(sin(t*11)),'me',1.43,'stand','worry',t=t,gaze=.9)
+        for j in range(5):
+            x=322+j*91
+            d.polygon([(x,0),(x+102,0),(x+122,1290),(x-19,1290)],('#9b3c37','#b44d3d')[j%2])
+        d.line((312,0,301,1290),'#d48855',7)
+    else:
+        _wood(d)
+        d.rounded_rectangle((109,182,615,857),37,'#352c32')
+        d.rounded_rectangle((126,207,598,821),18,'#efe1bc')
+        _text(d,361,295,'艺术节  ·  小禾',37,TEAL)
+        _text(d,361,376,'掌声留念',26,INK)
+        for j in range(68):
+            x=163+5.9*j
+            h=3+(j*19)%7
+            d.line((x,521-h,x,521+h),TEAL if j<=68*_ease(u,.04,.79) else '#bfaf93',3)
+        x=163+401*_ease(u,.04,.79)
+        d.line((x,448,x,597),RED,4)
+        _text(d,361,675,'00:00  /  00:10' if u<.04 else '00:%02d  /  00:10'%round(10*_ease(u,.04,.79)),30,TEAL)
+        _dot(d,361,758,33,TEAL)
+        d.polygon([(354,741),(354,775),(377,758)],PAPER)
+
+
+# 23. The group leader's timekeeping starts out as a game. The same
+# stopwatch returns at the gate, where an entire day's work becomes seconds.
+def _watch(d,x,y,s,n,label=''):
+    _ring(d,x,y-92*s,23*s,INK,max(1,round(7*s)))
+    d.rectangle((x-12*s,y-91*s,x+12*s,y-64*s),INK)
+    _dot(d,x,y,83*s,INK)
+    _dot(d,x,y,76*s,'#bc9961')
+    _dot(d,x,y,69*s,PAPER)
+    for j in range(12):
+        a=tau*j/12
+        _stroke(d,[(x+58*s*cos(a),y+58*s*sin(a)),(x+66*s*cos(a),y+66*s*sin(a))],TEAL,3*s)
+    a=tau*n/60-pi/2
+    _stroke(d,[(x-9*s*cos(a),y-9*s*sin(a)),(x+51*s*cos(a),y+51*s*sin(a))],RED,4*s)
+    _dot(d,x,y,7*s,RED)
+    if label:_text(d,x,y+27*s,label,max(15,s*19),INK)
+
+
+def _cup(d,x,y,s):
+    for j in (-1,1):
+        d.ellipse((x+j*63*s-33*s,y-147*s,x+j*63*s+33*s,y-72*s),outline='#c48b35',width=max(2,round(s*14)))
+    _stroke(d,[(x,y-94*s),(x,y-24*s)],'#bd7c2f',19*s)
+    d.polygon([(x-70*s,y-168*s),(x+70*s,y-168*s),(x+47*s,y-81*s),(x,y-61*s),(x-47*s,y-81*s)],'#d69331')
+    d.polygon([(x-61*s,y-162*s),(x+32*s,y-162*s),(x+17*s,y-77*s),(x-29*s,y-80*s)],GOLD)
+    d.rectangle((x-74*s,y-170*s,x+74*s,y-154*s),'#ffe18a')
+    d.rectangle((x-56*s,y-31*s,x+56*s,y),'#54352e')
+    d.rectangle((x-39*s,y-26*s,x+39*s,y-7*s),'#e8b152')
+    _text(d,x,y-117*s,'优',max(10,37*s),PAPER)
+
+
+def _tricycle(d,x,y,s,f):
+    for j in (-1,1):
+        _dot(d,x+158*j*s,y,62*s,'#413832')
+        _dot(d,x+158*j*s,y,51*s,'#a19986')
+        for k in range(8):
+            a=k*tau/8+f
+            d.line((x+158*j*s,y,x+158*j*s+48*s*cos(a),y+48*s*sin(a)),'#4d5348',3)
+        _dot(d,x+158*j*s,y,9*s,INK)
+    _stroke(d,[(x-158*s,y),(x-107*s,y-79*s),(x+98*s,y-19*s),(x+147*s,y-109*s),(x+158*s,y)],'#286d65',13*s)
+    _stroke(d,[(x+158*s,y),(x+131*s,y-192*s),(x+84*s,y-188*s)],'#255c58',13*s)
+    _stroke(d,[(x+29*s,y-100*s),(x+99*s,y-100*s)],INK,19*s)
+    for j in range(3):_parcel(d,x-220*s,y-(137+j*53)*s,(259-15*j)*s,63*s)
+    d.rectangle((x-235*s,y-147*s,x+18*s,y-51*s),'#35796b')
+    d.rectangle((x-230*s,y-139*s,x+14*s,y-59*s),outline='#79967a',width=4)
+    for j in range(5):
+        a=x+(-192+j*42)*s
+        d.line((a,y-139*s,a,y-56*s),'#23534e',5)
+
+
+def _corrugated(d,x,y,a,b):
+    _stroke(d,[(x,y+5),(a,b+5)],'#7a4d32',17)
+    _stroke(d,[(x,y),(a,b)],'#d29352',15)
+    n=max(1,round(hypot(a-x,b-y)/10))
+    for j in range(n):
+        q=x+(a-x)*j/n
+        r=y+(b-y)*j/n
+        _dot(d,q,r,2,'#825032')
+
+
+def _paper_bridge(d,u,load):
+    _wood(d)
+    _paper(d,44,211,630,624,'#e6dcb9')
+    for j in range(17):
+        a=76+34*j
+        d.line((a,237,a,803),'#b7c9b1',1)
+        d.line((69,237+34*j,645,237+34*j),'#b7c9b1',1)
+    _text(d,360,281,'纸 桥 承 重 实 验',34,TEAL)
+    for x in (93,543):
+        d.rectangle((x,669,x+87,767),'#98704a')
+        d.rectangle((x+4,673,x+79,757),'#c39258')
+    a=round(12*_ease(u,.02,.92)) if load else 0
+    y=662+a*.46
+    _corrugated(d,100,661,620,661)
+    for j in range(5):
+        b=1. if load else _ease(u,.107*j,.107*j+.21)
+        if b<=0:continue
+        x=103+102*j
+        _corrugated(d,x,660,x+51*b,660-(660-y+94)*b)
+        if b>.5:
+            c=(b-.5)*2
+            _corrugated(d,x+51,y-94,x+51+51*c,y-94+(660-y+94)*c)
+    b=1. if load else _ease(u,.67,.94)
+    if b:_corrugated(d,96,y-96,96+527*b,y-96)
+    for j in range(a):
+        x=186+172*(j%2)+5*sin(j)
+        v=min(1,max(0,12*_ease(u,.02,.92)-j-1))
+        b=y-110-j//2*35-57*(1-v)**2
+        d.rectangle((x,b-29,x+164,b),('#b04838','#407071','#52688a')[j%3])
+        d.rectangle((x+26,b-25,x+158,b-4),PAPER)
+        d.line((x+11,b-24,x+11,b-4),GOLD,3)
+
+
+def _bridge(im,key,t,u):
+    d=ImageDraw.Draw(im)
+    if key=='watches':
+        _wood(d)
+        for j,name in enumerate(('小东','林小满','圆圆')):
+            x=155+206*j
+            a=_ease(u,.11*j,.11*j+.53)
+            y=564-509*(1-a)+43*(j%2)
+            _watch(d,x,y,1.06,t*6+j,name)
+    elif key=='shelf':
+        d.rectangle((33,220,683,824),'#735038')
+        for j in range(2):
+            y=254+291*j
+            d.rectangle((49,y,666,y+248),'#55382f')
+            d.rectangle((49,y+243,666,y+273),'#bd8348')
+            for k in range(3):
+                if j==1 and k==2:continue
+                _cup(d,149+202*k,y+237,1.02+.19*((k+j)%2))
+        _cup(d,553,771-461*(1-_ease(u,.07,.65)),1.19)
+    elif key in ('build','load_test'):_paper_bridge(d,u,key=='load_test')
+    elif key in ('hours','change_column','school_only'):
+        _wood(d)
+        _paper(d,75,203,574,579)
+        _text(d,355,279,'纸桥小组工时表',41,INK)
+        for j in range(5):d.line((113,352+89*j,611,352+89*j),'#957758',2)
+        for x in (112,319,611):d.line((x,352,x,708),'#957758',2)
+        _text(d,216,396,'姓名',31,TEAL)
+        _text(d,502,396,'制作时间',35,TEAL)
+        for j,(name,h) in enumerate((('小东','六'),('林小满','八'),('圆圆','十五'))):
+            y=486+89*j
+            _text(d,215,y,name,31,INK)
+            _text(d,458,y,h+'小时',34,RED if j==2 else INK)
+        if key=='hours':_ring(d,420,664,54+3*sin(t*4),RED,4)
+        else:
+            a=_ease(u,.2,.84) if key=='change_column' else 1.
+            for j,c in enumerate('在校'):
+                if a>.47*j+.1:_text(d,359+j*35,395,c,35,RED)
+            if key=='change_column':
+                x=338+74*a
+                y=402+12*sin(12*pi*a)
+                _stroke(d,[(x,y),(x-147,y+312)],RED,22)
+                _stroke(d,[(x,y),(x-13,y+28)],'#e8c7a6',14)
+            else:
+                x=349+221*_ease(u,.04,.56)
+                d.line((349,681,x,653),RED,6)
+    elif key in ('trike','collect'):
+        x=318+97*u
+        if key=='trike':
+            person(im,x+112,757,'gran',1.,'walk','happy',phase=t,t=t)
+            _tricycle(d,x-53,793,1.05,u*1.5)
+        else:
+            _tricycle(d,186,759,.8,0)
+            x=594-155*_ease(u)
+            person(im,x,839,'girl',1.28,'walk','shy',t=t,flip=True,phase=t)
+            y=585+8*sin(t*11)
+            _parcel(d,x-92,y,188,151)
+            for i in (-1,1):_dot(d,x+87*i,y+68,13,'#f0b58d')
+    elif key=='peel':
+        _cover(im,(36,34,41),.43)
+        _parcel(d,79,431,552,361)
+        a=_ease(u,.12,.82)
+        x=596-454*a
+        d.rectangle((104,510,x,543),'#9d7048')
+        _stroke(d,[(x,526),(x+26,473),(x+74+238*a,392-136*a)],'#ebc38b',31)
+        _stroke(d,[(718,224),(x+76+238*a,393-136*a)],'#47917f',45)
+        _dot(d,x+74+238*a,391-136*a,25,'#efb080')
+    elif key in ('winner','cup_rain'):
+        x=365 if key=='winner' else 251+153*u
+        person(im,x,838,'me',1.47,'stand' if key=='winner' else 'walk','happy' if key=='winner' else 'worry',
+               phase=t,t=t)
+        y=700+8*sin(2*tau*t) if key=='cup_rain' else 702-69*_ease(u)
+        _cup(d,x,y,1.04)
+        for i in (-1,1):_dot(d,x+80*i,y-94,16,'#efad7b')
+    elif key=='small_bag':
+        _wood(d)
+        d.rounded_rectangle((180,505,547,834),51,'#7e3f2c')
+        d.rounded_rectangle((193,491,535,765),46,'#352d31')
+        _cup(d,361,607-196*(1-_ease(u,.03,.57))-32*sin(2*pi*u),1.93)
+        d.rounded_rectangle((174,568,550,861),39,'#a54537')
+        d.rounded_rectangle((211,629,514,839),22,'#c55b3e')
+        d.line((228,698,497,698),GOLD,11)
+    elif key in ('pick_box','measure_box','handle'):
+        if key=='pick_box':
+            _tricycle(d,305,803,1.08,0)
+            person(im,522,823,'girl',1.15,'stand','happy',t=t)
+            a=_ease(u,.08,.67)
+            _parcel(d,150+265*a,486+55*a-91*sin(pi*a),207,161)
+        else:
+            y=736
+            _cup(d,364,y,1.69)
+            a=_ease(u,.08,.78) if key=='measure_box' else 1.
+            for i in (-1,1):
+                x=361+i*157
+                d.polygon([(x,y),(x+i*263*(1-a),y-54-266*a),(x+i*305*(1-a)+i*16,y-62-275*a),(x+i*22,y)],'#b67e48')
+            h=304*a
+            _parcel(d,200,y-h,322,max(42,h+31))
+            if key=='handle':
+                v=_ease(u,.06,.83)
+                for i in (-1,1):
+                    x=361+147*i
+                    _stroke(d,[(x,428),(x-49*i*v,431-107*v),(x-146*i*v,434-106*v)],'#d9a467',29)
+                    _dot(d,x-146*i*v,434-106*v,22,'#f2b789')
+    else:
+        d.line((0,774,720,872),PAPER,9)
+        x=485
+        y=847-112*(_ease(u,.39,.94) if key=='boundary' else 1.)
+        person(im,194,766,'me',1.12,'point','worry',t=t,action=_ease(u,.02,.34))
+        person(im,x,y,'girl',.99,'walk' if key=='boundary' else 'stand','surprise',phase=t,t=t)
+        _parcel(d,x-71,y-153,141,110)
+        _stroke(d,[(x-56,y-153),(x-26,y-186),(x+27,y-186),(x+56,y-153)],'#e8b279',12)
+        if key=='seconds':
+            _watch(d,358,358,1.23,t,'圆圆')
+            _text(d,357,514,'00:00:%02d'%int(t),26,INK)
+
+
+# 24. Eight slices, six slices, then a comparison of two sentences. The
+# reader has time to spot the lost character before the title disappears.
+def _steam(d,x,y,t,s):
+    for j in range(3):
+        f=(j*.31+t*.61)%1
+        a=x+(j-1)*39*s
+        if f<.05 or f>.95:continue
+        d.line([(a+6*s*sin(.7*k+t*4+j),y-91*f*s-k*4*s) for k in range(10)],
+               '#f8e7bf',max(1,round(4*s*sin(pi*f))))
+
+
+def _meat(d,x,y,s):
+    _dot(d,x,y+2*s,27*s,'#8f4631',18*s)
+    _dot(d,x,y,26*s,'#b96040',16*s)
+    d.arc((x-19*s,y-10*s,x+19*s,y+14*s),187,321,'#e9ad7b',max(1,round(s*4)))
+
+
+def _bowl(d,x,y,s,t,gone=0,hot=True):
+    for r,c in ((145,'#244a58'),(139,'#eee8c6'),(130,'#497b83'),(124,'#f6e6c4'),(117,'#c08741')):
+        _dot(d,x,y,r*s,c,r*s*.78)
+    for j in range(9):
+        a=-.91+j*.23
+        d.line([(x+(k-10)*7*s,y+s*(54*a+5*sin(.81*k+j))) for k in range(21)],'#fbe3a2',max(2,round(4*s)))
+    for j in range(8):
+        f=gone if j in (2,3) else 0
+        a=j*tau/8
+        q=x+84*s*cos(a)+239*f*s
+        b=y+63*s*sin(a)-219*f*s
+        if f<.99:_meat(d,q,b,s*(1-.15*f))
+    for j in range(6):
+        a=j*2.39
+        _dot(d,x+17*s*cos(a),y+15*s*sin(a),7*s,'#72914d',4*s)
+    if hot:_steam(d,x,y-106*s,t,s)
+
+
+def _stall(im,t,u,key):
+    d=ImageDraw.Draw(im)
+    for j in (0,1):
+        x=40+j*612
+        d.rectangle((x,262,x+21,895),'#7f4d32')
+    for j in range(10):
+        x=12+69*j
+        c=('#a74835','#edcea0')[j%2]
+        d.polygon([(x+13,171),(x+75,171),(x+69,272),(x,272)],c)
+        _dot(d,x+34,274,34,c,22)
+    d.rectangle((178,139,536,236),'#603d2a')
+    d.rectangle((185,145,529,228),outline='#e1ab65',width=3)
+    _text(d,357,186,'车 站 牛 肉 面',42,PAPER)
+    for x in (154,564):
+        d.line((x,273,x,348),'#583926',4)
+        _dot(d,x,343,23,'#ffdd73')
+        d.polygon([(x-38,341),(x-12,306),(x+13,306),(x+38,341)],TEAL)
+    person(im,453,729,'mom',1.08,'talk' if key=='noodle_stall' else 'stand',
+           'worry' if key=='ask_mom' else 'happy',t=t,phase=t,gaze=-.54)
+    d.rectangle((18,583,704,877),'#9d6442')
+    d.rectangle((13,573,713,608),'#c38553')
+    for j in range(9):d.line((45+j*77,616,45+j*77,861),'#8b5232',3)
+    d.rounded_rectangle((99,475,304,584),17,'#737370')
+    d.rounded_rectangle((110,480,291,571),16,'#a39e85')
+    _dot(d,200,480,103,'#4c4540',16)
+    _steam(d,202,469,t,1.07)
+    if key in ('schoolwork','ask_mom'):
+        person(im,295,837,'me',1.08,'write' if key=='schoolwork' else 'talk',
+               'shy' if key=='ask_mom' else 'neutral',phase=t,t=t,gaze=.83 if key=='ask_mom' else None)
+        d.polygon([(65,717),(506,717),(533,757),(46,757)],'#e1aa71')
+        d.rectangle((46,754,533,830),'#915639')
+        for x in (79,468):d.rectangle((x,829,x+31,1110),'#623e2d')
+        d.polygon([(213,718),(372,718),(380,748),(209,748)],PAPER)
+        for j in range(3):d.line((226,725+7*j,328,725+7*j),'#b1aa8b',2)
+        if key=='schoolwork':
+            a=306+13*sin(t*6)
+            _stroke(d,[(a,729),(a+31,688)],'#d3992f',5)
+    elif key=='last_bus':
+        _dot(d,355,729,103,PAPER)
+        _ring(d,355,729,103,TEAL,9)
+        _stroke(d,[(355,729),(293,729)],INK,12)
+        _stroke(d,[(355,729),(355,652)],INK,7)
+        _stroke(d,[(355,729),(355+83*sin(t*.2),729-83*cos(t*.2))],RED,3)
+    else:_text(d,358,731,'牛  肉  面',53,PAPER)
+
+
+def _printed(d,y,printed=False,missing=False,focus=False):
+    _paper(d,53,y,611,265,'#f8e9c4' if printed else '#fff4d9')
+    _text(d,359,y+42,'梧桐校刊' if printed else '草稿本',30,RED if printed else TEAL)
+    for j,line in enumerate(('可给我下的那碗面，','妈妈连一片牛肉，','都舍不得放。' if missing else '都舍不得少放。')):
+        v=y+103+j*56
+        d.line((95,v+26,624,v+26),'#cabb9b',2)
+        for k,char in enumerate(line):
+            x=136+47*k
+            if char=='少' and focus:
+                d.rectangle((x-22,v-23,x+22,v+24),'#ffcf61')
+            _text(d,x,v,char,37,RED if char=='少' and focus else INK)
+
+
+def _essay(im,key,t,u):
+    d=ImageDraw.Draw(im)
+    if key=='free_meal':
+        _wood(d)
+        d.rounded_rectangle((124,287,596,824),46,'#718078')
+        d.rounded_rectangle((133,298,588,809),43,'#d8d4b2')
+        d.rounded_rectangle((158,326,562,581),27,'#afb9a9')
+        for j in range(10):
+            _dot(d,271+j*19,462+17*sin(j*2.42),76,PAPER,57)
+        d.rounded_rectangle((158,607,562,779),27,'#96a99a')
+        for j in range(5):
+            x=220+j*69
+            _dot(d,x,679+22*sin(j*3.7),47,'#799651',24)
+            _meat(d,x,684+156*(1-_ease(u,.08*j,.08*j+.38)),1.64)
+        _steam(d,365,408,t,1.3)
+    elif key=='magazine':
+        _wood(d)
+        _paper(d,121,164,482,647)
+        d.rectangle((138,185,583,779),outline=RED,width=4)
+        _text(d,359,280,'梧桐校刊',68,RED)
+        _text(d,359,400,'等妈妈',45,TEAL)
+        _text(d,359,469,'四年二班    林小满',24)
+        _bowl(d,360,632,.82,t,1,False)
+    elif key in ('noodle_stall','last_bus','schoolwork','ask_mom'):_stall(im,t,u,key)
+    elif key=='noodle_lift':
+        _cover(im,(36,34,38),.71)
+        _bowl(d,362,701,1.5,t)
+        y=588-287*_ease(u,.04,.76)
+        for j in range(9):
+            x=313+j*12
+            d.line([(x+4*sin(.62*k+t*3+j),y+(676-y)*k/24) for k in range(25)],'#ffdfa1',7)
+        for i in (-1,1):
+            _stroke(d,[(262,y+11*i),(724,y-76+29*i)],'#bd7043',11)
+            _dot(d,624,y-65+23*i,17,'#efb284')
+    elif key in ('remove_two','menu','whiteout'):
+        _wood(d)
+        if key!='remove_two':
+            _paper(d,84,175,557,661)
+            _text(d,362,296,'招 牌 牛 肉 面',42,RED)
+        s=1.74 if key=='remove_two' else 1.49
+        _bowl(d,360,541,s,t,_ease(u,.26,.79) if key=='remove_two' else 0,key=='remove_two')
+        if key=='whiteout':
+            for j in (2,3):
+                a=_ease(u,.06+(j-2)*.43,.45+(j-2)*.43)
+                x=360+s*84*cos(j*tau/8)
+                y=541+s*63*sin(j*tau/8)
+                if a>0:
+                    _dot(d,x,y,43*a,PAPER,28*a)
+                if 0<a<1:
+                    d.polygon([(x,y),(x+53,y+39),(x+13,y+57)],'#faf5db')
+                    _stroke(d,[(x+28,y+46),(x+117,y+182)],'#487199',54)
+                    _dot(d,x+108,y+167,41,'#efb284')
+    elif key=='flag':
+        _stroke(d,[(127,36),(127,807)],'#8e8072',14)
+        _dot(d,127,34,16,'#e7b94c')
+        top=[(132+13*j,106+13*sin(j*.34-t*5)) for j in range(25)]
+        d.polygon(top+[(x,y+176) for x,y in reversed(top)],RED)
+        person(im,380,794,'me',1.19,'read','worry',t=t,prop='book')
+        d.rectangle((249,697,517,895),'#844631')
+        d.rectangle((234,668,529,711),'#ae5f3b')
+        _stroke(d,[(281,674),(286,588),(330,554)],INK,7)
+        _dot(d,331,553,13,INK)
+    elif key in ('blouse','nowhere'):
+        for j,who in enumerate(('guard','gran','dad','teacher')):
+            person(im,87+178*j,557+65*(j%2),who,.88,'stand','happy',t=t+.1*j)
+        person(im,365,869,'mom',1.22,'stand','shy',t=t)
+        d.polygon([(310,614),(420,614),(438,739),(290,739)],'#fcf1d4')
+        d.polygon([(310,608),(355,617),(331,649)],'#b9bda9')
+        d.polygon([(416,608),(369,617),(393,649)],'#b9bda9')
+        for y in (646,677,708):_dot(d,363,y,4,TEAL)
+        for i in (-1,1):
+            f=_ease(u,.05,.43)*(1-_ease(u,.49,.89)) if key=='nowhere' else 0
+            x=363+i*(72-54*f)
+            y=736-26*f+4*sin(5*t+i)
+            _stroke(d,[(363+i*56,640),(363+i*78,697),(x,y)],'#faf0d4',32)
+            _dot(d,x,y,16,'#efb284')
+    else:
+        _wood(d)
+        if key=='draft':
+            _paper(d,117,163,467,616,'#a6beaa')
+            d.rectangle((142,188,557,731),outline=TEAL,width=4)
+            _text(d,353,313,'作 文 本',62,TEAL)
+            _text(d,353,572,'林小满',38,INK)
+        elif key=='missing':
+            _printed(d,185,False,False,True)
+            y=499+682*(1-_ease(u,.03,.38))
+            _printed(d,y,True,True)
+            if u>.35:d.line((303,y+245,398,y+245),RED,5)
+        else:
+            _printed(d,317,False,False,key=='original')
+            if key=='sentence':
+                d.rectangle((92,449,626,577),'#fff4d9')
+                for j in (502,558):d.line((96,j,624,j),'#cabb9b',2)
+            _bowl(d,359,749,.93,t,0)
+
+
 _SCENES = (
     (_garden, set(['album_start', 'frame_hold', 'count_heads', 'planter', 'seedling', 'camera_pick', 'focus_girl', 'step_back', 'take_picture', 'two_pots', 'book_pair', 'show_spade', 'ribbon', 'album_end', 'glass', 'enlarge', 'boots', 'slide_up', 'braids', 'reveal', 'last_photo'])),
     (_relay, set(['relay_open', 'bib_me', 'unpin', 'repin', 'too_big', 'baton', 'sprint', 'tape', 'horn', 'names', 'late_mom', 'medal_up', 'soda', 'ear', 'always_sub'])),
     (_picture, set(['prize', 'finder', 'repair', 'valve', 'sketch', 'three', 'factory', 'behind', 'pencil', 'gallery', 'study', 'phone', 'shutter', 'memory_hand'])),
     (_concert, set(['keys_open', 'choir', 'keys_restart', 'first_key', 'rearrange', 'vowels', 'practice', 'lesson', 'binoculars', 'mom_waves', 'through_lens', 'projection', 'home', 'sister', 'remote', 'on_wall', 'duet', 'look_mom', 'matches'])),
+    (_borrow, set(['nine_cards', 'bookings', 'depot', 'practice_lap', 'trade_card', 'trainers', 'wen_lap', 'grandma_cam', 'cross_names', 'sore_knee', 'call_next', 'scooter', 'photo_pair', 'scissors', 'swap_heads'])),
+    (_audition, set(['meter_open', 'ten_seconds', 'score_test', 'violin_practice', 'aunts', 'sign', 'lamp', 'parents_wave', 'fingers', 'sea', 'aunts_wave', 'curtain', 'little_sound', 'quiet_score', 'violin_stage', 'uncle', 'high_score', 'audience_photo', 'recording'])),
+    (_bridge, set(['watches', 'shelf', 'build', 'hours', 'trike', 'collect', 'peel', 'change_column', 'school_only', 'load_test', 'winner', 'small_bag', 'cup_rain', 'pick_box', 'measure_box', 'handle', 'boundary', 'seconds'])),
+    (_essay, set(['free_meal', 'magazine', 'noodle_stall', 'last_bus', 'schoolwork', 'noodle_lift', 'remove_two', 'menu', 'whiteout', 'ask_mom', 'flag', 'blouse', 'nowhere', 'draft', 'sentence', 'original', 'missing'])),
 )
 CUTS = {
     'album_start', 'frame_hold', 'count_heads', 'planter', 'seedling', 'camera_pick',
@@ -794,6 +1568,17 @@ CUTS = {
     'shutter', 'memory_hand', 'keys_open', 'choir', 'keys_restart', 'first_key',
     'rearrange', 'vowels', 'practice', 'lesson', 'binoculars', 'mom_waves',
     'through_lens', 'projection', 'home', 'sister', 'remote', 'on_wall',
-    'duet', 'look_mom', 'matches',
+    'duet', 'look_mom', 'matches', 'nine_cards', 'bookings', 'depot',
+    'practice_lap', 'trade_card', 'trainers', 'wen_lap', 'grandma_cam', 'cross_names',
+    'sore_knee', 'call_next', 'scooter', 'photo_pair', 'scissors', 'swap_heads',
+    'meter_open', 'ten_seconds', 'score_test', 'violin_practice', 'aunts', 'sign',
+    'lamp', 'parents_wave', 'fingers', 'sea', 'aunts_wave', 'curtain',
+    'little_sound', 'quiet_score', 'violin_stage', 'uncle', 'high_score', 'audience_photo',
+    'recording', 'watches', 'shelf', 'build', 'hours', 'trike',
+    'collect', 'peel', 'change_column', 'school_only', 'load_test', 'winner',
+    'small_bag', 'cup_rain', 'pick_box', 'measure_box', 'handle', 'boundary',
+    'seconds', 'free_meal', 'magazine', 'noodle_stall', 'last_bus', 'schoolwork',
+    'noodle_lift', 'remove_two', 'menu', 'whiteout', 'ask_mom', 'flag',
+    'blouse', 'nowhere', 'draft', 'sentence', 'original', 'missing',
 }
 # next reel

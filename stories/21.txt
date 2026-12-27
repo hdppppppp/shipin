@@ -1,0 +1,31 @@
+借爸爸
+周五放学，我书包里装着九张球星卡。|grove|cut=nine_cards cam=still fx=bell
+代价是，我把爸爸借出去了九回。|grove|cut=bookings cam=still fx=page
+我们学校开亲子运动会，/有条特别好的规定。|track me.run.happy boy.wave.happy red.clap.happy|title=运动会 cam=wide
+爸爸来不了的，/可以向同学借。|note 亲子接力~可借用其他家长|kind=list
+我爸是送快递的。|shop|cut=depot cam=still
+他背着我跑五十米，/气都不带喘的。|track|cut=practice_lap cam=still
+报名那天，同桌小文问我，|seat me.sit.happy boy.talk.shy|focus=boy label=小文 desk=paper
+能不能借你爸爸跑一趟？|seat -boy.talk.shy|cam=close desk=paper
+我说行啊，/他塞给我一张球星卡。|grove|cut=trade_card cam=still
+第二天，班长拿着两张卡，/替她和她妹妹也排了队。|hall red.hold.happy.paper pink.wave.happy me.stand.surprise|focus=red label=班长
+后来，我专门找了个本子，/记谁排在第几个。|seat me.write|desk=paper time=evening
+星期六一大早，/爸爸换好了球鞋。|yard|cut=trainers cam=still
+他问我，儿子，咱俩排第几？|yard dad.talk.happy -me.read.neutral.book|cam=still
+我说，咱俩*最后一个*。|yard -me.talk.happy|cam=close
+前头那几个小的，/您跑慢点儿，别把人家颠下来。|track pink.wave.happy white.stand mint.stand me.point.happy -dad.nod|cam=wide
+我爸真听话，/背小文的时候，|track|cut=wen_lap cam=still fx=step
+还特意在终点拐了个弯儿，/好让他奶奶拍到正脸。|track|cut=grandma_cam cam=still fx=tick
+我坐在草地上，/跑完一个，就划掉一个。|grove|cut=cross_names cam=still
+总算轮到我了。|track me.run.happy|drift=253 cam=follow focus=me
+爸爸刚一蹲下去，/就捂着膝盖，站不起来了。|track|cut=sore_knee cam=still gap=0.42
+老师催我，快去借一个。|track teacher.point.worry -me.stand.worry|speak=teacher
+广播里都叫到你们班了。|track|cut=call_next cam=still
+我跑了半个操场，|track -me.run.worry|cam=wide drift=514 fx=step
+借到了小文的爸爸。|yard me.stand.worry -guard.nod.happy boy.wave.happy|focus=guard label=小文爸爸
+他刚下夜班，骑着电动车赶过来。|crossing|cut=scooter cam=still
+星期一，老师让我们交一张亲子照，/贴在成长手册里。|class teacher.hold.happy.book|title=成长手册
+我跟小文把两张照片摊在桌上，|class|cut=photo_pair cam=still fx=page
+商量了整整一节课。|seat me.sit.right boy.sit.left|desk=paper clock=11:15 gap=0.25
+最后，我们沿着大人的肩膀，/仔仔细细地剪开，|class|cut=scissors cam=still
+给两个爸爸，/换了一下*脑袋*。|class|cut=swap_heads cam=still gap=0.72

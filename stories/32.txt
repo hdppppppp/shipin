@@ -1,0 +1,31 @@
+养树的人
+我们学校有十棵树。/每一棵，都有一个*同学的名字*。|grove|cut=ten cam=still fx=bell
+每年植树节，谁把树苗种进土里，|grove|cut=plant cam=still
+谁就能把自己的名字，/挂在那棵树上。|grove|cut=hangtag cam=still
+老师说，等你们毕业了，/随时可以回来看自己的树。|grove teacher.talk.happy girl.stand.left me.stand.happy|focus=teacher
+我的小名，就叫小树。|grove me.wave.happy|focus=me label=小树
+我特别想，在树上再挂一个小树。|seat me.write.happy|desk=paper title=植树节 fx=chalk
+可那年，一共就来了十棵树苗。|yard|cut=saplings cam=still
+老师说，先让六年级的哥哥姐姐种吧。|yard teacher.point.happy red.stand.happy brown.stand.left|focus=red label=六年级
+他们明年就不在这儿了。|yard me.stand.sad boy.stand.left|cam=pull
+我们一年级的，/每人领一个小水桶。|grove|cut=tinybucket cam=still
+我分到那棵，长得特别慢。|grove|cut=little cam=still
+放暑假，妈妈去学校旁边的菜场，|crossing mom.walk.happy me.walk.happy|cam=wide
+我就拎着小桶跟她一起去。|grove|cut=water cam=still
+妈妈买完菜，我也浇完水了。|yard mom.wave.happy me.run.happy|focus=me
+有一年刮台风，把它给吹歪了。|grove|cut=storm time=rain cam=still
+我把家里晾衣服的竹竿，/拆下来一根。|hall dad.stand.neutral me.point.happy|time=evening
+和爸爸一起，给它搭了个架子。|grove|cut=brace cam=still
+第二年春天，/它比我高了。|grove|cut=taller cam=still
+等我上了六年级，|yard me.walk.happy boy.walk|focus=me label=六年级
+小树林里已经没有空地方了。|grove|cut=grown cam=still
+老师说，除非有棵树死了，/空出一个坑来，|grove teacher.talk.worry me.stand.left|focus=teacher
+咱们才能补种。|grove me.stand.shy|cam=close gap=0.36
+那天放学，我绕着树林，/整整数了三遍。|grove|cut=counting cam=still time=evening
+十棵树。/连一片黄叶子都没有。|grove|cut=green cam=still gap=0.5
+门卫爷爷叫住了我。|yard guard.wave.happy me.stand.left|time=evening focus=guard label=门卫爷爷
+小树，今天怎么忘了，/给*你的树*浇水了？|yard guard.talk.happy|time=evening cam=close
+我说，爷爷，那是陈嘉明的树。|yard me.talk.shy|time=evening cam=push gap=0.4
+木牌上写着呢。|grove|cut=oldtag cam=still
+这是六年来，/我头一回，|grove|cut=bucketdown cam=still
+把那个名字，*念给他听*。|grove|cut=treeend cam=still gap=1.8

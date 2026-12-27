@@ -1,0 +1,30 @@
+往里站一点
+我当组长的第一件事，/是给每个人发了一只表。|seat|cut=watches cam=still fx=tick
+我们班每得一座集体奖杯，/就能有一个人把它带回家，|class|title=科技节 cut=shelf cam=still
+在自己家里摆上一个星期。|note 集体奖杯~保管期限~七天|kind=list fx=page
+谁在比赛上花的时间最多，/谁就有资格带走。|room raise me.hold.happy.book girl.sit.shy|title=科技节
+这次科技节，/我们要用纸板搭一座桥。|class|title=科技节 cut=build cam=still
+小东剪纸条，剪了六个小时。|seat boy.write|focus=boy label=小东 desk=papers
+我画图纸，画了八个小时。|seat me.write|desk=paper side=dim time=evening
+轮到圆圆，她报了一个数，/我还以为自己听错了。|seat me.sit.surprise -girl.talk|focus=girl label=圆圆 desk=paper
+*十五个小时*。|class|cut=hours cam=still gap=0.24
+我说，你不就负责找纸箱吗？|seat me.talk.worry|desk=paper
+圆圆的阿婆，是学校收废纸的。|yard|cut=trike cam=still
+每天放学，她都跟着阿婆，/挨家挨户地收。|shop|cut=collect cam=still time=evening
+收回来，再把上头的胶带，/一条一条地撕干净。|grove|cut=peel cam=still time=night
+我去问老师，/在校门外头干的算不算？|office me.talk -teacher.stand|title=办公室
+老师说，你是组长，你拿主意。|office teacher.talk.happy|title=办公室
+那天晚上，我把工时表拿回家，|stop -me.walk|time=evening drift=180
+在制作时间前头，/添了两个字。|seat|cut=change_column cam=still fx=chalk
+*在校*。|seat|cut=school_only cam=still gap=0.62
+星期五，我们的纸桥，/一口气托住了十二本字典。|class|title=科技节 cut=load_test cam=still
+奖杯归我了。|stage|title=科技节 cut=winner cam=still fx=clap
+可它太高了，塞不进书包。|seat|cut=small_bag cam=still
+我抱着它刚走到校门口，/天上就下起了雨。|yard|cut=cup_rain time=rain cam=still
+圆圆从三轮车上跳下来，|yard girl.run.worry|time=rain drift=325 cam=follow focus=girl
+给我挑了个干干净净的箱子。|yard|time=rain cut=pick_box cam=still
+她把胶带一撕，/比着奖杯的高度，|yard|time=rain cut=measure_box cam=still
+三两下就折出了个提手。|yard|time=rain cut=handle cam=still gap=0.35
+我看了看她，又看了看校门，|yard me.stand.shy -girl.stand|time=rain focus=me
+赶紧跟她说，圆圆，/你往里站一点。|yard|time=rain cut=boundary cam=still
+这回，我给你*记上*。|yard|time=rain cut=seconds cam=still gap=0.9
