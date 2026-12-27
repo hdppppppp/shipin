@@ -1,0 +1,32 @@
+儿童画
+为了让我画得像个小孩，/妈妈在家练了整整一个暑假。|home|cut=summer cam=still fx=chalk
+我们学校每年办一次画展，/人人都得交一幅画。|hall boy.hold.happy.paper violet.walk.happy me.read.neutral.paper|title=儿童画展 drift=160
+家长可以教，/一笔都不能帮着画。|class teacher.point|title=美术课 speak=teacher
+让美术老师看出来，/就得拿回家重画。|class teacher.stand me.stand.shy|pass=teacher:me:paper
+第一年，我画了我家的阳台。|home|cut=balcony cam=still
+那天风特别大，/我最喜欢的那件蓝背心，|blocks|cut=laundry cam=still
+两边都鼓起来了，/像条小帆船。|home|cut=sail cam=still gap=0.19
+妈妈说，光画一排晾着的衣服，/多不好看呀。|home mom.talk.worry -me.read.neutral.paper|focus=mom
+她给我换成了一大片向日葵。|home|cut=flowers cam=still fx=chalk
+老师只看了一眼，/就把画退给了我。|office -teacher.stand me.stand.surprise|pass=teacher:me:paper
+小孩子的花瓣，/哪能画得这么齐？|class|cut=petals cam=still
+第二年，妈妈留了个心眼。|home mom.read.happy.paper me.stand.right|time=evening
+花瓣，画得有长有短。|home|cut=uneven cam=still
+可老师说，小满，/你连直线都画不直，|class teacher.talk me.stand.shy|title=美术课 focus=me
+太阳怎么能画得这么圆呢？|class|cut=circle cam=still gap=0.26
+今年暑假，妈妈给我买了两本画册。|shop mom.hold.happy.book me.hold.happy.book|time=evening
+大的给我，小的她自己留着。|home|cut=pair cam=still fx=page
+她让我每天画一张。|home|cut=child_draws cam=still
+下了班，就坐在我旁边，/照着我的样子画一遍。|home|cut=mother_copies cam=still time=evening
+有时候，我都睡醒一觉了，|bedroom me.stand.shut|time=night cam=wide
+她还在灯底下练。|home|cut=lamplight cam=still time=night gap=0.39
+开学那天，我们家的阳台，/终于挂进了学校的玻璃橱窗。|hall|cut=showcase cam=still fx=bell
+太阳是扁的。|hall|cut=flat cam=still
+花盆的底儿，漏了一块。|hall|cut=gap cam=still
+连阳台的阳字，/妈妈都学着我的样子，|hall|cut=title_detail cam=still
+把耳朵旁写在了右边。|hall|cut=backwards cam=still gap=0.25
+美术老师领着一年级的小朋友来看。|hall teacher.walk.happy pink.walk.happy mint.walk white.walk.happy|title=儿童画展 drift=138 cam=wide
+她指着那幅画说，/你们看，这就是小满眼里的家。|hall|cut=children cam=still
+我踮起脚尖，/往花盆后头瞧了瞧。|hall|cut=tiptoe cam=still
+我还以为，/这回她会把我的那条*小帆船*，|hall|cut=remember cam=still gap=0.32
+也画上去呢。|hall|cut=empty_line cam=still gap=1.1

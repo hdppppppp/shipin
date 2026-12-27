@@ -1,0 +1,34 @@
+两个签名
+我最喜欢学校发的，/是明天一早，/就得交回来的*通知单*。|class|cut=receipt cam=still fx=bell
+还得是下面有两个小方框的那种。|class|cut=boxes cam=still
+我们学校规定，/有些通知，光爸爸签字不行。|class teacher.hold.neutral.paper me.stand.left|title=春游通知 focus=teacher speak=teacher
+光妈妈签，也不行。|seat me.read.neutral.paper|title=春游通知 desk=none
+两个框，一个也不能空着。|class|cut=both cam=still
+以前，我最讨厌这种通知。|home me.hold.worry.paper|time=evening cam=push
+我爸一签名，/恨不得把整张纸都占了。|home|cut=bigname cam=still fx=chalk
+我妈那三个字，/就得挤到边边上去。|home|cut=smallname cam=still gap=0.33
+后来，爸爸搬走了。|blocks|cut=moving cam=wide time=evening
+星期一到星期五，我跟妈妈住。|kitchen mom.stand.happy me.hold.neutral.bottle|time=evening
+星期六，换爸爸来接我。|blocks dad.wave.happy -me.walk.happy|time=day focus=dad
+可只要老师说，/回执，明天早上交，|class teacher.point.happy|title=明早交回执 speak=teacher
+哪怕是星期一，/爸爸也会赶过来。|crossing dad.run.happy|time=evening focus=dad cam=follow fx=step
+我家楼下有家面馆。|noodle me.wave.happy mom.stand.happy dad.walk|time=evening cam=wide
+我们三个，正好坐一张小方桌。|noodle|cut=table time=evening cam=still
+爸爸签完字，/总要叫一碗牛肉面。|noodle|cut=orders time=evening cam=still
+妈妈说，你吃你的，/我俩吃过了。|noodle|cut=notfull time=evening cam=still
+可面一端上来，|noodle|cut=bigbowl cam=still
+爸爸就要再跟老板要*两只小碗*。|noodle|cut=bowls cam=still
+牛肉夹给我，|noodle|cut=beef cam=still
+香菜拨给妈妈。|noodle|cut=herbs cam=still
+等到走的时候，/三只碗都是空的。|noodle|cut=emptybowls cam=still gap=0.5
+昨天，又是星期一。|seat me.hold.happy.paper|title=星期一 desk=none fx=bell
+老师一发回执，我就往家跑。|blocks me.run.happy|time=evening focus=me cam=follow fx=step
+书包刚放下，妈妈就说，|home me.hold.neutral.bag mom.stand.happy|time=evening
+今天不用叫你爸来了。|home mom.talk.happy|time=evening cam=close gap=0.32
+她从抽屉里，/摸出一枚小印章。|home|cut=drawer cam=still
+哈了口气，往纸上一按。|home|cut=press cam=still fx=tick
+你爸说，以后用这个，/省得来回跑了。|home mom.talk.happy me.stand.worry|time=evening focus=mom
+妈妈还挺高兴的。|home|cut=space cam=still
+你看，这回总算，/给我留够地方了。|home|cut=momsign cam=still gap=0.43 fx=chalk
+我拿起那张纸，/对着灯照了照。|bedroom|cut=holdlight time=night cam=still
+爸爸的名字，/从来没这么*小*过。|bedroom|cut=tinyname time=night cam=still gap=1.8

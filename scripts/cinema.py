@@ -286,7 +286,7 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         motifs(im,shot,t,u)
         metaphors(im,shot,t,u)
     if 'cut' in o:
-        paint(im,episode,shot,t,u)
+        paint(im,episode,{**shot, 'voice':timing['voice'][k]},t,u)
     if i==0 and p!='note':
         im.alpha_composite(series(title,episode),(115,round(68-42*(1-ease(t/.36)))))
     raw=np.asarray(im)

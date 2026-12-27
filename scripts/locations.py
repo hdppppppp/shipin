@@ -6,7 +6,7 @@ acting space and captions clear. All random detail comes from the set's seed.
 from math import sin, cos, tau
 
 ANIMATED = {'track', 'grove', 'stop', 'lunch'}
-EXTERIOR = {'track', 'grove', 'stop', 'shop', 'crossing', 'notice'}
+EXTERIOR = {'track', 'grove', 'stop', 'shop', 'crossing', 'notice', 'blocks'}
 
 
 def _sky(p, time, city=True):

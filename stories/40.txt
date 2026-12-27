@@ -1,0 +1,33 @@
+安静的家
+我上小学三年级那年，/学校要评选，/谁的家*最安静*。|class|cut=silence cam=still fx=bell
+每天晚上写作业的时候，/得把手机摆在桌角。|bedroom|cut=setup time=night cam=still
+按一下那个红点，录半个钟头。|bedroom|cut=record time=night cam=still
+家里人说话的声音越小，/分数就越高。|class|cut=points cam=still
+第一天，爸爸妈妈都不知道，/我在屋里录音。|home|time=night cut=argument cam=still
+吃完饭，我把录好的声音，/放给他俩听。|home|cut=play time=night cam=still
+才听了两分钟，|home dad.stand.worry me.stand.shy mom.stand.sad|time=night focus=dad
+爸爸就伸过手来，按停了。|home|cut=pause cam=still gap=0.46
+妈妈小声问我，|home mom.stand.worry me.stand.left|time=night
+刚才那段，老师也听得见吗？|home mom.talk.worry|time=night cam=close gap=0.38
+第二天，我刚拿出作业本，|bedroom|time=night cut=opened cam=still
+爸爸就把电视关了。|home|time=night cut=television cam=still
+妈妈递过去一张电费单。|home mom.stand.neutral dad.stand.left|time=night pass=mom:dad:paper
+爸爸看了一会儿，/翻到背面，写了几个字，|home|time=night cut=money cam=still
+又递了回来。|home dad.stand.neutral mom.stand.left|time=night pass=dad:mom:paper
+那天的数学题特别简单。|bedroom|time=night cut=sums cam=still
+可我偏偏每道题，/都要验算*两遍*。|bedroom|time=night cut=doublecheck cam=still fx=chalk
+等最后一道题写完，/都过去一个钟头了。|bedroom|time=night cut=hour cam=still
+客厅里，连爸爸翻报纸的声音，/都轻轻的。|home|time=night cut=newspaper cam=still gap=0.4
+后来，我就学聪明了。|kitchen me.stand.happy mom.stand.left|time=evening focus=me
+吃完晚饭，马上就开始录。|bedroom|time=night cut=early cam=still
+写完作业，再练字。|bedroom|time=night cut=practice cam=still
+练完字，削铅笔。|bedroom|time=night cut=sharpener cam=still
+铅笔都削完了，/我就检查水彩笔。|bedroom|time=night cut=markers cam=still
+每一支，都得把盖子打开，/再盖回去。|bedroom|time=night cut=caps cam=still gap=0.33
+星期五，我们家拿了*第一名*。|stage teacher.clap.happy me.hold.happy.paper girl.clap.happy|title=安静的家 fx=clap
+老师发完奖状，说，|class teacher.stand.happy me.hold.happy.paper|title=安静的家
+下星期开始，大家就不用录了。|room clap me.sit.worry|title=安静的家 focus=me gap=0.48
+晚上，我把奖状贴在冰箱上。|kitchen|time=night cut=fridge cam=still
+爸爸问我，那还录吗？|kitchen dad.talk.neutral me.stand.left|time=night focus=dad
+我说，得录。|kitchen me.talk.shy|time=night cam=close gap=0.45
+第一名，还得参加*市里的比赛*。|home|time=night cut=more cam=still gap=1.8

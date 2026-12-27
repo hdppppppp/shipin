@@ -1,0 +1,30 @@
+红豆
+星期一，/老师要来称一称我有多孝顺。|class|cut=balance cam=still fx=bell
+过感恩节，学校给每个人，/发了两只玻璃瓶，一袋红豆。|seat me.sit.happy|cut=starter desk=none title=感恩节 cam=still
+爸爸妈妈替我做一件事，/左边放一颗。|class|cut=parents cam=still fx=drop
+我替他们做一件事，/右边放一颗。|class|cut=child cam=still fx=drop
+看看谁的两只瓶子，/能*一样重*。|class teacher.talk.happy|title=感恩节 cam=close
+星期六早上，我还没起床，/左边已经有三颗了。|bedroom|cut=morning cam=still
+妈妈给我晒了鞋，|blocks|cut=shoes cam=still
+熬了粥，|kitchen|cut=porridge cam=still
+还把校服上掉的扣子缝好了。|home|cut=sew cam=still
+我赶紧帮她把拖鞋摆正。|home|cut=slippers cam=still
+把筷子拿出来。|kitchen|cut=sticks cam=still
+给她倒了杯水。|kitchen|cut=water cam=still
+三比三。|kitchen|cut=draw cam=still fx=drop gap=0.24
+妈妈咧嘴一笑，/哎呀，我今天有福气了。|kitchen mom.talk.happy me.stand.happy|focus=mom
+可是，我写了一下午作业，|bedroom|cut=homework cam=still
+左边又多了*十二颗*。|home|cut=extra cam=still time=evening fx=tick
+我想了个好办法。|kitchen me.stand.happy|time=evening cam=close
+晚饭后，我把碗一个一个端进厨房。|home|cut=bowls cam=still time=evening fx=step
+妈妈问我，/干吗不摞在一块儿拿？|kitchen mom.talk me.stand.happy|time=evening focus=mom
+我说，那样就只能算*一趟*了。|kitchen|cut=one_trip cam=still time=evening gap=0.36
+星期天晚上，/两边正好都是三十一颗。|home|cut=thirty_one time=night cam=still fx=ding
+我把瓶盖拧得紧紧的。|home|cut=close_lids time=night cam=still
+小心翼翼地装进了书包。|bedroom|cut=packed time=night cam=still fx=page gap=0.32
+临睡前，我照例抱着故事书，/去找妈妈。|home|cut=find_mom time=night cam=still
+她往被窝里挪了挪，/给我腾出半张床。|bedroom|cut=make_room time=night cam=still
+还拍了拍枕头，催我快来。|bedroom|cut=pillow time=night cam=still
+我在门口站了一会儿。|bedroom|cut=pause time=night cam=still gap=0.66
+我问她，妈，/今天晚上这一个故事，|bedroom|cut=ask time=night cam=still
+能不能算*明天*的？|bedroom|cut=tomorrow time=night cam=still gap=0.96

@@ -25,7 +25,7 @@ def literal(filename: str, name: str):
 
 CAST = set(literal("puppets.py", "CAST"))
 CUES = literal("choreography.py", "_CUES")
-PLACES = set("class hall yard canteen stage office park seat room note track grove stop shop crossing notice stairs lunch library clinic campus".split())
+PLACES = set("class hall yard canteen stage office park seat room note track grove stop shop crossing notice stairs lunch library clinic campus home bedroom kitchen blocks noodle".split())
 DEFAULT_ORDER = "boy,red,girl,violet,fat,mint,me,pink,brown"
 POSES = set(("stand sit walk run raise wave point talk read write cry clap sleep shrug "
              "back umbrella bag raincoat hold give reach bow nod empty").split())
@@ -57,6 +57,8 @@ def cut_names(ep):
     require(re.fullmatch(r"[0-9]{2,4}", ep) and int(ep) > 0, "专属镜头需要数字集号")
     group = 1 + (int(ep) - 1) // 8 * 8
     filename = f"acts{group:02d}.py"
+    if 35 <= int(ep) <= 40:
+        filename = f"family{35 + (int(ep)-35)//2*2}.py"
     require((SCRIPTS / filename).is_file(), f"缺少专属镜头脚本 {filename}")
     return set(literal(filename, "CUTS"))
 

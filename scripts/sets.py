@@ -12,6 +12,7 @@ import random
 from PIL import Image, ImageFont, ImageDraw
 import numpy as np
 from locations import ANIMATED, paint as paint_location
+from neighborhood import HOUSE_SETS, paint as paint_house
 
 W,H=720,1280
 AA=2
@@ -623,6 +624,7 @@ def _scene(place,time,side,title,clock,phase):
     elif place=='stage':_stage(p,time,title)
     elif place=='canteen':_canteen(p,time,title)
     elif place=='wood':_wood(p)
+    elif place in HOUSE_SETS:paint_house(p,place,time)
     else:paint_location(p,place,time,title,phase)
     return _finish(p)
 

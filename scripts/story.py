@@ -12,7 +12,7 @@ def parse(path):
         text=text.strip()
         p,*actors=scene.strip().split()
         opts=dict(pair.split('=',1) for pair in ' '.join(options).split())
-        if p not in 'class hall yard canteen stage seat room note office park track grove stop shop crossing notice stairs lunch library clinic campus'.split():raise ValueError(line)
+        if p not in 'class hall yard canteen stage seat room note office park track grove stop shop crossing notice stairs lunch library clinic campus home bedroom kitchen blocks noodle'.split():raise ValueError(line)
         for part in text.split('/'):
             if not part.strip() or part.count('*')%2:raise ValueError(f'Bad caption {n}: {line}')
         shots.append(dict(text=text,place=p,actors=actors,opts=opts))

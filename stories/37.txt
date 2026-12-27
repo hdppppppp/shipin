@@ -1,0 +1,32 @@
+合影
+老师把我的合影，/贴到了最高的那一排。|hall|cut=cork cam=still fx=bell
+我一眼就认出了，/妈妈那件绿毛衣。|hall|cut=sweater cam=still
+我们班每个星期天，/都得交一张跟爸爸妈妈的合影。|class teacher.hold.happy.paper|title=亲子合影
+爸妈在外地上班的，/可以交视频通话的*截图*。|class|cut=call_rule cam=still fx=ding
+老师会把照片洗出来，/贴在教室后面。|hall|cut=on_wall cam=wide
+我妈妈在外地，/住在一个小男孩家里。|blocks mom.walk white.walk.happy|time=evening cam=wide
+她每天给他做饭，|kitchen mom.stand white.hold.happy.bread|cut=soup
+接他放学。|crossing mom.walk white.run.happy|time=evening focus=white cam=follow
+晚上，还得把他哄睡着了，|bedroom|time=night cut=bedtime cam=still
+才有空跟我打电话。|bedroom|time=night cut=late_call cam=still fx=ding
+头一回交照片，老师说，|office teacher.hold.neutral.paper me.stand.left|title=办公室
+小满，你早点给妈妈打呀。|office teacher.talk.happy|title=办公室 cam=close
+你看看你，/一只眼睛都睁不开了。|class|cut=sleepy_print cam=pull gap=0.36
+第二个星期天，/我吃完晚饭就打了过去。|home|time=evening cut=early_call cam=still
+小男孩也在。|home|time=evening cut=boy_appears cam=still
+他举着辆缺了轮子的小汽车，/要妈妈帮他修。|home|time=evening cut=toy_car cam=still
+妈妈说，等一下，/阿姨跟哥哥照张相。|home|time=evening cut=say_cheese cam=still
+我赶紧坐直了。|home|cut=sit_up cam=still time=evening
+小男孩一屁股坐到妈妈腿上。|home|cut=climb cam=still time=evening
+也坐直了。|home|cut=together cam=still time=evening
+我往左边歪歪脑袋。|home|cut=tilt_me cam=still time=evening
+他也往左边歪歪脑袋。|home|cut=tilt_both cam=still time=evening
+我们俩笑得不行。|home|cut=shutter cam=still time=evening fx=ding
+那是我交过的，/最好看的一张照片。|home me.stand.happy|time=evening cam=close gap=0.42
+星期一，新来的同学指着照片问我，/这是你弟弟呀？|hall mint.point me.stand.left|speak=mint focus=mint label=新同学
+我摇了摇头。|hall|cut=no_brother cam=still
+他又问，/那你怎么跑到*他们家*照片里去了？|hall mint.talk me.stand.surprise|focus=me gap=0.41
+我凑近一看。|hall|cut=look_closer cam=still
+妈妈搂着小男孩，/俩人占了满满一张相纸。|hall|cut=full_print cam=still
+我在*右上角*。|hall|cut=corner cam=still gap=0.48
+只有一枚指甲盖那么大。|hall|cut=nail cam=still gap=0.85
