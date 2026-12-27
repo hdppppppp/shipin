@@ -1,2 +1,2 @@
 numpy>=1.26,<3
-sherpa-onnx==2.0.4
+onnxruntime==1.23.2

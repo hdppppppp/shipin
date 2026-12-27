@@ -1,10 +1,7 @@
-"""Render a UTF-8 JSON list of Mandarin cues into numbered mono PCM WAVs.
+"""Mandarin narration on an Actions runner. No text leaves the runner.
 
-On a clean Actions runner, install requirements-voice.txt and run
-    python scripts/voice.py lines.json build/voice
-Only the verified model archive needs network access. Text stays on the runner.
-Upstream model: https://github.com/myshell-ai/MeloTTS (MIT)
-ONNX release: https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+Python 3.11+, requirements-voice.txt. Model: hexgrad/Kokoro-82M-v1.1-zh
+(Apache 2.0), ONNX package by the k2-fsa/sherpa-onnx project.
 """
 from __future__ import annotations
 
@@ -22,24 +19,25 @@ import urllib.request
 import wave
 
 import numpy as np
-import sherpa_onnx as sherpa
+import onnxruntime as ort
 
-NAME = "vits-melo-tts-zh_en"
+NAME = "kokoro-multi-lang-v1_1"
 URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/{NAME}.tar.bz2"
-SHA256 = "826530766943389dad1512371db97997f51676922039268178105d79b5db8217"
+SHA256 = "6875844c082121da6e448dcb1e7f22f579042589e48611907a7d4913e88bed62"
 DEFAULT_CACHE = Path(os.environ.get("CAMPUS_VOICE_CACHE", "~/.cache/campus-fables/voices"))
+RATE = 24000
 
 
-def model_dir(cache: Path) -> Path:
-    """Cache one immutable model revision. Unpack only regular files."""
+def model_dir(cache):
     cache = cache.expanduser().resolve()
     cache.mkdir(parents=True, exist_ok=True)
     target = cache / f"{NAME}-{SHA256[:12]}"
-    if all((target / name).is_file() for name in ("model.onnx", "lexicon.txt", "tokens.txt")):
+    files = {"model.onnx", "lexicon-zh.txt", "tokens.txt", "voices.bin", "LICENSE"}
+    if all((target / name).is_file() for name in files):
         return target
     with tempfile.TemporaryDirectory(dir=cache) as scratch:
         archive = Path(scratch) / "model.tar.bz2"
-        print(f"Downloading {NAME} (167 MB)", flush=True)
+        print(f"Downloading {NAME} (365 MB)", flush=True)
         for attempt in range(3):
             try:
                 with urllib.request.urlopen(URL, timeout=120) as source, archive.open("wb") as output:
@@ -54,16 +52,15 @@ def model_dir(cache: Path) -> Path:
                 time.sleep(3 * (attempt + 1))
         ready = Path(scratch) / "ready"
         ready.mkdir()
-        files = {"model.onnx", "lexicon.txt", "tokens.txt"}
         with tarfile.open(archive, "r|bz2") as package:
             for item in package:
                 name = Path(item.name).name
-                if item.isfile() and (name in files or name.endswith(".fst")):
+                if item.isfile() and name in files:
                     with package.extractfile(item) as src, (ready / name).open("wb") as dst:
                         shutil.copyfileobj(src, dst)
         missing = sorted(f for f in files if not (ready / f).is_file())
         if missing:
-            raise RuntimeError(f"Missing required model files: {missing}")
+            raise RuntimeError(f"Missing model files: {missing}")
         try:
             ready.rename(target)
         except OSError:
@@ -72,60 +69,189 @@ def model_dir(cache: Path) -> Path:
     return target
 
 
-def load_voice(model: Path, threads: int):
-    vits = sherpa.OfflineTtsVitsModelConfig(
-        model=str(model / "model.onnx"),
-        tokens=str(model / "tokens.txt"),
-        lexicon=str(model / "lexicon.txt"),
-        noise_scale=0.56,
-        noise_scale_w=0.65,
-    )
-    rules = [model / name for name in ("date.fst", "phone.fst", "number.fst")]
-    config = sherpa.OfflineTtsConfig(
-        model=sherpa.OfflineTtsModelConfig(vits=vits, num_threads=threads, provider="cpu"),
-        rule_fsts=",".join(str(p) for p in rules if p.is_file()),
-        max_num_sentences=1,
-    )
-    if not config.validate():
-        raise RuntimeError(f"Invalid MeloTTS configuration for {model}")
-    return sherpa.OfflineTts(config)
+PUNCT = str.maketrans("。！？；，、：", ".!?;,,:")
+PAUSES = ".?!,;:…"
 
 
-# Some versions of the exported Mandarin lexicon use a character fallback.
-# Use unambiguous homophones for selected readings, never in the captions.
-READINGS = {
-    "重新": "崇新", "重复": "崇复", "重来": "崇来",
-    "长大": "掌大", "校长": "校掌", "班长": "班掌", "家长": "家掌",
-    "归还": "归环", "还书": "环书", "还钱": "环钱",
-    "只好": "纸好", "行不行": "形不形",
-    "倒数第": "道鼠第", "几乎": "机乎",
-}
-
-
-def spoken(text: str) -> str:
-    text = re.sub(r'[“”‘’「」『』《》"\s]', "", text)
-    text = re.sub(r"[…]{1,}|[。]{2,}|[—]{1,}", "，", text).strip("，、")
-    for original, replacement in READINGS.items():
-        text = text.replace(original, replacement)
-    if not text:
+def spoken(cue):
+    s = re.sub(r'[“”‘’「」『』《》"\s*/]', "", cue).translate(PUNCT)
+    s = re.sub(r"[…]+|[.]{2,}|[—]+", "…", s)
+    # Commas sometimes just mark a change of shot or subtitle.
+    s = re.sub(r"^(老师说|我说|我觉得|他跟我说|我问她|刚开始|本来|后来|有一天|这回|那天),", r"\1", s)
+    s = s.replace("有时候,连", "有时候连").replace("一直讲到,", "一直讲到")
+    s = s.replace("四十个人,四十只手", "四十个人,四十只手")
+    if not s:
         raise ValueError("Empty narration")
-    return text if text[-1] in "。？！.?!，,；" else text + "。"
+    return s if s[-1] in PAUSES else s + "."
 
 
-def synthesize(tts, cue: str, output: Path, speed: float) -> float:
-    audio = tts.generate(spoken(cue), sid=0, speed=speed)
-    rate = int(audio.sample_rate)
-    x = np.asarray(audio.samples, dtype=np.float32)
-    if rate <= 0 or len(x) < 0.1 * rate or not np.all(np.isfinite(x)) or np.max(np.abs(x)) < 0.001:
-        raise RuntimeError(f"Empty or invalid speech for {output.name}")
-    # Protect peaks while retaining the original prosody and silence.
-    x = x / max(1.0, float(np.max(np.abs(x))) / 0.97)
-    with wave.open(str(output), "wb") as out:
-        out.setnchannels(1)
-        out.setsampwidth(2)
-        out.setframerate(rate)
-        out.writeframes(np.round(x * 32767.0).astype("<i2").tobytes())
-    return len(x) / rate
+class Narrator:
+    def __init__(self, path, threads):
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = threads
+        opts.inter_op_num_threads = 1
+        self.model = ort.InferenceSession(str(path / "model.onnx"), sess_options=opts,
+                                          providers=["CPUExecutionProvider"])
+        self.styles = np.memmap(path / "voices.bin", dtype="<f4", mode="r", shape=(103, 510, 256))
+        self.tokens = {}
+        for line in (path / "tokens.txt").read_text("utf8").splitlines():
+            if line.strip():
+                sym, idx = line.rsplit(" ", 1)
+                self.tokens[sym] = int(idx)
+        self.lex = {}
+        for line in (path / "lexicon-zh.txt").read_text("utf8").splitlines():
+            if line.strip():
+                key, *phonemes = line.split()
+                self.lex[key] = phonemes
+        # Model-native Mandarin phonemes. Do not substitute similar-looking
+        # Chinese characters; each entry here is a contextual pronunciation.
+        corrections = {
+            "就得": "ㄐ 又 4 ㄉ ㄟ 3", "都得": "ㄉ ㄡ 1 ㄉ ㄟ 3",
+            "还得": "ㄏ ㄞ 2 ㄉ ㄟ 3", "得再": "ㄉ ㄟ 3 ㄗ ㄞ 4",
+            "得换": "ㄉ ㄟ 3 ㄏ 万 4", "我得": "我 3 ㄉ ㄟ 3",
+            "坐得": "ㄗ 我 4 ㄉ ㄜ 5", "考得": "ㄎ ㄠ 3 ㄉ ㄜ 5",
+            "得到": "ㄉ ㄜ 2 ㄉ ㄠ 4", "没得": "ㄇ ㄟ 2 ㄉ ㄜ 2",
+            "一行": "ㄧ 4 ㄏ ㄤ 2", "卷子": "ㄐ 元 4 ㄗ ㄭ 5",
+            "试卷": "ㄕ 十 4 ㄐ 元 4", "数了数": "ㄕ ㄨ 3 ㄌ ㄜ 5 ㄕ ㄨ 3",
+            "数完": "ㄕ ㄨ 3 万 2", "数一数": "ㄕ ㄨ 3 ㄧ 5 ㄕ ㄨ 3",
+            "一只": "ㄧ 4 ㄓ 十 1", "两只": "ㄌ 阳 3 ㄓ 十 1",
+            "只手": "ㄓ 十 1 ㄕ ㄡ 3", "那只": "ㄋ ㄚ 4 ㄓ 十 1",
+            "哭了": "ㄎ ㄨ 1 ㄌ ㄜ 5", "背起": "ㄅ ㄟ 1 ㄑ ㄧ 3",
+            "的地": "ㄉ ㄜ 5 ㄉ ㄧ 4", "扫地": "ㄙ ㄠ 3 ㄉ ㄧ 4",
+            "一会儿": "ㄧ 2 ㄏ 为 R 4", "一阵": "ㄧ 2 ㄓ ㄣ 4",
+            "空着": "ㄎ 中 4 ㄓ ㄜ 5", "空的": "ㄎ 中 1 ㄉ ㄜ 5",
+            "阿远": "ㄚ 1 元 3", "小胖": "ㄒ 要 3 ㄆ ㄤ 4",
+            "奔头": "ㄅ ㄣ 4 ㄊ ㄡ 5", "朋友": "ㄆ ㄥ 2 又 5",
+            "头一": "ㄊ ㄡ 2 ㄧ 1", "干干净净": "ㄍ ㄢ 1 ㄍ ㄢ 1 ㄐ 应 4 ㄐ 应 4",
+        }
+        self.lex.update({k: v.split() for k, v in corrections.items()})
+        self.maxword = max(map(len, self.lex))
+
+    def phones(self, text):
+        seq = []
+        i = 0
+        while i < len(text):
+            if text[i] in PAUSES:
+                seq.append([text[i]])
+                i += 1
+                continue
+            for count in range(min(self.maxword, len(text)-i), 0, -1):
+                word = text[i:i+count]
+                if word not in self.lex:
+                    continue
+                parts, syllable = [], []
+                for sym in self.lex[word]:
+                    syllable.append(sym)
+                    if sym in ("1", "2", "3", "4", "5"):
+                        parts.append(syllable)
+                        syllable = []
+                # A fused erhua final absorbs 儿 and needs no second syllable.
+                if len(parts) == count-1 and word.endswith("儿") and parts:
+                    parts.append([])
+                if len(parts) != count or syllable:
+                    continue
+                seq.extend(parts)
+                i += count
+                break
+            else:
+                raise ValueError(f"No pronunciation for {text[i]!r} in {text!r}. Use Chinese numerals.")
+        # Sandhi across word boundaries for 一 and 不, and connected third tones.
+        for i, (ch, syllable) in enumerate(zip(text[:-1], seq[:-1])):
+            after = seq[i+1]
+            if not syllable or not after or after[-1] not in ("1","2","3","4","5"):
+                continue
+            if ch == "一" and (i == 0 or text[i-1] not in "第十百千周期初"):
+                syllable[-1] = "2" if after[-1] in ("4", "5") else "4"
+            elif ch == "不" and syllable[-1] != "5":
+                syllable[-1] = "2" if after[-1] == "4" else "4"
+            elif syllable[-1] == "3" and after[-1] == "3":
+                syllable[-1] = "2"
+        return seq
+
+    def say(self, text, sid, speed):
+        seq = self.phones(text)
+        ids = [0] + [self.tokens[t] for syl in seq for t in syl] + [0]
+        n = len(ids)
+        if n > 509:
+            raise ValueError("Narration group exceeds the model's token limit")
+        result = self.model.run(None, {
+            "tokens": np.asarray([ids], dtype=np.int64),
+            "style": self.styles[sid, n-2][None, :],
+            "speed": np.array([speed], dtype=np.float32),
+        })
+        x = result[0].ravel().copy()
+        if len(x) < RATE/10 or not np.isfinite(x).all() or np.abs(x).max() < .001:
+            raise RuntimeError("Invalid synthesized speech")
+        # This export returns its token lengths alongside audio. In older
+        # exports, fall back to locating breaths from a syllable-length prior.
+        dur = result[1].ravel() if len(result) > 1 else np.empty(0)
+        if len(dur) == n and dur.min() >= 0 and dur.sum() > 0:
+            offsets = np.cumsum([1, *map(len, seq)])
+            marks = np.rint(np.insert(dur.cumsum(), 0, 0)[offsets] * len(x) / dur.sum())
+        else:
+            weights = [0.80 if ch in PAUSES else 1.0 for ch in text]
+            marks = np.cumsum([0, *weights]) * len(x) / sum(weights)
+        return x, marks.astype(int)
+
+
+def _trim(x):
+    w = RATE // 100
+    frame = np.pad(x, (0, -len(x) % w)).reshape(-1, w)
+    env = np.sqrt(np.mean(frame ** 2, axis=1))
+    active = np.flatnonzero(env > max(0.0003, env.max() * 0.010))
+    if not active.size:
+        raise ValueError("No speech detected")
+    a = max(0, (active[0] - 4) * w)
+    b = min(len(x), (active[-1] + 6) * w)
+    z = x[a:b].copy()
+    z[:96] *= np.linspace(0, 1, min(len(z), 96))
+    z[-144:] *= np.linspace(1, 0, min(len(z), 144))
+    return z, a
+
+
+def _write(path, x):
+    with wave.open(str(path), "wb") as f:
+        f.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+        f.writeframes(np.rint(x / max(1, np.abs(x).max() / .965) * 32767).astype("<i2").tobytes())
+
+
+def _tempo(i, total, text):
+    if i == 0:
+        return 0.96
+    if i == total-1:
+        return 0.87
+    if i >= total-3:
+        return 0.92
+    if text.endswith("?"):
+        return 0.94
+    if text.startswith(("后来", "我才发现", "有一天", "那天", "可")):
+        return 0.96
+    if len(text) < 8:
+        return 0.92
+    return 0.99
+
+
+def render(tts, cues, sid, speed, directory=None):
+    selected = []
+    for i, cue in enumerate(cues):
+        text = spoken(cue)
+        tempo = speed * _tempo(i, len(cues), text)
+        x, marks = tts.say(text, sid, tempo)
+        for span in re.findall(r"\*([^*]+)\*", cue):
+            j = text.find(span)
+            if j >= 0:
+                a, b = marks[j], marks[j+len(span)]
+                x[a:b] *= 1 + 0.15 * np.hanning(b-a)
+        x, _ = _trim(x)
+        duration = len(x)/RATE
+        print(f"{i:03}  {sid=}  {tempo:.2f}x  {duration:.2f}s  {text}", flush=True)
+        if directory is None:
+            env = np.sqrt(np.mean(x*x))
+            selected.extend([x * (.095 / max(env, .001)), np.zeros(round(.22 * RATE), np.float32)])
+        else:
+            _write(directory / f"{i:04d}.wav", x)
+    if selected:
+        return np.concatenate(selected)
 
 
 def main():
@@ -133,28 +259,32 @@ def main():
     p.add_argument("input", type=Path, nargs="?")
     p.add_argument("output", type=Path, nargs="?")
     p.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
-    p.add_argument("--prepare", action="store_true", help="Download, verify, and load the model only")
+    p.add_argument("--prepare", action="store_true")
+    p.add_argument("--audition", action="store_true")
+    p.add_argument("--speaker", type=int, default=59)
     p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--threads", type=int, default=2)
     args = p.parse_args()
-    if args.threads < 1 or not 0.5 <= args.speed <= 2.0:
-        p.error("Choose --speed from 0.5 to 2 and at least one inference thread")
+    if args.threads < 1 or not 0.5 <= args.speed <= 2 or not 3 <= args.speaker <= 102:
+        p.error("Expected 3 <= speaker <= 102, 0.5 <= speed <= 2, threads >= 1")
     if not args.prepare:
         if not args.input or not args.output:
-            p.error("Provide input JSON and output directory, or use --prepare")
+            p.error("Provide input JSON and output directory or use --prepare")
         cues = json.loads(args.input.read_text(encoding="utf-8-sig"))
         if not isinstance(cues, list) or not cues or not all(isinstance(c, str) and c.strip() for c in cues):
             p.error("Expected a nonempty JSON list of nonempty strings")
-    tts = load_voice(model_dir(args.cache_dir), args.threads)
-    print(f"Mandarin voice ready, {tts.sample_rate} Hz", flush=True)
+    tts = Narrator(model_dir(args.cache_dir), args.threads)
+    print("Kokoro Mandarin ready", flush=True)
     if args.prepare:
         return
     args.output.mkdir(parents=True, exist_ok=True)
-    seconds = 0.0
-    for i, cue in enumerate(cues):
-        seconds += synthesize(tts, cue, args.output / f"{i:04d}.wav", args.speed)
-        if (i + 1) % 10 == 0 or i + 1 == len(cues):
-            print(f"Voiced {i + 1}/{len(cues)} lines, {seconds:.1f}s", flush=True)
+    if args.audition:
+        subset = cues[:4] + (cues[-1:] if len(cues)>4 else [])
+        for sid in [59, 62, 3]:
+            x = render(tts, subset, sid, args.speed)
+            _write(args.output / f"sid-{sid}.wav", x)
+    else:
+        render(tts, cues, args.speaker, args.speed, args.output)
 
 
 if __name__ == "__main__":
