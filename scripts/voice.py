@@ -27,6 +27,26 @@ SHA256 = "6875844c082121da6e448dcb1e7f22f579042589e48611907a7d4913e88bed62"
 DEFAULT_CACHE = Path(os.environ.get("CAMPUS_VOICE_CACHE", "~/.cache/campus-fables/voices"))
 RATE = 24000
 
+# Mixtures of stock, built-in speaker embeddings. No reference audio,
+# speaker extraction or training data is involved.
+READERS = {
+    103: ((59, .70), (62, .30)),
+    104: ((59, .43), (62, .42), (76, .15)),
+    105: ((59, .60), (72, .24), (76, .16)),
+    106: ((62, .64), (59, .20), (76, .16)),
+}
+
+
+def presence(x):
+    """Broad, zero-phase speech EQ. Restore consonants without extending ends."""
+    n = len(x) + 1024
+    hz = np.fft.rfftfreq(n, 1 / RATE)
+    gain = np.interp(hz,
+                     [0, 45, 85, 145, 240, 420, 760, 1300, 2200, 3300, 4900, 6600, 9300, 12000],
+                     [-32, -14, -2, -1.8, 1.4, .6, -.6, 2.1, 4.5, 5.4, 6.4, 4.5, 1, -6])
+    z = np.fft.irfft(np.fft.rfft(x, n) * 10 ** (gain / 20), n)[:len(x)]
+    return z.astype(np.float32)
+
 
 def model_dir(cache):
     cache = cache.expanduser().resolve()
@@ -179,9 +199,11 @@ class Narrator:
         n = len(ids)
         if n > 509:
             raise ValueError("Narration group exceeds the model's token limit")
+        style = sum(self.styles[voice, n-2] * np.float32(weight)
+                    for voice, weight in READERS.get(sid, ((sid, 1.),)))
         result = self.model.run(None, {
             "tokens": np.asarray([ids], dtype=np.int64),
-            "style": self.styles[sid, n-2][None, :],
+            "style": style[None, :],
             "speed": np.array([speed], dtype=np.float32),
         })
         x = result[0].ravel().copy()
@@ -305,11 +327,21 @@ def _caption_cuts(cue, text, marks, shift, duration):
 
 def render(tts, cues, sid, speed, directory=None):
     selected, records = [], []
-    for first, lines in _groups([spoken(cue) for cue in cues]):
+    sentences = [spoken(cue) for cue in cues]
+    if sid in READERS:
+        # The pause between shots is timed in sound.py. Keep the narrator
+        # moving through short phrases that belong to one breath.
+        sentences = [re.sub(r"^(每考完一次试|考得越好|考得越差|我坐在第一排|五年级的学生|只要站到食堂门口),",
+                            r"\1", s) for s in sentences]
+    for first, lines in _groups(sentences):
         tempo = speed * _tempo(first, len(cues), lines[0])
+        if sid in READERS:
+            tempo *= 1.075 if first == 0 else 1.035 if first < len(cues)-3 else 1.0
         group = _read_group(tts, lines, sid, tempo)
         for j, (x, marks, exact) in enumerate(group):
             i, text = first + j, lines[j]
+            if sid in READERS:
+                x = presence(x)
             for span in re.findall(r"\*([^*]+)\*", cues[i]):
                 k = text.find(span)
                 if k >= 0:
@@ -342,8 +374,8 @@ def main():
     p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--threads", type=int, default=2)
     args = p.parse_args()
-    if args.threads < 1 or not 0.5 <= args.speed <= 2 or not 3 <= args.speaker <= 102:
-        p.error("Expected 3 <= speaker <= 102, 0.5 <= speed <= 2, threads >= 1")
+    if args.threads < 1 or not 0.5 <= args.speed <= 2 or not 3 <= args.speaker <= 106:
+        p.error("Expected 3 <= speaker <= 106, 0.5 <= speed <= 2, threads >= 1")
     if not args.prepare:
         if not args.input or not args.output:
             p.error("Provide input JSON and output directory or use --prepare")
@@ -357,7 +389,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     if args.audition:
         subset = cues[:4] + (cues[-1:] if len(cues)>4 else [])
-        for sid in [59, 62, 3, 49, 52, 55, 65, 72, 76, 80, 89, 98]:
+        for sid in [*READERS, 59, 62, 60, 61, 63, 64, 66, 67, 70, 71, 73, 74]:
             x = render(tts, subset, sid, args.speed)
             _write(args.output / f"sid-{sid}.wav", x)
     else:
