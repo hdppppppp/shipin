@@ -20,7 +20,7 @@
 左边又多了一台风扇。|room sit me.sit.happy girl.sit.sad|side=twofans
 右边的小禾气哭了。|class girl.cry.sad|side=twofans time=rain
 她说，这也太不公平了。|class me.stand girl.talk.angry|side=twofans time=rain focus=girl
-我说，刚才投票的时候，/你不也举手了吗？|class me.shrug girl.cry.sad|side=twofans time=rain focus=me gap=0.5
+我说，刚才投票的时候，/你不也举手了吗？|class me.shrug girl.cry.sad|side=twofans time=rain focus=me gap=0.5 speak=me
 后来，老师想让我们/多认识几个新朋友。|class teacher.talk.happy|title=换座位
 决定每个月，/抽一次签换座位。|note 座位签~右边第一排|kind=vote fx=page
 我抽到了右边，/小禾坐到了我原来的位置。|room sit|order=boy,red,me,violet,fat,mint,girl,pink,brown side=twofans focus=me label=我
