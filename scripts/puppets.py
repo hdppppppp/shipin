@@ -606,7 +606,10 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
                    sy+(22 if running else 28)+8*swing)
             hand=(elbow[0]+(28 if running else 13)*i*cos(ph-.37),
                   elbow[1]+(-11 if running else 31)-(29 if running else 10)*swing)
-        if pose in ('raise','wave') and i==1:
+        if pose=='run' and prop=='shelter':
+            elbow=(i*66+dx,-205+dy+3*sin(ph+i))
+            hand=(i*28+dx+9,-259+dy+3*sin(ph-.4))
+        elif pose in ('raise','wave') and i==1:
             # The elbow leads the palm, which unfolds in an outward arc.
             upper=.12+2.62*e
             lower=.04+(2.94+.39*sin(ph) if pose=='wave' else 2.95+.07*sin(ph))*h
@@ -739,6 +742,11 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
         p.joint()
     _steps(p,who,ph,walking,run,dx,dy)
     p.joint(0,-92,dx,dy,lean)
+    if run and prop=='satchel':
+        bounce=round(5*sin(2*ph-1.6))
+        p.rect(-56,-164+bounce,38,-76+bounce,'#763921',12)
+        p.rect(-54,-163+bounce,-25,-80+bounce,'#bc5733',9)
+        p.rect(-55,-129+bounce,-37,-99+bounce,'#ed9d54',5)
     if pose=='raincoat':
         p.rect(-52,-276,52,-148,'#c88f27',46)
         p.rect(-50,-274,50,-164,'#ffd44e',45)
@@ -753,6 +761,10 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     p.rect(-w+2,-97,w-3,-92,_tone(top,6))
     p.rect(-13,-184,13,-164,_tone(skin,-17),5)
     _uniform(p,who,top,pose)
+    if run and prop=='satchel':
+        for sign in (-1,1):
+            p.line([(sign*29,-171),(sign*21,-143),(sign*26,-110)],'#96432b',9)
+            p.rect(sign*23-6,-136,sign*23+6,-130,'#f3c565',2)
     if badge and pose!='back':
         p.poly([(6,-148),(27,-148),(31,-122),(19,-129),(7,-122)],'#a63f30')
         p.dot(17,-146,14,'#9d632a')

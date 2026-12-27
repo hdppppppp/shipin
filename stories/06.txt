@@ -31,7 +31,7 @@
 大家都说，/小安怎么越来越自私了。|class red.talk.angry me.point.angry fat.talk boy.back+|
 再一次唱票的时候，/小安*一票也没得*。|note 好孩子评选~小安零票|kind=vote fx=page
 老师很失望，/当着全班的面，|class teacher.talk.sad boy.stand.shy+|title=好孩子评选
-摘下了他的徽章。|class teacher.stand.sad boy.stand.shy|title=好孩子评选 focus=boy gap=0.4
+摘下了他的徽章。|class boy.stand.shy teacher.stand.sad|title=好孩子评选 focus=boy gap=0.4
 我以为他会哭。|seat me.sit.sad boy.sit.shut|desk=none clock=15:59
 可那天放学，/他背起书包，第一个冲了出去。|hall boy.run.happy me.stand.surprise|title=好人好事 fx=bell
 那是我第一次见他，/笑得那么开心。|yard boy.run.happy|title=梧桐小学 time=evening gap=1.3

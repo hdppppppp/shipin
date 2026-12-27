@@ -11,7 +11,7 @@
 排在我前面的，/是我的同桌，小雨。|canteen girl.hold.shy.mic me.stand|focus=girl label=小雨
 她说得太轻了，/食堂阿姨没听清。|canteen cook.talk girl.hold.shy.mic|focus=cook
 大点声，孩子，/从头再说一遍。|canteen cook.talk|gap=0.3
-这回，连队伍最后的人/都听清了。|canteen girl.hold.shut.mic boy.stand.happy me.stand red.stand|focus=girl
+这回，/排在最后的人也听清了。|canteen girl.hold.shut.mic boy.stand.happy me.stand red.stand|focus=girl beat=echo
 下午，有人拿着水壶，/学小雨说话。|class boy.hold.happy.bottle red.point.happy fat.clap.happy|focus=boy
 谢谢学校，/我家里没钱。|class boy.hold.happy.bottle|speak=boy
 全班都笑了。|room clap girl.sit.shy|focus=girl
@@ -27,7 +27,7 @@
 我推开门，/看见小雨蹲在垃圾桶旁边。|hall me.walk|title=午休时间 fx=step
 我早上扔掉的*半个馒头*，/就在她手里。|class girl.hold.shy.bread|bin=right clock=12:20 gap=0.35
 她掰下一小块，/放进嘴里。|class girl.hold.shut.bread|focus=girl bin=right clock=12:20
-一抬头看见我，/她赶紧把手背了过去。|class me.stand.surprise girl.back|bin=right clock=12:20
+她抬头看见了我，/赶紧把手藏到背后。|class me.stand.surprise girl.back|bin=right clock=12:20 beat=hide
 我轻轻把门带上了。|hall -me.walk.sad|title=午休时间 gap=0.6
 放暑假那天，/校长宣布了一个好消息。|stage principal.hold.happy.mic|title=散学典礼
 经过一个学期的努力，/咱们学校需要帮助的孩子，|stage teacher.stand.happy principal.hold.happy.mic|title=散学典礼 focus=principal speak=principal

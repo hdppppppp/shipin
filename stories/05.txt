@@ -9,7 +9,7 @@
 我们就又投了一回票，/看装在哪边。|class teacher.point me.raise girl.raise|title=装在哪边
 我们班四十个人，/过道左边坐了二十四个。|room sit|focus=me label=我
 右边坐了十六个。|seat girl.sit pink.sit violet.sit|focus=girl label=小禾
-数完票的当天，/电风扇就装到了左边。|note 装在左边~赞成二十四票~反对十六票|kind=vote fx=ding
+票一数完，/电风扇就装到了左边。|note 装在左边~赞成二十四票~反对十六票|kind=vote fx=ding
 我就坐在风扇底下。|class me.stand.happy boy.stand.happy girl.stand.sad|side=fan focus=me
 我觉得，/这个办法可真*公平*。|seat me.sit.happy|side=fan desk=paper gap=0.3
 到了秋天，/右边的窗户破了个洞。|class boy.stand me.stand girl.point.surprise|side=broken

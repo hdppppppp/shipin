@@ -1,7 +1,7 @@
 一把伞
 我们学校有个*奇怪的规定*。|yard me.run.sad girl.run.sad boy.run.sad|time=rain fx=bell
 下雨天，只有六年级的学生，/才可以*打伞*。|yard red.umbrella.happy|time=rain focus=red label=六年级
-五年级可以穿雨衣。|yard boy.raincoat|time=rain focus=boy label=五年级
+五年级的学生，/可以穿上雨衣了。|yard boy.raincoat|time=rain focus=boy label=五年级
 四年级可以把书包顶在头上。|yard brown.bag|time=rain focus=brown label=四年级
 三年级往下的，/只能*淋着*。|yard girl.run.sad me.run.sad pink.run.sad|time=rain focus=me label=我
 我上一年级那会儿，/袜子每天都能拧出水来。|hall me.cry.sad|time=rain title=一年级
@@ -34,6 +34,6 @@
 想起了那些被雨泡烂的课本。|seat me.sit.sad|time=rain desk=stack title=四年级
 也想起了三年级那年，/我们说过的话。|note 我们约好了~谁都能打伞|kind=sign gap=0.65
 我接过笔，/在反对书上，|seat me.write.shy|title=六年级 desk=paper fx=page
-工工整整地写下了*自己的名字*。|note 联名反对书~保留原来的校规~林小满|kind=sign fx=chalk gap=0.8
+一笔一画，/写下了*自己的名字*。|note 联名反对书~保留原来的校规~林小满|kind=sign fx=chalk gap=0.8
 凭什么我淋了*五年的雨*，|yard me.umbrella|time=rain drift=32
 他们一天都不用淋？|yard me.umbrella pink.run.sad white.run.sad|time=rain gap=1

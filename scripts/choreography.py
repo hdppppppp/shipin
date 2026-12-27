@@ -292,11 +292,13 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
         mood = 'happy'
     elif key == 'dash':
         if who == 'boy':
+            prop = 'satchel'
             x = 60+367*_ease(u,.11,.86)
             y = 799
         else:
             x = 615
     elif key == 'free':
+        prop = 'satchel'
         x = 124+534*_ease(u,.01,1)
         y = 818-53*_arc(u,.38,.69)
         phase = 1.65*t
@@ -348,6 +350,7 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
             if key == 'final_rain':
                 mood = 'right' if u < .55 else 'shy'
         else:
+            prop = 'shelter'
             first = who in ('girl','pink') if key=='final_rain' else who=='girl'
             f = _ramp(u,.00 if first else .27,.68 if first else .96)
             x = -55+874*f
