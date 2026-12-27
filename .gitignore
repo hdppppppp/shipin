@@ -1,6 +1,17 @@
 __pycache__/
 build/
 *.wav
+*.aac
+*.flac
+*.m4a
+*.mp3
+*.ogg
+*.safetensors
+*.onnx
+.env
+.env.*
+*transcript*
+*prompt.txt
 *.mp4
 .venv/
 *.pyc

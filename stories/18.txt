@@ -1,0 +1,31 @@
+第四棒
+我在厕所里吐了两回，/给我们班拿了个*接力赛冠军*。|track|cut=relay_open cam=still fx=bell
+我们学校的接力赛，/有个规矩。|track me.run.happy boy.run.happy fat.run|cam=wide
+报名表一上墙，/就不能再改了。|notice teacher.hold.neutral.paper me.point mint.stand|title=接力赛
+要是有人跑不了，/可以让替补上。|track me.stand.shy -mint.nod.happy|focus=mint label=小川
+可领奖的时候，/得照墙上的名字念。|note 四年二班~第四棒　林小满~替补　许小川|kind=list fx=page
+我报的是第四棒。|track me.wave.happy|cut=bib_me cam=still
+比赛那天，我闹肚子。|clinic me.bow.worry teacher.stand.worry|focus=me
+老师把我胸口那张号码布拆下来，|track|cut=unpin cam=still
+别到了小川身上。|track|cut=repin cam=still
+他比我矮一头，/号码布都垂到裤腰上了。|track|cut=too_big cam=still gap=0.23
+小川接棒的时候，/我们班已经落后十来步了。|track|cut=baton cam=still
+我扶着终点那根杆子，/扯着嗓子喊他的名字。|track me.talk.worry|cam=close
+最后一段直道，/他一连追过了*三个人*。|track|cut=sprint cam=still fx=step
+他撞线的时候，/我嗓子都哑了。|track|cut=tape cam=still gap=0.26
+广播里开始念名字了。|track|cut=horn cam=still fx=ding
+四年二班，第四棒，/林小满。|notice|cut=names cam=still gap=0.32
+我没动，小川推了我一把。|track mint.point.happy me.stand.shy|focus=me
+快去呀，别忘了把奖牌举高点。|track mint.talk.happy|cam=close
+我妈刚下班，/从看台后头进来了。|track|cut=late_mom cam=still
+她个子矮，/怕她瞧不见。|track -mint.talk.happy me.nod|gap=0.2
+我踮着脚，/把奖牌举得老高。|stage|title=运动会 cut=medal_up cam=still fx=clap
+一下台，我就想摘下来给他。|stairs me.stand.shy+ -mint.stand.happy|focus=me
+他说先别摘，/等我妈来，咱俩照张相。|stairs me.stand.happy+ -mint.talk.happy|focus=mint
+他妈妈从人堆里挤出来，|track white.walk red.stand -mom.walk.happy -pink.walk|focus=mom drift=125
+手里攥着一瓶刚拧开的汽水。|track|cut=soda cam=still fx=drop
+她把汽水塞给了我。|track mom.stand.happy me.stand.surprise+|pass=mom:me:bottle
+转过身，揪住了小川的耳朵。|track|cut=ear cam=still gap=0.23
+你瞧瞧人家。|track mom.talk.angry -mint.stand.shy|focus=mom
+你在操场上，/练了整整一个暑假。|track mint.run|time=evening drift=418 cam=wide fx=step
+怎么还是个*替补*？|track|cut=always_sub cam=still gap=0.72

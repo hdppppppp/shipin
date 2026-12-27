@@ -1,0 +1,33 @@
+好朋友的名字
+每到星期一，/我们就得交一张小纸条。|class|cut=friends cam=still fx=page
+上头写着自己*最好的朋友*。|room write|desk=paper title=星期一
+两个人要是正好写了对方，|class|cut=match cam=still
+星期五最后一节课，/就能坐在一起，随便玩。|grove mint.hold.happy.ball girl.clap.happy me.walk.happy boy.walk.happy|cam=wide
+要是一个人也没写你，|seat me.sit.shy boy.empty|title=星期五 desk=none
+心理老师就会来接你，/去楼上的小房间坐坐。|stairs me.walk -teacher.wave.happy|title=二楼
+第一回，我写了小北。|seat me.write boy.sit.shy|desk=paper focus=boy label=小北 title=星期一
+小北写了班长。|class|cut=chain cam=push fx=page
+星期五，我跟着老师上了楼。|stairs -teacher.walk -me.walk|title=二楼 drift=145 fx=step
+她给了我一团蓝色的泥巴。|library|title=悄悄话 cut=clay cam=still
+她问，你想捏什么？|library teacher.talk.happy me.stand.shy|title=悄悄话
+我捏了艘船。|class|cut=boat cam=still
+她花了整整一节课，/帮我在船底下捏*海浪*。|class|cut=waves cam=pull gap=0.5
+回到教室，小北也一个人坐着。|room empty boy.sit.shy|focus=boy title=星期五 time=evening
+班长写的是体育委员。|class|cut=chain_all cam=pull
+小北说，下星期，/咱俩写对方吧。|hall boy.talk me.nod.happy|time=evening
+我说好。|class|cut=pair cam=still fx=page
+我们俩玩了一个月的跳棋。|class|cut=marbles cam=still fx=ding
+第五个星期，小北忽然问我，|seat boy.sit.right me.sit|title=星期五 desk=none
+那天你在楼上，/说起过你爸爸搬出去的事吗？|seat boy.talk.shy|desk=none cam=close title=星期五
+我说，说了。|seat me.nod.shy|speak=me title=星期五 desk=none gap=0.34
+小北拿着一颗玻璃球，/在棋盘上来回滚了好几趟。|class|cut=rolling cam=still gap=0.35
+他小声问我，要是我也有点事，/想上楼跟老师说说，|seat boy.talk.worry me.sit.left|title=星期五 desk=none
+你能不能帮我个忙？|seat boy.talk.shy|title=星期五 desk=none cam=close gap=0.42
+星期一，我没写小北。|class|cut=away cam=still fx=chalk
+交完纸条，他还不放心。|class boy.stand.worry me.hold.neutral.paper|title=星期一
+挨个儿跑去问。|grove girl.shrug mint.stand.left boy.run.worry -red.shrug|focus=boy cam=follow drift=142
+放学的时候，/他在楼梯口追上我。|stairs boy.run.worry me.walk|title=二楼 time=evening fx=step
+眼圈红红的。|stairs boy.stand.sad|title=二楼 cam=close time=evening
+怎么办呀，小满。/今天刚转来的那个新同学，|stairs boy.talk.sad me.stand.left|title=二楼 time=evening
+写了*我*。|class|cut=new_friend cam=still gap=0.48
+我早上，就借了他一支铅笔。|class|cut=lent_pencil cam=pull gap=0.65

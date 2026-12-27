@@ -1,24 +1,24 @@
 免费的午餐
-我们学校有个*奇怪的规定*。|yard me.walk girl.walk boy.run|title=梧桐小学
-家里没钱的孩子，/每天都能白吃一顿午饭。|canteen boy.walk mint.walk red.hold.happy.bottle|title=学校食堂
+我们学校最贵的午饭，/一分钱也*不要*。|lunch me.walk girl.walk boy.run|title=免费午餐 cam=wide
+家里没钱的孩子，/每天都能白吃一顿午饭。|notice boy.back mint.read.neutral.paper red.hold.happy.bottle|title=免费午餐
 两样菜，一个鸡腿，/米饭还能再添。|note 免费午餐|kind=meal
 只要站到食堂门口，/拿起那只*小喇叭*。|canteen cook.hold.neutral.mic|title=学校食堂
 当着排队的同学，/说上这么几句。|canteen girl.hold.shy.mic boy.stand me.stand red.stand|focus=girl
-谢谢学校，*我家里没钱*。|canteen girl.hold.shy.mic|gap=0.3 speak=girl
+谢谢学校，*我家里没钱*。|canteen girl.hold.shy.mic|gap=0.3 speak=girl cam=close
 今天的午饭，/由学校提供。|canteen cook.stand girl.hold.shy.mic|speak=girl
 老师说，/这是为了让我们学会感恩。|class teacher.talk.happy|title=学会感恩
-头一天中午，/有十二个人排队领饭。|canteen brown.walk pink.walk girl.walk violet.walk fat.walk|fx=bell
-排在我前面的，/是我的同桌，小雨。|canteen girl.hold.shy.mic me.stand|focus=girl label=小雨
-她说得太轻了，/食堂阿姨没听清。|canteen cook.talk girl.hold.shy.mic|focus=cook
-大点声，孩子，/从头再说一遍。|canteen cook.talk|gap=0.3
-这回，/排在最后的人也听清了。|canteen girl.hold.shut.mic boy.stand.happy me.stand red.stand|focus=girl beat=echo
+头一天中午，/有十二个人排队领饭。|stairs brown.walk pink.walk girl.walk violet.walk fat.walk|fx=bell cam=wide
+排在我前面的，/是我的同桌，小雨。|lunch girl.hold.shy.mic me.stand|focus=girl label=小雨 title=免费午餐
+她说得太轻了，/食堂阿姨没听清。|lunch cook.talk girl.hold.shy.mic|focus=cook title=免费午餐
+大点声，孩子，/从头再说一遍。|lunch cook.talk|gap=0.3 title=免费午餐
+这回，/排在最后的人也听清了。|lunch girl.hold.shut.mic boy.stand.happy me.stand red.stand|focus=girl beat=echo title=免费午餐
 下午，有人拿着水壶，/学小雨说话。|class boy.hold.happy.bottle red.point.happy fat.clap.happy|focus=boy
 谢谢学校，/我家里没钱。|class boy.hold.happy.bottle|speak=boy
 全班都笑了。|room clap girl.sit.shy|focus=girl
 *我也笑了*。|seat me.sit.happy girl.sit.shy|focus=me gap=0.5
-第二天，领饭的剩了七个。|canteen pink.walk mint.walk violet.walk boy.walk|fx=bell
-第三天，剩了三个。|canteen mint.walk violet.walk brown.walk|
-一个星期以后，/只剩下一个一年级的小男孩。|canteen brown.hold.shy.mic|gap=0.4
+第二天，领饭的剩了七个。|lunch pink.walk mint.walk violet.walk boy.walk|title=免费午餐 fx=bell cam=wide
+第三天，剩了三个。|lunch mint.walk violet.walk brown.walk|title=免费午餐 cam=wide
+一个星期以后，/只剩下一个一年级的小男孩。|lunch brown.hold.shy.mic|title=免费午餐 gap=0.4 cam=wide
 小雨每天中午，/都趴在桌上睡觉。|seat me.sit girl.sleep.shut|clock=12:10 desk=none focus=girl
 我问她，你不饿吗？|class me.talk girl.stand.shy|clock=12:10
 她说，妈妈每天早上，/都给我做一大桌好吃的。|seat girl.talk.happy|clock=12:10 desk=none
@@ -34,4 +34,4 @@
 已经从十二个，/减少到了*一个*。|note 免费午餐登记~开学十二人~期末一人|kind=list gap=0.35
 台下响起了热烈的掌声。|stage pink.clap.happy me.clap boy.clap.happy violet.clap.happy|title=散学典礼 fx=clap
 我回头看了一眼小雨。|stage me.back girl.clap red.clap.happy|title=散学典礼
-她拍得，/比谁都响。|stage girl.clap.shy|title=散学典礼 gap=1.2
+她拍得，/比谁都响。|stage girl.clap.shy|title=散学典礼 gap=1.2 cam=close

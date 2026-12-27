@@ -1,0 +1,31 @@
+多出来的两根手指
+这幅画拿了一等奖。|hall|cut=prize cam=still fx=ding
+我爸看完，/只拍了巴掌大的一小块。|hall|cut=finder cam=still
+我们学校办画展，/请一年级的小朋友来挑毛病。|hall girl.walk.happy violet.walk.happy white.walk|title=小小评委 cam=wide
+只要让他们找出一处画错的地方，|hall girl.point.happy -teacher.read.neutral.paper|title=小小评委
+就得当场改好，才能挂上墙。|note 校园画展~先改正　再展出|kind=sign fx=page
+今年的题目叫《我爸爸》。|seat me.write.happy|title=我爸爸 desk=paper
+我画的是每天放学，/我拐过街角那一刻。|crossing me.run.happy|time=evening cam=follow focus=me
+爸爸坐在修车铺门口。|shop|cut=repair cam=still
+左手捏着个小小的气门芯，|shop|cut=valve cam=still
+右手举得老高，/跟我打招呼。|hall|cut=sketch cam=still
+一个扎小辫的妹妹，/指着我的画说，|hall girl.point.surprise -me.hold.happy.paper|title=校园画展
+哥哥，你爸爸的右手，/怎么只有*三根手指头*？|hall|cut=three cam=still gap=0.4
+我说，他以前在厂里上班。|hall me.talk -girl.stand.left|title=校园画展
+有一回，冲床压下来的时候，/他没来得及把手抽出来。|hall|cut=factory cam=still gap=0.36
+妹妹赶紧把两只手，/藏到了背后。|hall|cut=behind cam=still
+老师看了看表。|hall teacher.stand.shy|title=校园画展 fx=tick
+后头还有二十几个人呢。|hall brown.hold.neutral.paper boy.stand red.hold.neutral.book white.stand fat.stand|cam=wide
+你就添两笔吧。|hall teacher.talk|title=校园画展 cam=close gap=0.22
+我添了。|hall|cut=pencil cam=still fx=chalk gap=0.63
+星期天，我拉着爸爸去看画展。|yard me.run.happy guard.walk.happy|drift=166
+我指着旁边那朵大红花，/告诉他我得了第一名。|hall|cut=gallery cam=still
+他站在那儿，/看了好久。|hall|cut=study cam=still gap=0.52
+忽然叫我去借一下老师的手机。|hall guard.talk me.stand.right|title=校园画展
+我以为他想跟我合张影。|hall me.wave.happy|title=校园画展 cam=wide
+他把手机横过来，|hall|cut=phone cam=still
+对准画上那只手，拍了好几遍。|hall|cut=shutter cam=still fx=tick gap=0.35
+临走的时候，他又拐了回来。|stairs -guard.walk.worry|drift=304
+老师，麻烦您发给我一张。|hall guard.talk.shy -teacher.stand|title=校园画展
+我以前那只手，|hall guard.stand.shy|cam=close gap=0.3
+没留过照片。|hall|cut=memory_hand cam=still gap=1

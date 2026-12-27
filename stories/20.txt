@@ -1,0 +1,29 @@
+第一排的嘴巴
+合唱比赛，我们班第一排，/全是*不会唱歌*的。|stage me.talk.happy girl.talk.happy violet.talk.happy fat.talk.happy|cut=keys_open title=合唱比赛 cam=wide
+学校规定，必须全班上台。|stage|title=合唱比赛 cut=choir cam=still
+少一个人，扣十分。|note 合唱赛评分表~缺席一人~扣十分|kind=list fx=page
+可只要有一个人跑调，/整首歌就得从头再来。|stage teacher.point.worry|title=排练 cut=keys_restart
+我只要一张嘴，|class me.talk.happy|title=排练 cam=close
+钢琴老师的手，/就得挪回第一个键上。|stage|cut=first_key cam=still fx=tick
+练到第三天，/她把我从最后一排调到了第一排。|stage|cut=rearrange cam=still title=排练
+单独教了我一个本事。|class teacher.point.happy -me.nod|title=排练
+每个字，嘴巴都得张得圆圆的。|class|cut=vowels cam=still title=排练
+可一丁点儿声音，/也不能漏出来。|class teacher.talk -me.stand.surprise|title=排练 gap=0.36
+我学得特别快。|class|cut=practice cam=still title=排练
+后来，老师让我当小组长，|hall teacher.hold.happy.book me.stand.happy|title=合唱团
+专门教我们那一排的同学。|stage|cut=lesson cam=still title=排练
+比赛那天，/我妈带了副望远镜。|stage|cut=binoculars cam=still fx=bell
+我一上台，她就朝我使劲挥手。|stage|cut=mom_waves cam=still
+我也使劲朝她张嘴。|stage|cut=through_lens cam=still
+我们班得了第一名。|stage girl.clap.happy fat.wave.happy me.hold.happy.badge violet.wave.happy boy.clap.happy|title=合唱比赛 fx=clap
+回家的路上，/妈妈一个劲儿地夸我。|crossing mom.walk.happy me.walk.happy|drift=180 time=evening
+我看得清清楚楚，/整整三段歌词，|stop mom.talk.happy -me.stand.happy|time=evening focus=mom
+就数你的嘴巴，张得最大。|stop -me.stand.shy|time=evening cam=close gap=0.31
+晚上，妈妈把录像投到了墙上。|class|cut=projection cam=still time=night
+她说，来，教妹妹也唱一遍。|class|cut=home cam=still time=night
+妹妹学了一会儿，/嫌伴奏太吵。|class|cut=sister cam=still time=night
+她拿起遥控器，/按了一下*静音*。|class|cut=remote cam=still fx=tick time=night gap=0.24
+墙上的我还在唱。|class|cut=on_wall cam=still time=night
+我也跟着唱。|class|cut=duet cam=still time=night gap=0.52
+妹妹乐了，说妈妈你快来看。|class|cut=look_mom cam=still time=night
+哥哥跟电视里，/连声音都*一模一样*。|class|cut=matches cam=still time=night gap=1

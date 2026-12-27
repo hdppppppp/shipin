@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from functools import lru_cache
 import math
 from pathlib import Path
 import re
@@ -24,7 +25,7 @@ def literal(filename: str, name: str):
 
 CAST = set(literal("puppets.py", "CAST"))
 CUES = literal("choreography.py", "_CUES")
-PLACES = set("class hall yard canteen stage office park seat room note".split())
+PLACES = set("class hall yard canteen stage office park seat room note track grove stop shop crossing notice stairs lunch library clinic campus".split())
 DEFAULT_ORDER = "boy,red,girl,violet,fat,mint,me,pink,brown"
 POSES = set(("stand sit walk run raise wave point talk read write cry clap sleep shrug "
              "back umbrella bag raincoat hold give reach bow nod empty").split())
@@ -37,9 +38,11 @@ OPTIONS = {
     "desk": "book red stack paper papers bottle money bag bread flower ball none",
     "fx": "bell tick page chalk ding clap step drop none",
     "bin": "left right",
-    "cam": "still push pull",
+    "cam": "still push pull wide close follow",
+    "lights": "normal late dark early study",
+    "memory": "rain",
 }
-KEYS = set(OPTIONS) | set("title order clock label board focus speak gap drift pass beat".split())
+KEYS = set(OPTIONS) | set("title order clock label board focus speak gap drift pass beat cut".split())
 IDEOGRAPH = re.compile(r"[\u3400-\u9fff]")
 PUNCT = set('“”‘’「」『』《》"。！？；，、：.?!,;:…—')
 
@@ -47,6 +50,15 @@ PUNCT = set('“”‘’「」『』《》"。！？；，、：.?!,;:…—')
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+@lru_cache(maxsize=32)
+def cut_names(ep):
+    require(re.fullmatch(r"[0-9]{2,4}", ep) and int(ep) > 0, "专属镜头需要数字集号")
+    group = 1 + (int(ep) - 1) // 8 * 8
+    filename = f"acts{group:02d}.py"
+    require((SCRIPTS / filename).is_file(), f"缺少专属镜头脚本 {filename}")
+    return set(literal(filename, "CUTS"))
 
 
 def caption(text: str):
@@ -101,8 +113,15 @@ def options(tokens: list[str]):
 
 def scene(place: str, cast: list[str], opts: dict[str, str], text: str):
     require(place in PLACES, f"未知场景 {place}")
+    require("lights" not in opts or place == 'campus', "lights 只用于 campus")
+    if "memory" in opts:
+        require(opts.get('time')=='rain' and len(cast)==1 and cast[0].startswith('me.umbrella'), "memory=rain 需雨中独自打伞的 me")
+    if opts.get('cam') in {'wide','close','follow'}:
+        require(place not in ('note','room'), '特写道具或全班使用 still/push/pull')
+        require(opts['cam'] != 'close' or len(cast)==1, 'close 只拍一人')
+        require(opts['cam'] != 'follow' or 'focus' in opts, 'follow 需要 focus 跟随角色')
     if place == "note":
-        wrong = opts.keys() - {"kind", "gap", "fx", "cam", "beat", "time"}
+        wrong = opts.keys() - {"kind", "gap", "fx", "cam", "beat", "time", "cut"}
         require(not wrong, f"道具特写不使用参数 {', '.join(sorted(wrong))}")
         words = " ".join(cast)
         if words:
@@ -174,6 +193,9 @@ def check(path: Path) -> bool:
             caption(text)
             place, *cast = fields[1].split()
             opts = options(" ".join(fields[2:]).split())
+            if "cut" in opts:
+                cut = opts["cut"]
+                require(re.fullmatch(r"[a-z][a-z0-9_]{0,31}", cut) and cut in cut_names(path.stem), f"未知专属镜头 {cut}")
             scene(place, cast, opts, text)
             chars += len(IDEOGRAPH.findall(text))
         except ValueError as exc:

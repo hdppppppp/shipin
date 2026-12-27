@@ -1,0 +1,34 @@
+借书卡背面
+我们学校要买什么新书，/全看上个月，/哪个书架上的书*借得最勤*。|library|cut=bookcase cam=still fx=bell
+哪一类书借出去的次数最多，|library teacher.point.happy me.read.neutral.book boy.stand.left|title=借阅处
+下个月买书的钱，就全给它。|note 购书通知~第一名~全部购书款|kind=list fx=page
+我最喜欢恐龙。|grove me.read.happy.book|cam=push
+可全校讲恐龙的书，就一本。|library|cut=lonelybook cam=push
+特别厚。/看露天电影的时候，|yard me.walk.happy brown.walk red.walk|time=evening focus=me
+我坐在上头，就能看见字幕了。|yard|cut=screen cam=still
+这本书，我看了两个月。|seat me.read.happy|desk=stack title=午休 clock=12:35
+才看到恐龙开始在地上跑。|library|cut=dino cam=still gap=0.3
+隔壁班的小齐，喜欢看笑话。|hall mint.read.happy.book me.stand.left|focus=mint label=小齐
+他那本书里，/一共就八个笑话。|library|cut=jokes cam=still fx=page
+我去打个水，|stairs me.hold.neutral.bottle|cam=pull
+他已经跑去换下一本了。|hall mint.run.happy me.hold.surprise.bottle|focus=mint cam=follow fx=step
+后来，图书馆里多了整整两排笑话书。|library|cut=fullshelf cam=still
+我问图书馆的阿姨，|library me.raise.neutral teacher.stand.left|title=借阅处
+恐龙的下一册，什么时候买呀？|library me.talk.happy|cam=close
+阿姨把借书卡抽了出来。|library teacher.hold.neutral.paper me.stand.left|pass=teacher:me:paper fx=page
+你看，两个月，全校就借了*一回*。|library|cut=cardfront cam=still gap=0.4
+我想了个好办法。|crossing me.walk.happy|time=evening focus=me cam=follow
+每天早上，我先把书还回去。|library me.hold.happy.book teacher.stand.left|pass=me:teacher:book
+下午放学，我再把它借出来。|library teacher.stand.happy me.stand.happy|time=evening pass=teacher:me:book
+一天一回，/一个月我就能借二十回。|library|cut=cardmany cam=still fx=tick
+可第三天，我一进门，就傻眼了。|library me.stand.surprise|cam=push
+有个一年级的小孩，/正抱着我的恐龙。|library|cut=reading cam=pull
+两只脚够不着地，晃呀晃的。|library|cut=swing cam=still
+我蹲下来，问他，|library me.bow.shy white.read.happy.book|focus=white label=一年级
+你能不能稍微看快点儿呀？|library me.talk.shy|cam=close gap=0.25
+他把借书卡翻了过来。|library|cut=cardturn cam=still fx=page
+背面，有一行铅笔字。|library|cut=promise cam=push
+他说，我妈跟我说好了。|library white.talk.happy|focus=white
+我每认全一页上的字，/她就给我盖一颗星。|library|cut=firststar cam=still
+他高兴地指给我看。|library -white.point.happy me.stand.shy|focus=white
+哥哥，我已经攒了*两颗*啦。|library|cut=twostars cam=still gap=1.8

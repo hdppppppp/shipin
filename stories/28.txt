@@ -1,0 +1,29 @@
+干净的鞋底
+我们学校检查厕所，/不用眼睛看，/用的是一双*白袜子*。|hall|cut=socktest cam=still fx=bell
+一个班，负责打扫一个星期。|class me.hold.happy.broom boy.hold.neutral.broom teacher.point|title=本周值日
+大队长穿着白袜子进去，|hall red.walk.happy|focus=red label=大队长
+绕着洗手池，走上一圈。|hall|cut=sockwalk cam=still
+出来，脚底下有几个黑点，/我们班就扣几分。|hall|cut=specks cam=still fx=tick
+轮到我们班那天，/我跟小冬拖了六遍地。|hall|cut=mopping cam=still
+最后一遍刚拖完，|hall me.hold.happy.broom boy.bow.neutral|focus=boy label=小冬
+一个一年级的小姑娘，/急急忙忙跑了进来。|track pink.run.worry|focus=pink cam=follow title=一年级 fx=step
+她那两只鞋底下，/全是操场上的*红泥巴*。|hall|cut=muddy cam=still gap=0.35
+第二天，我们在门口，/摆了两排塑料拖鞋。|hall|cut=slippers cam=still
+可有的人穿走了，忘了还。|hall|cut=gone cam=still
+还有人说，等我换完鞋，/都来不及了。|stairs fat.talk.worry -boy.stand.left|focus=fat
+小冬想了个好办法。|grove me.stand.right -boy.talk.happy|focus=boy
+他去总务处借了一块牌子。|office guard.stand.neutral boy.stand.happy|pass=guard:boy:paper title=总务处
+往门把手上一挂。|hall|cut=hanging cam=still
+上头写着四个字，/正在维修。|hall|cut=repair cam=push gap=0.38
+那星期，我们班头一回拿了*满分*。|stage me.clap.happy teacher.hold.happy.paper boy.clap.happy|title=卫生评比 fx=clap
+星期五下午，/我特意晚走了一会儿。|room empty me.sit.right|title=星期五 time=evening clock=17:30 focus=me
+我想把那块牌子摘下来，/送回总务处。|hall me.walk.neutral|time=evening focus=me cam=follow
+下星期值日的班长，/已经在门口等我了。|hall me.stand.surprise -mint.wave.happy|time=evening focus=mint label=隔壁班长
+他说，别摘呀，借我们用用。|hall mint.talk.happy|time=evening cam=close
+我刚把牌子提起来，|hall|cut=lift cam=still time=evening
+门里头，忽然有人轻轻敲了两下。|hall|cut=knocks time=evening cam=still gap=0.5
+是上回那个小姑娘。|hall|cut=peek time=evening cam=still
+她把那两只沾着泥的鞋，/一块儿从门缝里递了出来。|hall|cut=handshoes time=evening cam=still
+哥哥，我进来的时候，/就把鞋脱了。|hall|cut=bare time=evening cam=still
+我能先光着脚出去吗？|hall me.stand.shy mint.stand.worry|time=evening cam=pull gap=0.32
+我妈妈在校门口，/等我*好久了*。|stop mom.stand.worry|time=evening cam=wide gap=1.8

@@ -1,0 +1,33 @@
+接满为止
+在我们学校，/月底那几天，/谁也不敢让水龙头*歇着*。|hall|cut=boiler cam=still
+每层楼都有一个热水箱。|stairs me.hold.neutral.bottle girl.walk -boy.walk|cam=wide
+每个月最后一个星期，/烧水的叔叔就来抄水表。|hall guard.write me.hold.neutral.bottle|focus=guard label=烧水房
+哪层楼接的水多，/下个月就给哪层楼多烧几箱。|hall|cut=meter cam=still fx=tick
+我们在三楼。|campus me.walk mint.wave.happy|lights=study cam=wide
+上学期，三楼的水龙头拧不紧。|hall|cut=leak cam=still
+晚上，整条走廊空荡荡的。|hall|time=night cam=pull
+就听它在那儿，滴答，滴答。|hall|cut=drops cam=still time=night gap=0.45
+我爸爸是修水管的。|class me.raise.happy|title=家长会
+家长会那天，/我跟他借了把小扳手。|class|cut=spanner cam=still
+换了一个橡胶圈。|hall|cut=washer cam=still fx=tick
+一滴也不漏了。|hall|cut=fixed cam=push gap=0.3
+老师还给我写了封表扬信。|class teacher.stand.happy me.stand.happy|pass=teacher:me:paper title=节约用水
+我舍不得折，/拿个大信封装着。|class|cut=praise cam=still fx=page
+那个月底，我们整个年级，/正好出去学农。|stop girl.walk.happy me.walk.happy mint.wave boy.walk|cam=wide
+等我们回来，/每天第二节课刚下课，|room write me.sit.right girl.stand.happy|clock=09:40 title=下课 fx=bell
+三楼的热水就没了。|hall|cut=dry cam=still
+我们排着队去二楼接。|stairs mint.hold.neutral.bottle me.hold.worry.bottle red.hold.sad.bottle fat.walk|cam=wide
+二楼的小朋友拿拖把一拦。|hall|cut=stopmop cam=still
+不行，我们自己都不够呢。|stairs boy.talk.angry|cam=close
+好不容易，又熬到了月底。|seat me.sit.sad|title=星期一 desk=bottle
+老师说，明天都把家里，/最大的水壶带来。|class teacher.point|title=记得带壶 speak=teacher
+一连五天，我回家都是这样。|crossing|cut=kettles time=evening cam=still
+两只手提着壶，/拿脑袋顶开楼道门。|hall|cut=doorhead cam=still
+星期五放学，/我听见二楼的班长在喊。|stairs -me.walk boy.wave.worry|time=evening focus=boy label=二楼班长
+谁家还有*空桶*？|stairs boy.talk.worry|time=evening cam=close gap=0.3
+我一下就急了。/明天早上就要抄表了。|hall me.stand.worry|time=evening cam=close
+我摸了摸书包。|seat me.sit.shy|time=evening clock=17:45 desk=bag
+那把小扳手，还在。|class|cut=found cam=still gap=0.42
+那天晚上，/我把拆下来的橡胶圈，|campus|time=night lights=late cam=wide
+放进了装表扬信的，/那个*大信封*里。|class|cut=envelope cam=still gap=0.8 fx=page
+我走到一楼，/还能听见三楼在响。|hall|cut=again cam=still time=night gap=1.8

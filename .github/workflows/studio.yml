@@ -1,0 +1,183 @@
+name: 梧桐小学 · 授权旁白
+run-name: "梧桐小学 · ${{ inputs.episode }} · ${{ inputs.mode }}"
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "集号，如 09,10 或 all"
+        type: string
+        required: true
+        default: '08'
+      mode:
+        description: "sample 试听，preview 开头八镜，render 完整成片"
+        type: choice
+        options: [sample, preview, render]
+        default: sample
+      speed:
+        description: "基准语速 1.0"
+        type: string
+        default: '1.0'
+      steps:
+        type: choice
+        options: ['4', '8', '12']
+        default: '4'
+permissions:
+  contents: read
+jobs:
+  select:
+    if: >-
+      github.repository == 'hdppppppp/shipin' && !github.event.repository.fork &&
+      github.ref == 'refs/heads/main' && github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    outputs:
+      ids: ${{ steps.choose.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: choose
+        env:
+          SELECTION: ${{ inputs.episode }}
+          SPEED: ${{ inputs.speed }}
+          MODE: ${{ inputs.mode }}
+          STEPS: ${{ inputs.steps }}
+        run: |
+          python - <<'PY'
+          import re,json,os,pathlib
+          available=sorted(x.stem for x in pathlib.Path('stories').glob('*.txt') if re.fullmatch('[0-9]{2,4}',x.stem))
+          selection=os.environ['SELECTION'].strip()
+          ids=available if selection=='all' else list(dict.fromkeys(x.strip() for x in selection.split(',')))
+          if not ids or not set(ids)<=set(available): raise SystemExit("Unknown episode")
+          if os.environ['MODE'] not in ('sample','preview','render') or os.environ['STEPS'] not in ('4','8','12'): raise SystemExit('Invalid synthesis mode')
+          if not .5<=float(os.environ['SPEED'])<=1.75: raise SystemExit('Invalid speaking rate')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('ids='+json.dumps(ids),file=f)
+          PY
+  movie:
+    needs: select
+    environment: campus-voice
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        episode: ${{ fromJSON(needs.select.outputs.ids) }}
+    timeout-minutes: 40
+    env:
+      EP: ${{ matrix.episode }}
+      MODE: ${{ inputs.mode }}
+      SPEED: ${{ inputs.speed }}
+      STEPS: ${{ inputs.steps }}
+      SPEAKER: authorized-zipvoice
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: scripts/requirements*.txt
+      - name: Select narration
+        run: |
+          [[ "$EP" =~ ^[0-9]{2,4}$ ]]
+          python tools/preflight.py "$EP"
+          mkdir -p build/voice build/check build/final
+          if [ "$MODE" = preview ]; then
+            awk 'NR==1 || (NF && $0 !~ /^#/ && ++n<=8)' "stories/$EP.txt" > build/head.txt
+            mv build/head.txt "stories/$EP.txt"
+          fi
+          python scripts/story.py "stories/$EP.txt" build/lines.json
+          if [ "$MODE" = sample ]; then
+            python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("build/lines.json")
+          lines=json.loads(p.read_text())
+          p.write_text(json.dumps(lines[:6]+lines[-2:]))
+          PY
+          fi
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/campus-fables/zipvoice
+            ~/.cache/torch/hub/torchaudio/models
+          key: studio-models-v1-${{ hashFiles('scripts/requirements-zip.txt','scripts/requirements-isolate.txt') }}
+      - name: Install CPU models
+        run: python -m pip install -q --retries 4 -r scripts/requirements-isolate.txt -r scripts/requirements-zip.txt
+      - name: Prepare authorized excerpt
+        env:
+          A: ${{ secrets.CAMPUS_AUDIO_A }}
+          B: ${{ secrets.CAMPUS_AUDIO_B }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$A"
+          test -n "$B"
+          printf '%s%s' "$A" "$B" | base64 -d > "$RUNNER_TEMP/source.aac"
+          unset A B
+          python scripts/isolate.py "$RUNNER_TEMP/source.aac" "$RUNNER_TEMP/prompt.wav"
+      - name: Read new lines
+        env:
+          TRANSCRIPT: ${{ secrets.CAMPUS_TRANSCRIPT }}
+        run: |
+          test -n "$TRANSCRIPT"
+          python -u scripts/zip_reader.py "$RUNNER_TEMP/prompt.wav" build/lines.json build/voice --speed "$SPEED" --steps "$STEPS"
+      - name: Remove reference from runner
+        if: always()
+        run: |
+          python - <<'PY'
+          import os,pathlib
+          for name in ('source.aac','prompt.wav'):
+              (pathlib.Path(os.environ['RUNNER_TEMP'])/name).unlink(missing_ok=True)
+          PY
+      - name: Export audition
+        if: inputs.mode == 'sample'
+        run: |
+          python - <<'PY'
+          import numpy as np, soundfile as sf, pathlib
+          seq=[]
+          for f in sorted(pathlib.Path("build/voice").glob("*.wav")):
+              x,sr=sf.read(f)
+              seq.extend([x,np.zeros(round(sr*(.60 if f.stem=='0005' else .22)))])
+          sf.write("build/final/audition.wav",np.concatenate(seq),sr,subtype="PCM_16")
+          PY
+      - name: Reuse typefaces
+        uses: actions/cache@v5
+        if: inputs.mode != 'sample'
+        with:
+          path: build/fonts
+          key: campus-fonts-noble-v2
+      - name: Animate and verify
+        if: inputs.mode != 'sample'
+        run: |
+          if [ ! -f build/fonts/truetype/arphic/ukai.ttc ] || [ ! -f build/fonts/opentype/noto/NotoSansCJK-Bold.ttc ]; then
+            mkdir -p build/packages
+            (
+              cd build/packages
+              timeout 70 apt-get download fonts-arphic-ukai fonts-noto-cjk || {
+                sudo timeout 90 apt-get -o Acquire::Retries=1 update -qq || true
+                timeout 120 apt-get -o Acquire::Retries=2 download fonts-arphic-ukai fonts-noto-cjk
+              }
+              for file in *.deb; do dpkg-deb -x "$file" .; done
+              cp -r usr/share/fonts ../
+            )
+          fi
+          sudo cp -r build/fonts/* /usr/share/fonts/
+          python -m pip install -q -r scripts/requirements-film.txt
+          python -u scripts/movie.py "$EP" render
+      - uses: actions/upload-artifact@v6
+        if: inputs.mode != 'sample'
+        with:
+          name: film-${{ matrix.episode }}
+          path: build/final/*.mp4
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - uses: actions/upload-artifact@v6
+        with:
+          name: proof-${{ matrix.episode }}
+          path: ${{ inputs.mode == 'sample' && 'build/final/audition.wav' || 'build/check/' }}
+          if-no-files-found: error
+          retention-days: 3

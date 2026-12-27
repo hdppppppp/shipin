@@ -11,6 +11,7 @@ from math import sin, cos, pi, tau
 import random
 from PIL import Image, ImageFont, ImageDraw
 import numpy as np
+from locations import ANIMATED, paint as paint_location
 
 W,H=720,1280
 AA=2
@@ -622,7 +623,7 @@ def _scene(place,time,side,title,clock,phase):
     elif place=='stage':_stage(p,time,title)
     elif place=='canteen':_canteen(p,time,title)
     elif place=='wood':_wood(p)
-    else:raise ValueError("Unknown school setting: "+str(place))
+    else:paint_location(p,place,time,title,phase)
     return _finish(p)
 
 def background(place='class',time='day',side='normal',title='我们班',clock=(10,10),fan_phase=0.0):
@@ -631,12 +632,13 @@ def background(place='class',time='day',side='normal',title='我们班',clock=(1
     Use day/evening/night/rain. Classroom sides are normal, reverse, broken,
     dim, fan or twofans. clock is (hour, minute); fan_phase is measured in turns.
     In the park, fan_phase animates the ripples and boats once per turn.
+    Other animated backgrounds include track, grove, stop and lunch.
     The hall, office, stage, canteen, yard and wood scenes ignore classroom controls.
     """
     if time not in ('day','evening','night','rain'):
         raise ValueError("Unknown school lighting: "+str(time))
     if place!='class':side,clock='normal',(10,10)
     if place=='wood':time,title='day',''
-    if place=='park':phase=round(fan_phase*8)%8/8
+    if place=='park' or place in ANIMATED:phase=round(fan_phase*8)%8/8
     else:phase=round(fan_phase*24)%8/24 if side in ('fan','twofans') else 0
     return _scene(place,time,side,str(title),tuple(clock),phase).copy()

@@ -5,6 +5,12 @@ from PIL import Image, ImageDraw, ImageFont
 import cv2
 import numpy as np
 from sets import background
+from locations import EXTERIOR, ANIMATED
+from panorama import panorama
+from memory import rain_memory
+from motifs import motifs
+from metaphors import metaphors
+from plates import paint
 from objects import insert
 from puppets import person,desk,chair,CAST
 from choreography import blocking,acting,accents
@@ -83,13 +89,15 @@ def weather(im,t,p,side):
     layer=Image.new('RGBA',im.size)
     d=ImageDraw.Draw(layer)
     rng=np.random.default_rng(765)
-    if p in ('yard','park'):
+    if p in ('yard','park','campus') or p in EXTERIOR:
         for k in range(178):
             speed=440+113*(k%4)
             start=rng.uniform(-100,1400)
             y=(start+speed*t)%1320-40
             x=(rng.uniform(0,840)-speed*.23*t)%840-60
             length=16+(k%4)*7
+            if p=='stop' and x<520 and 140<y<530:
+                continue
             d.line((x,y,x-0.23*length,y+length),(225,242,245,82+20*(k%3)),1+k%2)
         for k in range(21):
             x,y=rng.uniform(0,720),rng.uniform(530,1180)
@@ -147,6 +155,9 @@ def tableau(im,shot,i,t,u,voice):
         if p=='seat':s=[1,1.87,1.46,1.14][n]
         if i==0:s=min(1.09,s)
         if p=='canteen' and n==1:s=1.49
+        if opts.get('cam')=='wide':
+            s=min(.97 if n<3 else .84 if n==3 else .77,s)
+        if p=='campus':s=.69
         for j,spec in enumerate(cast):
             x=360-span/2+j*span/max(1,n-1)
             if 'bin' in opts:
@@ -181,6 +192,8 @@ def tableau(im,shot,i,t,u,voice):
             y+=(74 if fast else 38)*(travel-.5)
             s*=1+(.11 if fast else .055)*(travel-.5)
         x,y,s,pose,mood,flip,badge,prop,phase=blocking(shot,j,who,x,y,s,pose,mood,flip,badge,prop,phase,t,u)
+        if opts.get('memory')=='rain':
+            x,y,s,phase=344+32*ease(u),589,1.12,t*.47
         action,gaze=acting(shot,who,j,t,u,pose)
         if action is None:
             delay=.024*(seed%6)+(.06 if pose in ('point','shrug','raise') else 0)
@@ -194,7 +207,7 @@ def tableau(im,shot,i,t,u,voice):
                 gaze=math.copysign(.86,speakers[0]-j)*ease((t-.08*(seed%4))/.22)
         x,y=round(x),round(y)
         if opts.get('focus')==who:
-            dy=354 if pose=='umbrella' else 342 if who in ('teacher','guard','mom','principal','cook') else 285
+            dy=354 if pose=='umbrella' else 342 if who in ('teacher','guard','mom','principal','cook','dad','gran') else 285
             focus=(x,y-round(s*dy*.6),y-round(s*dy))
         # Translucent contact shadow stays anchored during movement.
         w,h=int((86 if seating else 66)*s),int(10*s)
@@ -230,7 +243,10 @@ def frame(episode,title,i,shot,timing,k,fps,last):
     time=o.get('time','day')
     side=o.get('side','normal')
     h,m=map(int,o.get('clock','10:10').split(':'))
-    im=background(loc,time,side,o.get('title','我们班'),(h,m),fan_phase=t/(3.5 if p=='park' else .86))
+    if p=='campus':
+        im=panorama(time,t,u,o.get('lights','normal'))
+    else:
+        im=background(loc,time,side,o.get('title','我们班'),(h,m),fan_phase=t/(3.5 if p=='park' or p in ANIMATED else .86))
     if p=='note':
         insert(im,' '.join(a),o.get('kind','note'),ease(k/max(1,timing['end'])))
         zoom=1.082+.069*(1-v if o.get('cam')=='pull' else v)
@@ -239,7 +255,8 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         if o.get('cam')=='still':roll,zoom=0,1.10
     else:
         target=tableau(im,shot,i,t,u,timing['voice'][k])
-        if time=='rain' and loc in ('class','park','yard'):weather(im,t,loc,side)
+        if o.get('memory')=='rain':rain_memory(im,shot,t,u)
+        if time=='rain' and (loc in ('class','park','yard','campus') or loc in EXTERIOR):weather(im,t,loc,side)
         roll=0
         cam=o.get('cam')
         if target:
@@ -253,11 +270,25 @@ def frame(episode,title,i,shot,timing,k,fps,last):
             amt=.16 if tight else .072 if len(a)<4 else .036
             zoom=1.018+amt*(.16 if cam=='still' else v if cam=='push' else 1-v)
             tx,ty=(360,606)
+        if cam=='wide':
+            zoom,tx,ty=1.058-.048*v,360,518
+            target=None
+        elif cam=='follow' and target:
+            tx,ty=target[:2]
+            zoom=1.23+.021*math.sin(math.pi*u)
+        elif cam=='close' and len(a)==1:
+            zoom,tx,ty=1.46+.14*v,360,435 if p!='seat' else 485
         if i==0:
             zoom=1.012+v*.043
             tx,ty=360,490
-            im.alpha_composite(series(title,episode),(115,round(68-42*(1-ease(t/.36)))))
     accents(im,shot,t,u)
+    if int(episode)<=8:
+        motifs(im,shot,t,u)
+        metaphors(im,shot,t,u)
+    if 'cut' in o:
+        paint(im,episode,shot,t,u)
+    if i==0 and p!='note':
+        im.alpha_composite(series(title,episode),(115,round(68-42*(1-ease(t/.36)))))
     raw=np.asarray(im)
     # The camera can travel toward a pupil but never outside the physical set.
     mat=cv2.getRotationMatrix2D((float(tx),float(ty)),roll,zoom)
@@ -266,6 +297,9 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         mat[1,2]=max(1280*(1-zoom),min(0,mat[1,2]))
         if p=='room' and not target:mat[1,2]=min(mat[1,2],930-916*zoom)
         if p=='room' and target and target[1]>673:mat[1,2]=min(mat[1,2],946-916*zoom)
+        if cam=='follow' and target:
+            mat[0,2]=max(720*(1-zoom),min(0,360-tx*zoom))
+            mat[1,2]=max(1280*(1-zoom),min(0,542-ty*zoom))
     arr=cv2.warpAffine(raw,mat,(720,1280),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
     arr=cv2.cvtColor(arr,cv2.COLOR_RGBA2RGB)
     rgb=Image.fromarray(cv2.add(arr,grain(),dtype=cv2.CV_8U))

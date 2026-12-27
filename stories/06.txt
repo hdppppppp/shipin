@@ -1,17 +1,17 @@
 好孩子
-我们学校有个*奇怪的规定*。|yard me.walk boy.run red.walk|title=梧桐小学
+小安最怕的，/是*星期一*早上。|stop me.walk boy.hold.worry.bag red.walk|cam=wide
 每个星期一，/都要选出一个最善良的孩子。|room write|title=好孩子评选 desk=paper
 当选的人，/能戴上一枚金色的徽章。|note 好孩子|kind=badge fx=ding
 还要负责帮助班里/所有需要帮助的同学。|class teacher.talk boy.stand.happy+|title=互相帮助
-头一回，/我们选了小安。|class boy.stand.happy+|focus=boy label=小安
-他以前就特别热心。|yard boy.wave.happy me.walk.happy|title=梧桐小学
+头一回，/我们选了小安。|stage boy.stand.happy+|title=好孩子评选 focus=boy label=小安
+他以前就特别热心。|library boy.wave.happy me.hold.happy.book|cam=wide
 我忘带橡皮，/他把自己的掰了一半给我。|seat me.write.sad boy.sit.happy|desk=paper focus=boy
 同桌生病了，/他一个人扫两个人的地。|class boy.hold.happy.broom|time=evening clock=16:30
-戴上徽章以后，/找他的人越来越多。|class pink.walk me.walk boy.stand.happy+ red.walk fat.walk|focus=boy
-有人不想值日，/就捂着肚子喊疼。|class fat.talk.sad boy.hold.neutral.broom+|focus=fat
+戴上徽章以后，/找他的人越来越多。|stairs pink.walk me.walk boy.stand.happy+ red.walk fat.walk|focus=boy
+有人不想值日，/就捂着肚子喊疼。|clinic fat.talk.sad boy.hold.neutral.broom+|focus=fat
 有人坐在座位上，/直接把空水壶递给他。|seat red.hold.happy.bottle boy.sit.shy+|desk=none
-还有人把没写完的作业，/也塞给了他。|class me.hold.happy.book boy.hold.shy.paper+|
-下课铃一响，/我们就往操场跑。|yard red.run.happy me.run.happy fat.run.happy|title=梧桐小学 fx=bell
+还有人把没写完的作业，/也塞给了他。|library me.hold.happy.book boy.hold.shy.paper+|cam=push
+下课铃一响，/我们就往操场跑。|track red.run.happy me.run.happy fat.run.happy|fx=bell cam=follow focus=me
 小安连教室门都出不去。|seat boy.write.sad+|desk=papers clock=10:10
 有一次，他终于说了句，/今天我不帮你扫了。|class boy.talk.shy+ fat.hold.angry.broom|clock=16:00
 那人指了指他的胸口。|class fat.point.angry boy.stand.sad+|focus=fat
@@ -19,7 +19,7 @@
 小安低头看了看，/又把扫帚接了过去。|class fat.walk.happy boy.hold.sad.broom+|time=evening clock=16:20 focus=boy
 第二个星期一，/老师又发了选票。|class teacher.hold.neutral.paper|title=好孩子评选 fx=page
 小安凑过来，小声问我，|seat me.sit boy.sit.shy+|desk=paper
-这次能不能别选我了？|seat boy.talk.shy+|desk=paper gap=0.4
+这次能不能别选我了？|seat boy.talk.shy+|desk=paper cam=close gap=0.4
 我答应了。|class me.talk.happy boy.stand.happy+|
 可刚提起笔，/我忽然想起来。|seat me.write.surprise|desk=paper
 明天正好轮到*我值日*。|note 本周值日表~周一小禾~周二我~周三小雨|kind=list fx=page
@@ -27,11 +27,11 @@
 那天，除了小安自己，/全班都投给了他。|class teacher.hold.happy.paper boy.stand.sad+|title=好孩子评选 focus=boy
 后来，小安变了。|hall boy.walk.sad+|title=好人好事
 找他借东西，/他一口咬定自己没带。|seat me.sit.surprise boy.shrug+|desk=book
-有人摔倒了，/他也假装没看见。|yard pink.cry.sad boy.walk+|title=梧桐小学
-大家都说，/小安怎么越来越自私了。|class red.talk.angry me.point.angry fat.talk boy.back+|
+有人摔倒了，/他也假装没看见。|track pink.cry.sad boy.walk+|cam=wide
+大家都说，/小安怎么越来越自私了。|lunch red.talk.angry me.point.angry fat.talk boy.back+|title=学校食堂
 再一次唱票的时候，/小安*一票也没得*。|note 好孩子评选~小安零票|kind=vote fx=page
 老师很失望，/当着全班的面，|class teacher.talk.sad boy.stand.shy+|title=好孩子评选
 摘下了他的徽章。|class boy.stand.shy teacher.stand.sad|title=好孩子评选 focus=boy gap=0.4
 我以为他会哭。|seat me.sit.sad boy.sit.shut|desk=none clock=15:59
-可那天放学，/他背起书包，第一个冲了出去。|hall boy.run.happy me.stand.surprise|title=好人好事 fx=bell
-那是我第一次见他，/笑得那么开心。|yard boy.run.happy|title=梧桐小学 time=evening gap=1.3
+可那天放学，/他背起书包，第一个冲了出去。|hall boy.run.happy me.stand.surprise|title=好人好事 fx=bell focus=boy cam=follow
+那是我第一次见他，/笑得那么开心。|stop boy.run.happy|time=evening focus=boy cam=follow gap=1.3

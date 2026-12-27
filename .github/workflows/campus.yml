@@ -1,4 +1,4 @@
-name: Campus cinema
+name: 内置音色校对（备用）
 run-name: "Campus cinema · ${{ inputs.episodes }} · ${{ inputs.mode }}"
 on:
   workflow_dispatch:
@@ -6,13 +6,13 @@ on:
       episodes:
         description: "集号（如 01,03,08 或 all）"
         required: true
-        default: all
+        default: '01'
         type: string
       mode:
         description: "完整视频、分镜校样、配音或多音色试音"
         type: choice
         options: [render, proof, voice, audition]
-        default: render
+        default: proof
       speaker:
         description: "中文旁白音色编号"
         type: choice

@@ -1,0 +1,35 @@
+两块砖
+我们班每年开学，/都要选一个人，/多给他*半个柜子*。|hall|cut=lockers cam=still fx=bell
+我们有四十一个人，/二十一个储物柜。|room sit me.raise.happy girl.talk brown.stand.left|title=开学第一天
+别人都得两个人合用一个。|hall|cut=shared cam=still
+就他，能一个人用一整个。|hall|cut=spare cam=push
+怎么选呢？|seat me.sit.right|desk=bag title=新学期
+老师把家里的体重秤带来了。|class teacher.point.happy me.hold.neutral.bag fat.hold.neutral.bag|title=分柜子
+谁的*书包最沉*，柜子就归谁。|class|cut=weigh cam=still fx=tick
+头一年，是阿哲。|yard boy.hold.shy.bag me.wave.happy|focus=boy label=阿哲
+阿哲走路有点儿不方便。|grove boy.walk me.walk.happy|drift=85 focus=boy cam=follow
+他得带一双换着穿的矫正鞋。|hall|cut=pair cam=push
+光那双鞋，就有三斤重。|class teacher.nod.happy boy.stand.shy|title=阿哲
+第二年开学，/我起了个大早。|campus me.walk.happy|lights=early cam=wide
+趁爸爸还没醒，/我往书包里塞了两本大字典。|class|cut=dicts cam=still fx=page
+我背到三楼，歇了四回。|stairs me.hold.worry.bag|cam=push
+结果，连前十名都没挤进去。|notice boy.read.neutral.paper me.stand.surprise girl.point.happy|focus=me title=书包排名
+轮到小东了。|class fat.hold.happy.bag teacher.stand.left|focus=fat label=小东
+他书包底下的线，忽然开了。|class|cut=tear cam=still
+咣当，掉出来*一块砖*。|class|cut=dropbrick cam=still fx=drop gap=0.32
+老师把砖拿走了。|class teacher.point.angry fat.stand.shy|title=分柜子
+小东，还是第一名。|note 储物柜分配表~第二十一号~小东|kind=list fx=page gap=0.4
+放学了，小东叫住我。|stairs -fat.wave.happy me.stand.left|time=evening
+来，搭把手，帮我往外抬一下。|hall -fat.talk.happy me.stand.left|time=evening focus=fat
+他打开柜门。|hall|cut=unlock cam=still
+里头还有*一块砖*。|hall|cut=lastbrick cam=push gap=0.45
+我问他，这么大的柜子，/你到底想放什么呀？|hall me.talk.surprise fat.stand.happy|time=evening
+他说，先空着呗。|hall fat.shrug.happy|speak=fat time=evening
+他把柜门锁上了。|hall|cut=shut cam=still fx=tick gap=0.4
+我跟阿哲分到了同一个柜子。|seat me.sit.left boy.sit.shy|desk=none time=evening
+我回去的时候，/他正拿尺子量那双鞋。|hall|cut=measure cam=still
+他把鞋带抽出来，/又把鞋垫抽出来。|hall|cut=insoles cam=still
+再把两只鞋，/一正一反地扣在一起。|hall|cut=stackshoe cam=still
+他问我，小满，|class boy.talk.shy|time=evening cam=close
+能不能借我你那边，|class me.stand.sad|time=evening gap=0.24
+就*一厘米*？|hall|cut=centimetre cam=still gap=1.8

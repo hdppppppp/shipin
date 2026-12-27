@@ -1,5 +1,5 @@
 禁止告状
-我们学校有个*奇怪的规定*。|hall me.walk boy.walk|title=本月评比 fx=bell
+我们能不能去春游，/全看一支*粉笔*。|notice me.back red.point.happy boy.stand.shy|title=春游评比 fx=bell cam=wide
 每个班门口，/都挂着一块小黑板。|hall me.back|board=0 title=三年二班
 班里有人受了欺负，/只要告诉老师，|class boy.talk.sad -teacher.stand|focus=boy label=小杰
 板上就得画一个*叉*。|note 本月记录~×|kind=black fx=chalk
@@ -7,26 +7,26 @@
 奖品是全班一起去*春游*。|note 春游通知~湖心公园~周五出发|kind=list fx=ding
 一开始，我们班的叉特别多。|hall girl.back me.back|title=三年二班 board=12
 有几个高年级的学生，/天天在校门口堵小杰。|yard fat.point.angry boy.stand.sad -brown.shrug.angry|time=day fx=step
-他们要他每天交一块钱。|yard boy.hold.sad.money -fat.point.angry|focus=boy
-小杰每去一趟办公室，|office boy.walk.sad|title=办公室
+他们要他每天交一块钱。|crossing boy.hold.sad.money -fat.point.angry|focus=boy
+小杰每去一趟办公室，|office boy.walk.sad|title=办公室 cam=follow focus=boy
 我们离春游就*远了一步*。|note 三年二班~×××××××~×××××××|kind=black fx=chalk
 眼看隔壁班就要赢了，/大家都急了。|room talk me.sit.angry red.sit.sad boy.sit.shy|title=春游
-有人劝小杰，再忍几天吧。|seat mint.talk boy.sit.sad
-有人说，一天也就*一块钱*。|seat me.shrug boy.sit.shy -fat.talk|focus=me label=我
-班长干脆掏出了五块钱。|class red.hold.neutral.money boy.stand.sad|focus=red label=班长
+有人劝小杰，再忍几天吧。|stairs mint.talk boy.stand.sad|focus=boy
+有人说，一天也就*一块钱*。|shop me.shrug boy.stand.shy -fat.talk|focus=me label=我
+班长干脆掏出了五块钱。|grove red.hold.neutral.money boy.stand.sad|focus=red label=班长
 你拿着，这个星期，/就别再去告状了。|note 伍圆|kind=cash fx=page gap=0.5
 第二个月，小杰果然/没再找过老师。|room write boy.sit.sad|focus=boy
 那块小黑板，/整整一个月都*干干净净*。|hall pink.walk.happy me.walk.happy|title=本月记录 board=0
 我们终于评上了文明班级。|stage teacher.clap.happy me.hold.happy.paper red.clap.happy|title=文明班级 fx=clap
-春游那天，老师给我们/每人发了一瓶饮料。|park red.hold.happy.bottle me.hold.happy.bottle girl.hold.happy.bottle
+春游那天，老师给我们/每人发了一瓶饮料。|park red.hold.happy.bottle me.hold.happy.bottle girl.hold.happy.bottle|cam=wide
 还夸我们越来越懂得/互相爱护了。|park teacher.talk.happy -red.stand.happy
 我数了数，剩了一瓶。|seat boy.empty|desk=bottle gap=0.5
 小杰呢？|park me.talk.surprise -red.stand
-班长说，他*转学了*。|park -red.talk|gap=0.5
+班长说，他*转学了*。|park -red.talk|cam=close gap=0.5
 听说是家里人发现，/他已经很久没吃过早饭了。|note 早餐~一元|kind=meal gap=0.7
-星期一，那几个人又来了。|yard fat.walk.angry brown.walk|time=rain fx=step
-这次，他们抢的是*我的钱*。|yard fat.point.angry me.cry.sad -brown.stand.angry|focus=me time=rain
-我捂着脸，往办公室走。|hall me.walk.sad|board=0 title=本月记录
+星期一，那几个人又来了。|crossing fat.walk.angry brown.walk|time=rain fx=step cam=wide
+这次，他们抢的是*我的钱*。|crossing fat.point.angry me.cry.sad -brown.stand.angry|focus=me time=rain
+我捂着脸，往办公室走。|stairs me.walk.sad|focus=me cam=follow
 走到一半，/我又看见了那块小黑板。|hall me.back|board=0 title=本月记录
 旁边刚贴了张新通知。|note 下月奖励~游乐园一日游|kind=list fx=page
 下个月的文明班级，/可以去*游乐园*。|note 游乐园~团体入场券|kind=vote gap=0.75

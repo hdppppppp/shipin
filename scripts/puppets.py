@@ -43,6 +43,8 @@ CAST = {
     'mint':    ('#f1bc91','#553329','#7aa86f','crop'),
     'teacher': ('#e5ab83','#462b28','#f5e3c2','teacher'),
     'mom':     ('#efb284','#46272b','#447b78','lowbun'),
+    'dad':     ('#dda274','#342627','#476680','part'),
+    'gran':    ('#e5b48b','#928583','#9a5961','lowbun'),
     'guard':   ('#d4986e','#322629','#466079','cap'),
     'pink':    ('#d99471','#4b2e25','#d57c71','braids'),
     'white':   ('#df986c','#271f1d','#ebd9bd','tuft'),
@@ -357,7 +359,7 @@ def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down):
     lower = min(4.1,3.1*down+(1 if mood=='shy' else 0))
     # Frames of the glasses follow the head. The pupils can still dart inside.
     p.ox+=sh*.55
-    if person in ('fat','principal'):
+    if person in ('fat','principal','gran'):
         for d in (-1,1):
             p.dot(d*16,-207,14,'#64412d')
             p.dot(d*16,-207,11,skin)
@@ -482,7 +484,7 @@ def _uniform(p,who,top,pose):
         return
     if pose=='back':
         return
-    if who in ('guard','teacher','girl','boy','mint','red','violet'):
+    if who in ('guard','teacher','girl','boy','mint','red','violet','dad'):
         for i in (-1,1):
             p.poly([(i*3,-164),(i*19,-176),(i*24,-168),(i*13,-153)],PAPER)
     if who=='teacher':
@@ -493,6 +495,18 @@ def _uniform(p,who,top,pose):
         p.rect(-3,-101,3,-94,'#996049')
         for y in [-129,-113]:
             p.dot(0,y,2.5,'#967664')
+    elif who=='dad':
+        p.line([(0,-164),(0,-88)],'#304967',2)
+        p.rect(11,-147,30,-128,'#36536e',2)
+        p.rect(12,-146,29,-142,'#809aab',2)
+        for y in (-150,-126,-102):
+            p.dot(-3,y,2,'#d9d1bd')
+    elif who=='gran':
+        p.line([(-13,-172),(0,-159),(17,-174)],'#edc388',6)
+        p.line([(0,-158),(13,-142),(13,-89)],'#663841',3)
+        for y in (-140,-120,-100):
+            p.line([(7,y),(18,y)],'#ffda9c',3,True)
+        _flower(p,-20,-134,9)
     elif who=='mom':
         p.poly([(-19,-173),(0,-164),(19,-173),(10,-89),(-10,-89)],'#efdaad')
         for i in (-1,1):
@@ -694,7 +708,7 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
 @lru_cache(maxsize=220)
 def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     skin,hair,top,cut=CAST.get(who,CAST['boy'])
-    if who in ('teacher','guard','mom','principal','cook'):s*=1.22
+    if who in ('teacher','guard','mom','principal','cook','dad','gran'):s*=1.22
     half=153 if pose in ('umbrella','raise','wave','give','reach') else 135
     p=_Cut(half,369 if pose=='umbrella' else 324,s)
     ph=TAU*frame/48
@@ -750,10 +764,10 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     if pose=='raincoat':
         p.rect(-52,-276,52,-148,'#c88f27',46)
         p.rect(-50,-274,50,-164,'#ffd44e',45)
-    if who in ('teacher','mom') or pose=='raincoat':
-        skirt={'teacher':'#455765','mom':'#77483e'}.get(who,top)
+    if who in ('teacher','mom','gran') or pose=='raincoat':
+        skirt={'teacher':'#455765','mom':'#77483e','gran':'#544157'}.get(who,top)
         p.poly([(-32,-122),(32,-122),(49,-57),(-49,-57)],skirt)
-        if who in ('teacher','mom'):
+        if who in ('teacher','mom','gran'):
             for i in (-1,1):
                 p.poly([(i*17,-96),(i*27,-57),(i*17,-57)],_tone(skirt,-13))
     p.rect(-w,-173,w,-85,_tone(top,-19),9)

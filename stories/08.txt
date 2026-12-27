@@ -1,31 +1,31 @@
 一把伞
-我们学校有个*奇怪的规定*。|yard me.run.sad girl.run.sad boy.run.sad|time=rain fx=bell
-下雨天，只有六年级的学生，/才可以*打伞*。|yard red.umbrella.happy|time=rain focus=red label=六年级
-五年级的学生，/可以穿上雨衣了。|yard boy.raincoat|time=rain focus=boy label=五年级
-四年级可以把书包顶在头上。|yard brown.bag|time=rain focus=brown label=四年级
-三年级往下的，/只能*淋着*。|yard girl.run.sad me.run.sad pink.run.sad|time=rain focus=me label=我
+在我们学校，/看一眼雨天的车站，/就知道谁上*几年级*了。|stop me.run.sad girl.run.sad red.umbrella.happy|time=rain fx=bell cam=wide
+下雨天，只有六年级的学生，/才可以*打伞*。|stop red.umbrella.happy|time=rain focus=red label=六年级 drift=116
+五年级的学生，/可以穿上雨衣了。|stop boy.raincoat|time=rain focus=boy label=五年级 drift=150 cam=follow
+四年级可以把书包顶在头上。|crossing brown.bag|time=rain focus=brown label=四年级 cam=follow
+三年级往下的，/只能*淋着*。|crossing girl.run.sad me.run.sad pink.run.sad|time=rain focus=me label=我 cam=follow
 我上一年级那会儿，/袜子每天都能拧出水来。|hall me.cry.sad|time=rain title=一年级
 我问老师，/为什么我不能打伞？|class me.talk.sad -teacher.stand|time=rain title=一年级
 老师说，等你*长大了*就知道了。|class teacher.talk.happy|title=一年级
-二年级，有一回雨下得特别大。|yard me.run.sad|time=rain
-我发了整整三天高烧。|note 请假条~高烧三十九度~请假三天|kind=list fx=page
+二年级，有一回雨下得特别大。|track me.run.sad|time=rain cam=wide
+我发了整整三天高烧。|clinic mom.hold.worry.bottle me.stand.shut|fx=page focus=me
 妈妈气得跑去学校找老师。|office mom.walk.angry -teacher.stand|title=办公室
 老师说，大家都是这么过来的。|office teacher.talk|title=办公室 gap=0.35
 三年级那年，/我和几个好朋友说好了。|seat girl.sit.right me.talk.angry boy.sit.left|title=三年级
-等我们上了六年级，/就一起去找校长。|class me.raise.angry girl.raise boy.raise|title=三年级
+等我们上了六年级，/就一起去找校长。|grove me.raise.angry girl.raise boy.raise|cam=wide
 一定要把这个破规定给*改了*。|note 我们约好了~谁都能打伞|kind=sign fx=chalk gap=0.5
-四年级，我终于能用书包挡雨了。|yard me.bag.happy|time=rain focus=me label=四年级
-五年级，我有了件黄色的小雨衣。|yard me.raincoat.happy|time=rain focus=me label=五年级
-六年级开学那天，/妈妈给我买了一把伞。|yard mom.stand.happy me.wave.happy|title=梧桐小学 fx=bell
+四年级，我终于能用书包挡雨了。|stop me.bag.happy|time=rain focus=me label=四年级 drift=135
+五年级，我有了件黄色的小雨衣。|stop me.raincoat.happy|time=rain focus=me label=五年级 drift=135
+六年级开学那天，/妈妈给我买了一把伞。|shop mom.stand.happy me.wave.happy|fx=bell
 蓝色的，特别漂亮。|note |kind=umbrella fx=ding
 我盼了*整整两个星期*，|seat me.sit.right|title=六年级
-终于盼来了一场大雨。|yard me.umbrella.happy|time=rain gap=0.35
-那天，我故意走得很慢。|yard me.umbrella.happy|time=rain drift=90
-看着低年级的小孩抱着脑袋，/从我身边跑过去。|yard girl.run.sad me.umbrella.happy pink.run.sad|time=rain fx=step
-心里有一种说不出来的*舒服*。|yard me.umbrella.happy|time=rain focus=me gap=0.55
+终于盼来了一场大雨。|stop me.umbrella.happy|time=rain gap=0.35 drift=135
+那天，我故意走得很慢。|crossing me.umbrella.happy|time=rain drift=90 focus=me cam=follow
+看着低年级的小孩抱着脑袋，/从我身边跑过去。|crossing girl.run.sad me.umbrella.happy pink.run.sad|time=rain fx=step
+心里有一种说不出来的*舒服*。|crossing me.umbrella.happy|time=rain focus=me gap=0.55
 就在这时候，/校长宣布了一件事。|stage principal.hold.neutral.mic|title=全校大会
 从下周一开始，/所有年级都可以打伞了。|note 新校规~下雨天~全校都能打伞|kind=list fx=page
-一年级的小朋友高兴得跳了起来。|class pink.clap.happy mint.wave.happy white.clap.happy|title=一年级 fx=clap
+一年级的小朋友高兴得跳了起来。|notice pink.clap.happy mint.wave.happy white.clap.happy|title=最新校规 fx=clap
 我们班却*炸开了锅*。|room talk me.sit.surprise girl.raise.angry boy.point.angry|title=六年级
 有人说，这不公平。|seat boy.talk.angry|title=六年级
 有人说，学校不能随便破坏传统。|seat girl.talk.angry|title=六年级
@@ -35,5 +35,5 @@
 也想起了三年级那年，/我们说过的话。|note 我们约好了~谁都能打伞|kind=sign gap=0.65
 我接过笔，/在反对书上，|seat me.write.shy|title=六年级 desk=paper fx=page
 一笔一画，/写下了*自己的名字*。|note 联名反对书~保留原来的校规~林小满|kind=sign fx=chalk gap=0.8
-凭什么我淋了*五年的雨*，|yard me.umbrella|time=rain drift=32
-他们一天都不用淋？|yard me.umbrella pink.run.sad white.run.sad|time=rain gap=1
+凭什么我淋了*五年的雨*，|stop me.umbrella|time=rain memory=rain drift=32 cam=still gap=0.38
+他们一天都不用淋？|stop me.umbrella pink.run.sad white.run.sad|time=rain gap=1 cam=pull
