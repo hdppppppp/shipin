@@ -21,7 +21,7 @@ jobs:
     outputs:
       ids: ${{ steps.prepare.outputs.ids }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - id: prepare
@@ -51,37 +51,50 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - name: Reuse matching verified film
+        id: film
+        if: inputs.mode == 'render'
+        uses: actions/cache@v5
+        with:
+          path: |
+            build/final
+            build/check
+          key: film-v1-${{ matrix.episode }}-${{ hashFiles(format('stories/{0}.txt',matrix.episode),'scripts/**','.github/workflows/campus.yml') }}
+      - uses: actions/setup-python@v6
+        if: steps.film.outputs.cache-hit != 'true'
         with:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: scripts/requirements*.txt
       - name: Install media dependencies
+        if: steps.film.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends fonts-arphic-ukai fonts-noto-cjk ffmpeg
           python -m pip install -q -r scripts/requirements-voice.txt Pillow==12.1.0 opencv-python-headless==4.12.0.88
           mkdir -p build/final build/check
           python scripts/story.py "stories/$EP.txt" build/lines.json
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/campus-fables/voices
-          key: mandarin-melo-826530766943-v1
       - id: audio
-        uses: actions/cache@v4
+        uses: actions/cache@v5
+        if: steps.film.outputs.cache-hit != 'true'
         with:
           path: build/voice
           key: cues-v1-${{ matrix.episode }}-${{ hashFiles('build/lines.json','scripts/voice.py','scripts/requirements-voice.txt') }}
+      - uses: actions/cache@v5
+        if: steps.film.outputs.cache-hit != 'true' && steps.audio.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/campus-fables/voices
+          key: mandarin-melo-826530766943-v1
       - name: Narrate with MeloTTS
-        if: steps.audio.outputs.cache-hit != 'true'
+        if: steps.film.outputs.cache-hit != 'true' && steps.audio.outputs.cache-hit != 'true'
         run: python scripts/voice.py build/lines.json build/voice --speed 1.03
       - name: Draw, mix and assemble
-        if: inputs.mode != 'voice'
+        if: inputs.mode != 'voice' && steps.film.outputs.cache-hit != 'true'
         run: python -u scripts/movie.py "$EP" "$MODE"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: inputs.mode == 'render'
         with:
           name: film-${{ matrix.episode }}
@@ -89,7 +102,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: inputs.mode != 'voice'
         with:
           name: proof-${{ matrix.episode }}

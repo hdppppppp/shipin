@@ -1,0 +1,35 @@
+投票
+我们学校有个*奇怪的规定*。|yard me.walk boy.run girl.walk|title=梧桐小学
+班里大大小小的事，/都得举手表决。|room raise|title=班会课
+少数服从多数。|note 少数服从多数|kind=black fx=chalk
+老师说，/这是最公平的办法。|class teacher.talk.happy|title=班会课
+六月里，教室热得像蒸笼。|seat me.hold.sad.paper fat.sit.sad boy.hold.sad.paper|clock=14:00
+大家一致同意，/拿班费买台电风扇。|room raise|title=买电风扇
+可钱只够买*一台*。|note 班费支出~电风扇一台~结余零元|kind=list fx=page
+我们就又投了一回票，/看装在哪边。|class teacher.point me.raise girl.raise|title=装在哪边
+我们班四十个人，/过道左边坐了二十四个。|room sit|focus=me label=我
+右边坐了十六个。|seat girl.sit pink.sit violet.sit|focus=girl label=小禾
+数完票的当天，/电风扇就装到了左边。|note 装在左边~赞成二十四票~反对十六票|kind=vote fx=ding
+我就坐在风扇底下。|class me.stand.happy boy.stand.happy girl.stand.sad|side=fan focus=me
+我觉得，/这个办法可真*公平*。|seat me.sit.happy|side=fan desk=paper gap=0.3
+到了秋天，/右边的窗户破了个洞。|class boy.stand me.stand girl.point.surprise|side=broken
+一到下雨天，/雨水就往里灌。|seat me.sit boy.sit girl.hold.sad.book|time=rain side=broken focus=girl
+班费又攒够了。/右边的同学想修窗户。|class girl.raise.sad teacher.stand|time=rain side=broken title=怎么花班费
+我们想再装一台电风扇。|class me.raise.happy red.raise.happy fat.raise.happy|side=fan title=怎么花班费
+还是*二十四票对十六票*。|note 买风扇二十四票~修窗户十六票|kind=vote fx=page
+左边又多了一台风扇。|room sit me.sit.happy girl.sit.sad|side=twofans
+右边的小禾气哭了。|class girl.cry.sad|side=twofans time=rain
+她说，这也太不公平了。|class me.stand girl.talk.angry|side=twofans time=rain focus=girl
+我说，刚才投票的时候，/你不也举手了吗？|class me.shrug girl.cry.sad|side=twofans time=rain focus=me gap=0.5
+后来，老师想让我们/多认识几个新朋友。|class teacher.talk.happy|title=换座位
+决定每个月，/抽一次签换座位。|note 座位签~右边第一排|kind=vote fx=page
+我抽到了右边，/小禾坐到了我原来的位置。|room sit|order=boy,red,me,violet,fat,mint,girl,pink,brown side=twofans focus=me label=我
+那天下午，/雨下得特别大。|yard boy.umbrella girl.run|time=rain title=梧桐小学
+我刚写完的作业，/连字都洇开了。|seat boy.sit me.hold.sad.paper|time=rain side=twofans focus=me
+我站起来，/要求重新投票修窗户。|class teacher.stand me.raise.angry|time=rain side=twofans title=修窗户
+头一个举手反对的，/居然是*小禾*。|room sit girl.raise me.sit.angry|order=boy,red,me,violet,fat,mint,girl,pink,brown time=rain side=twofans focus=girl label=小禾
+我问她，/你以前可不是这么说的。|class girl.stand.shy me.talk.angry|time=rain side=twofans focus=me
+你不是说，/这样不公平吗？|class me.talk.sad|side=twofans time=rain gap=0.35
+她看着我，愣了一会儿。|seat girl.sit.surprise|time=rain side=twofans desk=none gap=0.5
+又往电风扇底下挪了挪。|class -girl.walk.shy me.stand.sad|time=rain side=twofans focus=girl
+可我好不容易，/才坐到这边来。|seat girl.talk.shy|time=rain side=twofans desk=none gap=1.3

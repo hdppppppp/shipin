@@ -9,14 +9,14 @@
 老师说，等你*长大了*就知道了。|class teacher.talk.happy|title=一年级
 二年级，有一回雨下得特别大。|yard me.run.sad|time=rain
 我发了整整三天高烧。|note 请假条~高烧三十九度~请假三天|kind=list fx=page
-妈妈气得跑去学校找老师。|hall red.walk.angry -teacher.stand|title=办公室
-老师说，大家都是这么过来的。|hall teacher.talk|title=办公室 gap=0.35
+妈妈气得跑去学校找老师。|office mom.walk.angry -teacher.stand|title=办公室
+老师说，大家都是这么过来的。|office teacher.talk|title=办公室 gap=0.35
 三年级那年，/我和几个好朋友说好了。|seat girl.sit.right me.talk.angry boy.sit.left|title=三年级
 等我们上了六年级，/就一起去找校长。|class me.raise.angry girl.raise boy.raise|title=三年级
 一定要把这个破规定给*改了*。|note 我们约好了~谁都能打伞|kind=sign fx=chalk gap=0.5
 四年级，我终于能用书包挡雨了。|yard me.bag.happy|time=rain focus=me label=四年级
 五年级，我有了件黄色的小雨衣。|yard me.raincoat.happy|time=rain focus=me label=五年级
-六年级开学那天，/妈妈给我买了一把伞。|class me.hold.happy.book|title=六年级 fx=bell
+六年级开学那天，/妈妈给我买了一把伞。|yard mom.stand.happy me.wave.happy|title=梧桐小学 fx=bell
 蓝色的，特别漂亮。|note |kind=umbrella fx=ding
 我盼了*整整两个星期*，|seat me.sit.right|title=六年级
 终于盼来了一场大雨。|yard me.umbrella.happy|time=rain gap=0.35

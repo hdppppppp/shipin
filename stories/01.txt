@@ -1,0 +1,37 @@
+举手
+我们学校有个*奇怪的规定*。|yard boy.walk me.run fat.walk red.walk|title=梧桐小学
+每节课快结束的时候，/老师都要问一句。|class teacher.talk.happy|title=数学课 clock=15:55
+大家都听懂了吗？|room sit me.sit.right fat.sit.shy|clock=15:55 desk=paper
+听懂了的同学，/就把手举起来。|seat me.raise.happy girl.raise boy.raise|clock=15:56 focus=me label=我
+只要有*一个人*没举手，/老师就得再讲一遍。|room raise fat.sit.sad|clock=15:56 focus=fat label=小胖
+一直讲到，/最后那个人也听懂了。|class teacher.point.happy|title=再讲一遍 clock=15:57 fx=chalk
+刚开始，/我们都挺喜欢这个规定。|hall boy.run.happy me.walk.happy fat.wave.happy|fx=step
+尤其是小胖，/他数学一直不太好。|seat fat.write.sad|desk=paper
+一道题听上三四遍，/他就会了。|seat me.sit.right fat.raise.happy|desk=paper fx=ding
+有一回，老师刚讲完，/放学铃就响了。|class teacher.talk|title=数学课 clock=16:00 fx=bell
+我们连书包都收拾好了。|seat me.hold.happy.bag red.hold.happy.bag|desk=none clock=16:00
+可小胖的两只手，/还放在桌子上。|room raise fat.sit.shy|clock=16:00 focus=fat desk=none
+等他终于举起手，/已经*四点二十*了。|seat fat.raise.shy|clock=16:20 desk=none fx=tick
+那天，校门口卖糖饼的车，/早就走了。|yard me.stand.sad boy.shrug.sad|title=梧桐小学 time=evening
+第二天，/小胖又没举手。|room raise fat.sit.shy red.sit.angry|clock=16:00 focus=red desk=none
+坐他后面的同学，/踢了踢他的椅子。|seat fat.sit.surprise|clock=16:00 desk=none fx=step
+第三天，有人在他桌上，/贴了张纸条。|class boy.walk me.stand.left fat.read.sad|focus=fat fx=page
+上面就写了两个字。|note 笨蛋|gap=0.6
+第四天，老师刚开口。|class teacher.talk|clock=15:59 title=数学课
+大家都听……|room sit fat.raise.shy|clock=15:59 focus=fat gap=0.3
+小胖就*第一个*举起了手。|seat fat.raise.shy|clock=15:59 desk=none
+全班都笑了。/我也笑了。|seat me.clap.happy boy.sit.happy girl.sit.happy|clock=15:59 focus=me
+从那以后，/不管多难的题，|note 数学练习~分数应用题|kind=exam fx=page
+老师讲一遍，/我们就全听懂了。|room raise|title=数学课 clock=15:58
+校长来听课那天，/还特意数了数。|seat me.raise.happy girl.raise fat.raise|title=公开课 desk=paper
+四十个人，*四十只手*。|room raise|title=公开课 gap=0.35
+期末考试，/最后一道大题我不会做。|seat me.write.sad|desk=paper title=期末考试 clock=10:40
+我偷偷看了一眼小胖。|seat me.sit.right fat.sit.sad|desk=paper title=期末考试 clock=10:45
+他那一整页，/也是*空的*。|note 第八题~分数应用题~解|kind=exam fx=page
+再往前看，/好像大家都空着。|room sit me.sit.right fat.sit.sad girl.sit.shy|title=期末考试 clock=10:50 desk=paper
+发卷子那天，/老师气得把试卷一摔。|class teacher.hold.angry.paper|title=试卷讲评 fx=drop
+这道题，/全班就*两个人*做对。|note 第八题~答对人数~二人|kind=black
+我讲的时候，/谁没听懂？|class teacher.talk.angry|title=试卷讲评 gap=0.55
+我看了看小胖。|seat me.sit.right|desk=paper
+小胖也看了看我。|seat fat.sit.left|desk=paper gap=0.5
+我们*谁都没有举手*。|room sit me.sit.shy fat.sit.shy|desk=paper title=试卷讲评 gap=1.4

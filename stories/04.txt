@@ -1,0 +1,37 @@
+免费的午餐
+我们学校有个*奇怪的规定*。|yard me.walk girl.walk boy.run|title=梧桐小学
+家里没钱的孩子，/每天都能白吃一顿午饭。|canteen boy.walk mint.walk red.hold.happy.bottle|title=学校食堂
+两样菜，一个鸡腿，/米饭还能再添。|note 免费午餐|kind=meal
+只要站到食堂门口，/拿起那只*小喇叭*。|canteen teacher.hold.neutral.mic|title=学校食堂
+当着排队的同学，/说上这么几句。|canteen girl.hold.shy.mic boy.stand me.stand red.stand|focus=girl
+谢谢学校，*我家里没钱*。|canteen girl.hold.shy.mic|gap=0.3
+今天的午饭，/由学校提供。|canteen teacher.stand girl.hold.shy.mic|
+老师说，/这是为了让我们学会感恩。|class teacher.talk.happy|title=学会感恩
+头一天中午，/有十二个人排队领饭。|canteen brown.walk pink.walk girl.walk violet.walk fat.walk|fx=bell
+排在我前面的，/是我的同桌，小雨。|canteen girl.hold.shy.mic me.stand|focus=girl label=小雨
+她说得太轻了，/食堂阿姨没听清。|canteen teacher.talk girl.hold.shy.mic|focus=teacher
+大点声，孩子，/从头再说一遍。|canteen teacher.talk|gap=0.3
+这回，连队伍最后的人/都听清了。|canteen girl.hold.shut.mic boy.stand.happy me.stand red.stand|focus=girl
+下午，有人拿着水壶，/学小雨说话。|class boy.hold.happy.bottle red.point.happy fat.clap.happy|focus=boy
+谢谢学校，/我家里没钱。|class boy.hold.happy.bottle|
+全班都笑了。|room clap girl.sit.shy|focus=girl
+*我也笑了*。|seat me.sit.happy girl.sit.shy|focus=me gap=0.5
+第二天，领饭的剩了七个。|canteen pink.walk mint.walk violet.walk boy.walk|fx=bell
+第三天，剩了三个。|canteen mint.walk violet.walk brown.walk|
+一个星期以后，/只剩下一个一年级的小男孩。|canteen brown.hold.shy.mic|gap=0.4
+小雨每天中午，/都趴在桌上睡觉。|seat me.sit girl.sleep.shut|clock=12:10 desk=none focus=girl
+我问她，你不饿吗？|class me.talk girl.stand.shy|clock=12:10
+她说，妈妈每天早上，/都给我做一大桌好吃的。|seat girl.talk.happy|clock=12:10 desk=none
+我到晚上都不饿。|seat girl.sit.happy me.sit|desk=none clock=12:10
+有天吃到一半，/我想起水壶忘在教室了。|canteen me.stand.surprise fat.hold.neutral.bottle|focus=me
+我推开门，/看见小雨蹲在垃圾桶旁边。|hall me.walk|title=午休时间 fx=step
+我早上扔掉的*半个馒头*，/就在她手里。|class girl.hold.shy.bread|bin=right clock=12:20 gap=0.35
+她掰下一小块，/放进嘴里。|class girl.hold.shut.bread|focus=girl bin=right clock=12:20
+一抬头看见我，/她赶紧把手背了过去。|class me.stand.surprise girl.back|bin=right clock=12:20
+我轻轻把门带上了。|hall -me.walk.sad|title=午休时间 gap=0.6
+放暑假那天，/校长宣布了一个好消息。|stage guard.hold.happy.mic|title=散学典礼
+经过一个学期的努力，/咱们学校需要帮助的孩子，|stage teacher.stand.happy guard.hold.happy.mic|title=散学典礼 focus=guard
+已经从十二个，/减少到了*一个*。|note 免费午餐登记~开学十二人~期末一人|kind=list gap=0.35
+台下响起了热烈的掌声。|stage pink.clap.happy me.clap boy.clap.happy violet.clap.happy|title=散学典礼 fx=clap
+我回头看了一眼小雨。|stage me.back girl.clap red.clap.happy|title=散学典礼
+她拍得，/比谁都响。|stage girl.clap.shy|title=散学典礼 gap=1.2

@@ -1,0 +1,37 @@
+最努力的孩子
+我们学校有个*奇怪的规定*。|yard me.walk girl.run boy.walk|title=梧桐小学
+每天放学，/最后一个离开教室的人，|room empty boy.write|clock=16:10 desk=paper focus=boy
+能得到一朵*小红花*。|note 今日奖励|kind=flower fx=ding
+老师说，花是给/最努力的孩子的。|class teacher.talk.happy boy.hold.happy.flower|title=今日表扬
+本来，我们四点就放学了。|hall red.run.happy fat.walk mint.run me.walk|fx=bell
+小明每天留下来，/再写十分钟作业。|seat boy.write|clock=16:10 desk=paper focus=boy label=小明
+一个礼拜下来，/五朵花全是他的。|note 本周光荣榜~周一至周五~小明|kind=list fx=page
+我算了算，/我只要多坐*一分钟*就行。|seat me.sit.right boy.write|clock=16:10 desk=paper focus=me label=我
+第二天，小明一走，/我就盯着墙上的钟。|room empty me.sit.right|clock=16:10 desk=paper fx=tick
+四点十一分，/我也有小红花了。|class me.hold.happy.flower|clock=16:11 fx=ding
+第三天，/小明坐到了四点半。|seat boy.sit.left|clock=16:30 desk=none
+第四天，班长也来了。|seat boy.write me.sit.right girl.write|clock=17:00 time=evening focus=girl label=班长 desk=paper
+到了月底，/六点以前走的，|room write|clock=17:59 time=evening desk=paper
+就只剩下老师了。|hall teacher.walk.happy|time=evening fx=step
+有一天我作业写完了，/小明还在写。|seat me.sit.right boy.write|clock=18:10 time=evening desk=paper
+我凑过去一看，/他刚写完一行，|seat boy.write|clock=18:15 time=evening desk=paper
+就拿橡皮擦掉，/再写一遍。|note 我爱学习~我爱学习~我爱学习|kind=list fx=page
+我连书都懒得翻开了。|seat me.sit.shut|clock=18:30 time=evening desk=book
+每天就坐在那儿，/等别人先走。|room sit boy.sit.left me.sit.right girl.sleep|clock=19:15 time=night desk=book fx=tick
+老师说，我们是全校/最爱学习的班。|stage teacher.talk.happy me.stand.shy boy.stand.shut|title=勤学先进班
+后来，学校担心我们/回家太晚不安全。|yard guard.stand.sad me.walk boy.walk|time=night title=梧桐小学
+就规定，晚上*八点整*，/所有人必须离校。|note 放学通知~晚八点整~一律离校|kind=black fx=chalk
+那天晚上，七点五十九。|seat me.sit.right|time=night clock=19:59 desk=none fx=tick
+四十个人，/整整齐齐坐着。|room sit|time=night clock=19:59 desk=none
+谁也没动。|seat boy.sit.right me.sit.left girl.sit.left|time=night clock=19:59 desk=none gap=0.45
+八点一到，/保安叔叔进来了。|class guard.point.angry|time=night clock=20:00 fx=bell
+我们挤在门口，/一起迈了出去。|hall boy.walk girl.walk me.walk red.walk fat.walk|time=night fx=step
+第二天，老师说，/昨天大家都是最后一个走的。|class teacher.talk.happy|title=今日表扬
+所以，每人一朵小红花。|room clap|desk=flower title=今日表扬 fx=clap
+只有小明举起了手。|seat me.sit.happy boy.raise girl.sit.happy|desk=flower focus=boy
+老师，那要是我们，/每天*四点一起走*呢？|class boy.talk|title=今日表扬 gap=0.45
+是不是也能每人一朵？|seat me.sit.surprise girl.sit.surprise|desk=flower
+老师想了想，/说这倒是个问题。|class teacher.stand.left|title=今日表扬 gap=0.45
+第二天，校门口/贴了张新通知。|yard me.stand.surprise boy.stand.sad|title=梧桐小学 fx=page
+从今天起，/晚上八点以前离校的同学，|note 放学新规定~晚八点前离校|kind=list
+一律算*早退*。|note 放学新规定~晚八点前离校~一律算早退|kind=sign gap=1.35

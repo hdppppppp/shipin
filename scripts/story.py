@@ -12,7 +12,7 @@ def parse(path):
         text=text.strip()
         p,*actors=scene.strip().split()
         opts=dict(pair.split('=',1) for pair in ' '.join(options).split())
-        if p not in 'class hall yard canteen stage seat room note'.split():raise ValueError(line)
+        if p not in 'class hall yard canteen stage seat room note office park'.split():raise ValueError(line)
         for part in text.split('/'):
             if not part.strip() or part.count('*')%2:raise ValueError(f'Bad caption {n}: {line}')
         shots.append(dict(text=text,place=p,actors=actors,opts=opts))
@@ -24,3 +24,4 @@ if __name__=='__main__':
     cues=[s['text'].replace('*','').replace('/','') for s in shots]
     print(title,len(cues),'shots',sum(map(len,cues)),'characters')
     Path(sys.argv[2]).write_text(json.dumps(cues,ensure_ascii=False),encoding='utf-8')
+

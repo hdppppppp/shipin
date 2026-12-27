@@ -1,0 +1,38 @@
+最后一排
+我们学校有个*奇怪的规定*。|yard me.walk.happy boy.run.happy|title=梧桐小学
+每考完一次试，/全班就得换一次座位。|class girl.hold.neutral.bag fat.walk me.hold.happy.bag -boy.walk|title=换座位 fx=step
+考得越好，坐得越靠前。|room sit me.sit.happy|order=red,boy,girl,violet,fat,mint,pink,me,brown focus=me label=我
+考得越差，就越往后坐。|room sit boy.sit.shy|order=red,boy,girl,violet,fat,mint,pink,me,brown focus=boy label=阿远
+老师说，这样大家学习，/才有个奔头。|class teacher.point.happy|title=座位表
+第一次考试，/我考了第三名。|note 第一次月考~第三名|kind=exam fx=page
+我坐在第一排，/正对着黑板。|seat me.sit.happy|title=数学课 desk=paper
+老师写的小数点，/我都看得清清楚楚。|note ３．９＋０．１|kind=black fx=chalk
+我一皱眉头，/老师就会停下来问我。|class me.stand.sad teacher.stand.left|title=数学课
+是不是哪儿没听懂？|class teacher.talk.happy|title=数学课
+我最好的朋友阿远，/考了倒数第二。|hall me.stand.right boy.read.sad|title=月考成绩 focus=boy
+他坐在*最后一排*。|room write boy.sit.sad|order=red,boy,girl,violet,fat,mint,pink,me,brown desk=paper focus=boy
+他跟我说，/后头那盏灯坏了。|seat boy.talk.sad|side=dim desk=paper
+黑板还反光，/有时候，连声音都听不清。|room write boy.sit.sad|side=dim order=red,boy,girl,violet,fat,mint,pink,me,brown desk=paper
+我说，那你就好好学呀。|hall me.talk.happy boy.stand.left|focus=me
+下次考到前面来，/不就行了吗？|hall me.walk.happy boy.stand.sad|focus=boy gap=0.25
+第二次，我考了第二，/他考了倒数第一。|note 第二次月考~我·第二名~阿远·第四十名|kind=list fx=page
+第三次，/我终于考了第一。|class me.hold.happy.paper|title=月考成绩 fx=ding
+阿远呢？/还是倒数第一。|seat boy.read.sad|side=dim desk=none
+后来我都不爱跟他玩了。|yard boy.stand.sad me.run.happy mint.run.happy|title=梧桐小学 focus=boy
+一考不好，/他就怪那个座位。|seat me.sit.left fat.sit.happy|title=自习课 desk=book
+有一天，教室装修，/黑板装到了另一头。|room empty|side=reverse title=我们班 desk=none fx=step
+老师说，再过一个月，/反正又要换座位。|class teacher.talk|side=reverse title=我们班
+先把桌椅*转个向*，/凑合坐一阵吧。|class me.hold.neutral.bag boy.walk.happy girl.walk|side=reverse title=我们班 fx=step
+这么一转，/阿远坐到了第一排。|room sit boy.sit.happy|side=reverse order=brown,me,pink,mint,fat,violet,girl,boy,red focus=boy label=阿远
+我坐到了最后一排。|room sit me.sit.surprise|side=reverse order=brown,me,pink,mint,fat,violet,girl,boy,red focus=me label=我
+我才发现，/那盏灯真的坏了。|seat me.sit.sad|side=dim desk=paper
+黑板也真的反光。|class teacher.point|side=dim title=数学课
+前面的同学一坐直，/我就什么也看不见了。|room write me.sit.sad fat.sit|side=dim order=brown,me,pink,mint,fat,violet,girl,boy,red desk=paper focus=me
+我把三点九，/抄成了*三十九*。|note ３９＋０．１|kind=list fx=page gap=0.35
+一个月后，/阿远考了第六名。|class boy.hold.happy.paper|side=reverse title=月考成绩 fx=ding
+我考了*第二十三名*。|note 第四次月考~第二十三名|kind=exam fx=page
+我拿着卷子去找老师。|office me.hold.sad.paper teacher.stand.left|fx=step
+老师，后面那个座位，/根本没法听课。|class me.talk.sad|side=reverse title=月考成绩
+老师指了指阿远。|class teacher.point boy.hold.happy.paper|side=reverse gap=0.3
+人家以前也坐在那儿。|seat boy.read.happy|side=reverse desk=none gap=0.35
+你看人家怎么就能/考到*第六名*呢？|seat me.sit.sad|side=dim desk=paper gap=1.5
