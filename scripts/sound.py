@@ -86,7 +86,7 @@ def _pause(text, following, joined, final):
     if final:
         return 2.0
     if joined:
-        return 0.025
+        return 0.092 if text.endswith("。") else 0.04
     if text.endswith(("，", "、", "：")):
         return 0.055
     if text.endswith(("？", "！", "……")):
@@ -97,7 +97,7 @@ def _pause(text, following, joined, final):
         return 0.19
     if following.startswith(("他", "她", "就", "也", "我也", "还", "只", "再", "又")):
         return 0.085
-    return 0.14
+    return 0.165
 
 
 def _breaks(text, x, start, end, fps):

@@ -7,6 +7,7 @@ import numpy as np
 from sets import background
 from objects import insert
 from puppets import person,desk,chair,CAST
+from choreography import blocking,acting,accents
 
 W,H=720,1280
 cv2.setNumThreads(1)
@@ -65,7 +66,7 @@ def grain():
     y,x=np.ogrid[:1280,:720]
     dim=9*((x-360)/360)**2 + 11*((y-590)/675)**2
     rng=np.random.default_rng(29)
-    z=(rng.normal(1,4.4,(1280,720))-dim)
+    z=(rng.normal(1,2.65,(1280,720))-dim)
     return np.repeat(z.astype(np.int16)[:,:,None],3,axis=2)
 
 @lru_cache(maxsize=64)
@@ -127,7 +128,7 @@ def waste(im,right):
     d.polygon([(x-43,696),(x-38,662),(x+15,673),(x+28,704)],'#fff5d5')
     d.rectangle((x-68,696,x+68,710),'#678272')
 
-def tableau(im,shot,i,t,u):
+def tableau(im,shot,i,t,u,voice):
     p,opts,cast=shot['place'],shot['opts'],shot['actors']
     rows=[]
     if p=='room':
@@ -159,17 +160,41 @@ def tableau(im,shot,i,t,u):
     if 'bin' in opts:waste(im,opts['bin']=='right')
     focus=None
     seating=p in ('seat','room')
+    # Stage conversations around the speaking pupil rather than the camera.
+    speakers=[j for j,(spec,*_) in enumerate(rows) if actor(spec)[1]=='talk']
+    speaker=opts.get('speak')
+    if speaker:
+        speakers=[j for j,(spec,*_) in enumerate(rows) if actor(spec)[0]==speaker]
+    elif len(speakers)>1 and p!='room':
+        speakers=[speakers[min(len(speakers)-1,int(u*len(speakers)))]]
     for j,(spec,x,y,s) in enumerate(rows):
         who,pose,mood,flip,badge,prop=actor(spec)
         walk=pose in ('run','walk','raincoat','umbrella','bag')
-        phase=t*dict(clap=1.4,talk=2,walk=1.29,run=1.98,write=1.0,umbrella=.76,bag=1.2,raincoat=1.14,wave=1.1).get(pose,.33)+.143*j
+        seed=(i*23+j*11+sum(map(ord,who)))%17
+        phase=t*dict(clap=1.45,talk=2,walk=1.1,run=1.72,write=.86,umbrella=.73,bag=1.04,raincoat=1.09,wave=.93).get(pose,.33)*(.94+.008*seed)+.153*j+.046*i
         if walk:
-            drift=float(opts.get('drift',168 if pose=='run' else 84))
-            x+=drift*(u-.5)*(-1 if flip else 1)
-            y+=((90 if pose=='run' else 44) * (u-.5))
+            # Acceleration, cruise, ease into the cut. Stagger group entrances.
+            fast=pose=='run'
+            drift=float(opts.get('drift',(350 if fast else 186) if len(rows)==1 else 226 if fast else 102))
+            travel=.64*u+.36*ease(u)
+            x+=drift*(travel-.5)*(-1 if flip else 1)
+            y+=(74 if fast else 38)*(travel-.5)
+            s*=1+(.11 if fast else .055)*(travel-.5)
+        x,y,s,pose,mood,flip,badge,prop,phase=blocking(shot,j,who,x,y,s,pose,mood,flip,badge,prop,phase,t,u)
+        action,gaze=acting(shot,who,j,t,u,pose)
+        if action is None:
+            delay=.024*(seed%6)+(.06 if pose in ('point','shrug','raise') else 0)
+            action=max(0,min(1,(t-delay)/(.5+.017*seed)))
+            if pose in ('hold','read','sleep'):action=.6+.4*action
+        if gaze is None and mood not in ('left','right','shut') and pose in ('talk','stand','sit','nod','shrug','hold'):
+            if p!='room' and len(rows)==2:
+                gaze=(1 if not j else -1)*(.15+.74*ease((t-(.28 if j not in speakers else .04))/.25))
+                if mood in ('sad','shy'):gaze*=1-.77*ease((u-.54)/.26)
+            elif len(speakers)==1 and speakers[0]!=j and p!='room':
+                gaze=math.copysign(.86,speakers[0]-j)*ease((t-.08*(seed%4))/.22)
         x,y=round(x),round(y)
         if opts.get('focus')==who:
-            dy=354 if pose=='umbrella' else 326 if who in ('teacher','guard','mom') else 280
+            dy=354 if pose=='umbrella' else 342 if who in ('teacher','guard','mom','principal','cook') else 285
             focus=(x,y-round(s*dy*.6),y-round(s*dy))
         # Translucent contact shadow stays anchored during movement.
         w,h=int((86 if seating else 66)*s),int(10*s)
@@ -178,10 +203,9 @@ def tableau(im,shot,i,t,u):
         im.alpha_composite(foot,(x-w+4,y-h))
         if seating:chair(im,x,y,s)
         if pose!='empty':
-            if pose=='raise' and t<.11+.04*(j%5):pose='sit' if seating else 'stand'
-            if mood=='happy' and pose=='clap' and p=='class':y-=round(11*abs(math.sin(5*t+j)))
-            if '踢了踢' in shot['text'] and .46<t<1.12:x+=round(7*math.sin(28*t))
-            person(im,x,y,who,s,pose,mood,phase,flip,badge,prop)
+            jaw=voice if j in speakers and len(speakers)==1 else 0 if pose=='talk' and j not in speakers else None
+            person(im,x,y,who,s,pose,mood,phase,flip,badge,prop,t=t+i*.79,action=action,
+                   voice=jaw,gaze=gaze,seated=seating)
         if seating:
             desk(im,x,y,s,'none' if pose=='empty' and p=='room' else opts.get('desk','book'))
     if focus and opts.get('label') and t>.10:
@@ -199,7 +223,8 @@ def disclaimer():
 def frame(episode,title,i,shot,timing,k,fps,last):
     t=k/fps
     u=k/max(1,timing['frames']-1)
-    v=ease(u)
+    # Hold after the final words instead of continuously zooming into the fade.
+    v=ease((k/max(1,timing['end'])-.07)/.84)
     p,o,a=shot['place'],shot['opts'],shot['actors']
     loc={'seat':'class','room':'class','note':'wood'}.get(p,p)
     time=o.get('time','day')
@@ -208,32 +233,39 @@ def frame(episode,title,i,shot,timing,k,fps,last):
     im=background(loc,time,side,o.get('title','我们班'),(h,m),fan_phase=t/(3.5 if p=='park' else .86))
     if p=='note':
         insert(im,' '.join(a),o.get('kind','note'),ease(k/max(1,timing['end'])))
-        zoom=1.042+.073*v
+        zoom=1.082+.069*(1-v if o.get('cam')=='pull' else v)
         tx,ty=360,570
-        roll=(-1 if i%2 else 1)*(2.5-.6*v)
+        roll=(-1 if i%2 else 1)*(1.8-.85*v)
+        if o.get('cam')=='still':roll,zoom=0,1.10
     else:
-        target=tableau(im,shot,i,t,u)
+        target=tableau(im,shot,i,t,u,timing['voice'][k])
         if time=='rain' and loc in ('class','park','yard'):weather(im,t,loc,side)
         roll=0
+        cam=o.get('cam')
         if target:
             tx,ty,_=target
-            amount=.38 if p=='room' else .225 if len(a)>=3 else .135
-            zoom=1.038+amount*ease(.18+u*1.17)
+            amount=.5 if p=='room' else .29 if len(a)>=3 else .19
+            zoom=1.054+amount*(.72 if cam=='still' else 1-v if cam=='pull' else ease(.19+v*1.12))
         else:
-            zoom=1.01+.083*(v if i%3 else 1-v)
-            tx,ty=(360+(-1)**i*72,535)
+            tight=len(a)==1 and p not in ('room','yard') and 'bin' not in o
+            if cam is None:
+                cam='pull' if last or p=='room' else 'push' if tight or '*' in shot['text'] else 'still'
+            amt=.16 if tight else .072 if len(a)<4 else .036
+            zoom=1.018+amt*(.16 if cam=='still' else v if cam=='push' else 1-v)
+            tx,ty=(360,606)
         if i==0:
             zoom=1.012+v*.043
             tx,ty=360,490
             im.alpha_composite(series(title,episode),(115,round(68-42*(1-ease(t/.36)))))
+    accents(im,shot,t,u)
     raw=np.asarray(im)
     # The camera can travel toward a pupil but never outside the physical set.
     mat=cv2.getRotationMatrix2D((float(tx),float(ty)),roll,zoom)
     if p!='note':
-        mat[0,2]=max(720*(1-zoom),min(0,(360-tx)*(.15 if target else .032)*v+mat[0,2]))
+        mat[0,2]=max(720*(1-zoom),min(0,(360-tx)*(.24 if target else 0)*(1 if cam=='still' else v)+mat[0,2]))
         mat[1,2]=max(1280*(1-zoom),min(0,mat[1,2]))
-        if p=='room':
-            mat[1,2]=min(mat[1,2],930-916*zoom)
+        if p=='room' and not target:mat[1,2]=min(mat[1,2],930-916*zoom)
+        if p=='room' and target and target[1]>673:mat[1,2]=min(mat[1,2],946-916*zoom)
     arr=cv2.warpAffine(raw,mat,(720,1280),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
     arr=cv2.cvtColor(arr,cv2.COLOR_RGBA2RGB)
     rgb=Image.fromarray(cv2.add(arr,grain(),dtype=cv2.CV_8U))

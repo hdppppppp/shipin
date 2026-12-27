@@ -2,29 +2,31 @@
 import sys, os, subprocess, json, hashlib, re
 from pathlib import Path
 from PIL import Image
+import av
+from imageio_ffmpeg import get_ffmpeg_exe
 from story import parse
 from cinema import frame
 from sound import build
 
-FPS=15
+FPS=30
+FFMPEG=get_ffmpeg_exe()
 ROOT=Path('build')
 def run(args):
     return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
 
 def check(path,expected):
-    meta=json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',str(path)]))['streams']
-    video=next(s for s in meta if s['codec_type']=='video')
-    audio=next(s for s in meta if s['codec_type']=='audio')
-    if (video['width'],video['height'],video['codec_name'],audio['codec_name'])!=(1080,1920,'h264','aac'):
-        raise ValueError('Unexpected media format')
-    for s in (video,audio):
-        if abs(float(s['duration'])-expected)>.09:raise ValueError('Timeline mismatch')
-    stats=run(['ffmpeg','-nostdin','-hide_banner','-v','info','-i',str(path),'-af','volumedetect','-vn','-f','null','-'])
+    with av.open(str(path)) as mp4:
+        video,audio=mp4.streams.video[0],mp4.streams.audio[0]
+        if (video.width,video.height,video.codec_context.name,audio.codec_context.name,video.average_rate)!=(1080,1920,'h264','aac',FPS):
+            raise ValueError('Unexpected media format')
+        for s in (video,audio):
+            if abs(float(s.duration*s.time_base)-expected)>.09:raise ValueError('Timeline mismatch')
+    stats=run([FFMPEG,'-nostdin','-hide_banner','-v','info','-i',str(path),'-af','volumedetect','-vn','-f','null','-'])
     level=float(re.search(r'mean_volume: ([-.0-9]+) dB',stats).group(1))
     if not -30<level<-10:raise ValueError(f'Unexpected mean level {level}')
-    subprocess.run(['ffmpeg','-nostdin','-xerror','-v','error','-i',str(path),'-f','null','-'],check=True)
+    subprocess.run([FFMPEG,'-nostdin','-xerror','-v','error','-i',str(path),'-f','null','-'],check=True)
     with path.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
-    result=dict(file=path.name,seconds=round(expected,2),volume=level,sha256=sha,bytes=path.stat().st_size)
+    result=dict(file=path.name,seconds=round(expected,2),volume=level,sha256=sha,bytes=path.stat().st_size,fps=FPS,speaker=os.getenv('SPEAKER'))
     print('VERIFIED',json.dumps(result,ensure_ascii=False),flush=True)
     (ROOT/'check'/'media.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
     if 'GITHUB_STEP_SUMMARY' in os.environ:
@@ -42,10 +44,10 @@ def main(episode,mode):
     sheet=Image.new('RGB',(6*162,288*((len(shots)+5)//6)),'#372e29')
     proc=None
     if mode=='render':
-        proc=subprocess.Popen(['ffmpeg','-loglevel','error','-nostdin','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280',
+        proc=subprocess.Popen([FFMPEG,'-loglevel','error','-nostdin','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280',
             '-r',str(FPS),'-i','pipe:0','-i',str(song),'-map','0:v','-map','1:a',
-            '-vf','scale=1080:1920:flags=lanczos,format=yuv420p,fps=30','-c:v','libx264','-preset','veryfast',
-            '-threads','3','-crf','18','-g','60','-c:a','aac','-b:a','160k','-movflags','+faststart',
+            '-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast',
+            '-threads','3','-crf','21','-g','60','-c:a','aac','-b:a','160k','-movflags','+faststart',
             '-metadata','title=梧桐小学 · '+title,str(out)],stdin=subprocess.PIPE)
     try:
         for i,(shot,timing) in enumerate(zip(shots,timings)):

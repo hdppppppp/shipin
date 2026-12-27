@@ -3,7 +3,7 @@
 每考完一次试，/全班就得换一次座位。|class girl.hold.neutral.bag fat.walk me.hold.happy.bag -boy.walk|title=换座位 fx=step
 考得越好，坐得越靠前。|room sit me.sit.happy|order=red,boy,girl,violet,fat,mint,pink,me,brown focus=me label=我
 考得越差，就越往后坐。|room sit boy.sit.shy|order=red,boy,girl,violet,fat,mint,pink,me,brown focus=boy label=阿远
-老师说，这样大家学习，/才有个奔头。|class teacher.point.happy|title=座位表
+老师说，这样大家学习，/才有个奔头。|class teacher.point.happy|title=座位表 speak=teacher
 第一次考试，/我考了第三名。|note 第一次月考~第三名|kind=exam fx=page
 我坐在第一排，/正对着黑板。|seat me.sit.happy|title=数学课 desk=paper
 老师写的小数点，/我都看得清清楚楚。|note ３．９＋０．１|kind=black fx=chalk
@@ -24,7 +24,7 @@
 老师说，再过一个月，/反正又要换座位。|class teacher.talk|side=reverse title=我们班
 先把桌椅*转个向*，/凑合坐一阵吧。|class me.hold.neutral.bag boy.walk.happy girl.walk|side=reverse title=我们班 fx=step
 这么一转，/阿远坐到了第一排。|room sit boy.sit.happy|side=reverse order=brown,me,pink,mint,fat,violet,girl,boy,red focus=boy label=阿远
-我坐到了最后一排。|room sit me.sit.surprise|side=reverse order=brown,me,pink,mint,fat,violet,girl,boy,red focus=me label=我
+我坐到了最后一排。|room sit me.sit.surprise|side=reverse order=brown,me,pink,mint,fat,violet,girl,boy,red focus=me label=我 cam=pull
 我才发现，/那盏灯真的坏了。|seat me.sit.sad|side=dim desk=paper
 黑板也真的反光。|class teacher.point|side=dim title=数学课
 前面的同学一坐直，/我就什么也看不见了。|room write me.sit.sad fat.sit|side=dim order=brown,me,pink,mint,fat,violet,girl,boy,red desk=paper focus=me
@@ -35,4 +35,4 @@
 老师，后面那个座位，/根本没法听课。|class me.talk.sad|side=reverse title=月考成绩
 老师指了指阿远。|class teacher.point boy.hold.happy.paper|side=reverse gap=0.3
 人家以前也坐在那儿。|seat boy.read.happy|side=reverse desk=none gap=0.35
-你看人家怎么就能/考到*第六名*呢？|seat me.sit.sad|side=dim desk=paper gap=1.5
+你看人家怎么就能/考到*第六名*呢？|seat me.sit.sad|side=dim desk=paper gap=1.5 cam=push
