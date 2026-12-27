@@ -44,6 +44,8 @@ CAST = {
     'teacher': ('#e5ab83','#462b28','#f5e3c2','teacher'),
     'mom':     ('#efb284','#46272b','#447b78','lowbun'),
     'dad':     ('#dda274','#342627','#476680','part'),
+    'uncle':   ('#d39a70','#35282c','#605a52','crop'),
+    'nan':     ('#e6ae87','#786f69','#777a5a','bob'),
     'gran':    ('#e5b48b','#928583','#9a5961','lowbun'),
     'guard':   ('#d4986e','#322629','#466079','cap'),
     'pink':    ('#d99471','#4b2e25','#d57c71','braids'),
@@ -203,6 +205,20 @@ def _object(p, prop, x, y):
         p.dot(0,-14,12,'#353336')
         p.line([(-10,-13),(10,-13)],'#787878',3)
         p.rect(-5,-4,5,0,'#d9543a')
+    elif prop == 'pencil':
+        p.rect(-2.5,-31,2.5,27,'#b74437')
+        p.rect(-2.5,-31,-.4,27,'#efa959')
+        p.rect(-3,-34,3,-28,'#e5cc96')
+        p.poly([(-2.5,27),(0,36),(2.5,27)],'#eac387')
+        p.dot(0,35,1.4,'#403536')
+    elif prop == 'mop':
+        p.rect(-3,-56,3,122,'#446d74')
+        p.rect(-2,-47,0,116,'#9ac3ba')
+        p.rect(-5,-58,5,-43,'#b8543a',3)
+        for j in range(-5,6):
+            p.line([(j*1.2,119),(j*3.7,132),(j*5.7,140-abs(j)*.8)],
+                   '#d0c4a2' if j%2 else '#f4e3c2',5,True)
+        p.rect(-10,113,10,122,'#b65c44',2)
     elif prop == 'broom':
         p.rect(-3,-68,3,102,'#97643f')
         p.rect(-1,-68,2,102,'#c9925c')
@@ -673,10 +689,10 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
             elbow=(i*(w+9)+dx,-129+dy+4*sin(ph+.25))
             hand=(i*reach+dx,y+2)
             item=(prop or 'paper',dx,y,2.5*b)
-            if prop in ('mic','broom'):
+            if prop in ('mic','broom','mop'):
                 hand=rest
                 if i==1:
-                    if prop=='broom':
+                    if prop in ('broom','mop'):
                         ang=11*sin(ph-.33)
                         hand=(48+10*sin(ph)+dx,-138+3*abs(sin(ph)))
                         item=(prop,*hand,ang)
@@ -708,7 +724,7 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
 @lru_cache(maxsize=220)
 def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     skin,hair,top,cut=CAST.get(who,CAST['boy'])
-    if who in ('teacher','guard','mom','principal','cook','dad','gran'):s*=1.22
+    if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan'):s*=1.22
     half=153 if pose in ('umbrella','raise','wave','give','reach') else 135
     p=_Cut(half,369 if pose=='umbrella' else 324,s)
     ph=TAU*frame/48
@@ -764,10 +780,10 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     if pose=='raincoat':
         p.rect(-52,-276,52,-148,'#c88f27',46)
         p.rect(-50,-274,50,-164,'#ffd44e',45)
-    if who in ('teacher','mom','gran') or pose=='raincoat':
-        skirt={'teacher':'#455765','mom':'#77483e','gran':'#544157'}.get(who,top)
+    if who in ('teacher','mom','gran','nan') or pose=='raincoat':
+        skirt={'teacher':'#455765','mom':'#77483e','gran':'#544157','nan':'#574038'}.get(who,top)
         p.poly([(-32,-122),(32,-122),(49,-57),(-49,-57)],skirt)
-        if who in ('teacher','mom','gran'):
+        if who in ('teacher','mom','gran','nan'):
             for i in (-1,1):
                 p.poly([(i*17,-96),(i*27,-57),(i*17,-57)],_tone(skirt,-13))
     p.rect(-w,-173,w,-85,_tone(top,-19),9)

@@ -5,6 +5,8 @@ from functools import lru_cache
 
 def module_name(ep):
     number = int(ep)
+    if number == 34:
+        return 'card34'
     if 35 <= number <= 40:
         return 'family' + str(35 + (number - 35) // 2 * 2)
     return 'acts' + str(1 + (number - 1) // 8 * 8).zfill(2)

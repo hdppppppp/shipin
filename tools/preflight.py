@@ -30,7 +30,7 @@ DEFAULT_ORDER = "boy,red,girl,violet,fat,mint,me,pink,brown"
 POSES = set(("stand sit walk run raise wave point talk read write cry clap sleep shrug "
              "back umbrella bag raincoat hold give reach bow nod empty").split())
 MOODS = set("neutral happy sad angry shy surprise shut left right worry".split())
-PROPS = set("paper book bread money mic broom ball bottle bag flower eraser badge folded".split())
+PROPS = set("paper book bread money mic broom ball bottle bag flower eraser badge folded mop pencil".split())
 OPTIONS = {
     "time": "day evening night rain",
     "side": "normal reverse broken dim fan twofans",
@@ -57,6 +57,8 @@ def cut_names(ep):
     require(re.fullmatch(r"[0-9]{2,4}", ep) and int(ep) > 0, "专属镜头需要数字集号")
     group = 1 + (int(ep) - 1) // 8 * 8
     filename = f"acts{group:02d}.py"
+    if int(ep) == 34:
+        filename = 'card34.py'
     if 35 <= int(ep) <= 40:
         filename = f"family{35 + (int(ep)-35)//2*2}.py"
     require((SCRIPTS / filename).is_file(), f"缺少专属镜头脚本 {filename}")
