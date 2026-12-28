@@ -168,10 +168,16 @@ def _sound(im, d):
     _dot(d, 359, 324, 11, INK)
     for j in range(7):
         _dot(d, 297+j*21, 360, 5, '#344f53')
-    for x, y, a, skin, sleeve in ((94, 471, -.39, '#e5ad76', TEAL),
-                                  (264, 478, .4, '#efbd91', '#b74232'),
-                                  (419, 487, -.32, '#d2906c', TEAL),
-                                  (603, 456, .5, '#efb78c', '#bb6740')):
+    # Two heads in the foreground anchor each pair of applauding arms.
+    for x, c in ((180, '#402e38'), (498, '#513336')):
+        _dot(d, x, 576, 98, '#5b4140', 34)
+        _dot(d, x, 555, 68, c, 66)
+        _dot(d, x-24, 501, 22, c, 14)
+        d.arc((x-49,504,x+50,575),202,290,'#785055',5)
+    for x, y, a, skin, sleeve in ((106, 471, -.39, '#e5ad76', TEAL),
+                                  (254, 478, .4, '#efbd91', '#b74232'),
+                                  (424, 477, -.32, '#d2906c', TEAL),
+                                  (572, 457, .5, '#efb78c', '#bb6740')):
         _stroke(d, [(x, y), (x-47*a, y+62)], skin, 32)
         _stroke(d, [(x-39*a, y+46), (x-72*a, 554)], sleeve, 46)
         _hand(d, x, y, 1.88, a, skin)

@@ -2,6 +2,7 @@
 from math import cos, sin, pi, tau
 from PIL import Image, ImageDraw
 from puppets import person, chair, desk
+from acts17 import _body, _arm
 from acts33 import bloom, pail, pencil, wash
 from card34 import _stool, _leaf
 from family35 import _rosette, _sun, _sunflower, _pot
@@ -37,7 +38,7 @@ def fold(d,x,y,w,h):
     # Top corner of a sheet of paper, folded back on itself.
     d.polygon([(x+5,y+7),(x+w-28,y+7),(x+w+5,y+39),
                (x+w+5,y+h+7),(x+5,y+h+7)],'#bc894e')
-    d.polygon([(x,y),(x+w-32,y),(x+w,y+32),(x+w,y+h),(x,y)],LIGHT)
+    d.polygon([(x,y),(x+w-32,y),(x+w,y+32),(x+w,y+h),(x,y+h)],LIGHT)
     d.polygon([(x+w-32,y),(x+w-32,y+32),(x+w,y+32)],'#e3bd7e')
 
 
@@ -165,12 +166,14 @@ def picture(im,d):
         _pot(d,x,448,.63)
     base(d,149,560,78)
     base(d,571,559,80)
-    person(im,146,558,'me',1.53,'reach','right',.79,gaze=.86)
-    person(im,572,558,'mom',1.48,'give','happy',.31,flip=True,gaze=-.72)
+    _body(im,146,558,'me',1.53,.79,'neutral',(1,))
+    _arm(d,'me',1.53,(191,315),(225,358),(286,345))
+    _body(im,572,558,'mom',1.48,.31,'happy',(-1,))
+    _arm(d,'mom',1.68,(518,274),(472,319),(411,304))
     pencil(d,319,369,-91,-62,13,RED)
     pencil(d,370,334,104,-78,14,TEAL)
-    grip(d,286,340)
-    grip(d,405,299,'#efb284')
+    grip(d,286,345)
+    grip(d,411,304,'#efb284')
 
 
 def portrait(im,d):
@@ -205,12 +208,12 @@ def balance(im,d):
     stroke(d,[(354,282),(354,535)],'#c78846',6)
     d.rounded_rectangle((259,530,461,563),10,'#8a4c33')
     d.rounded_rectangle((263,529,458,542),5,OCHRE)
-    stroke(d,[(146,256),(573,308)],'#764830',22)
-    stroke(d,[(146,252),(573,304)],'#b47940',7)
+    stroke(d,[(146,308),(573,256)],'#764830',22)
+    stroke(d,[(146,304),(573,252)],'#b47940',7)
     dot(d,360,282,33,TEAL)
     dot(d,360,282,22,OCHRE)
     dot(d,360,282,9,'#734331')
-    for x,y,count in ((147,256,9),(572,308,24)):
+    for x,y,count in ((147,308,15),(572,256,3)):
         yy=y+241
         for side in (-1,1):
             stroke(d,[(x,y),(x+102*side,yy)],'#5f5041',5)
@@ -218,7 +221,7 @@ def balance(im,d):
         _jar(im,x,yy-8,.56,count,count,1)
         d.polygon([(x-111,yy),(x+111,yy),(x+91,yy+20),(x-85,yy+20)],TEAL)
         stroke(d,[(x-109,yy),(x+109,yy)],'#c78638',8)
-    for x,y,a,r in ((87,117,.6,19),(106,173,1.4,17),(127,220,2.3,15),
+    for x,y,a,r in ((636,100,.6,19),(611,155,1.4,17),(589,206,2.3,15),
                     (500,574,.5,15),(540,581,-.2,19)):
         _bean(d,x,y,r,a)
 
@@ -229,7 +232,10 @@ def names(im,d):
                               (563,'mom',1.48,'stand',-.83),
                               (360,'me',1.53,'hold',-.38)):
         base(d,x,545,83)
-        person(im,x,542,who,s,pose,'happy',.13,gaze=look,prop='paper' if who=='me' else None)
+        if who=='me':
+            person(im,x,542,who,s,pose,'happy',.13,gaze=look,prop='paper')
+        else:
+            _body(im,x,542,who,s,.13,'happy',(-1,) if who=='dad' else (1,))
     fold(d,152,306,414,239)
     for j in range(2):
         x=182+193*j
