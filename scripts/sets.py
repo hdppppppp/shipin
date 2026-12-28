@@ -99,7 +99,15 @@ def _fiber():
         pen.line((x,y,x+r.randint(-3,3),y+r.randint(-3,3)),r.choice((-10,7,-6)))
     return np.asarray(a).round().astype(np.int16)[:,:,None]
 
-def _finish(p):
+@lru_cache(maxsize=1)
+def _paper_rgb():
+    return np.repeat(_fiber(),3,axis=2)
+
+def _finish(p,animated=False):
+    if animated:
+        import cv2
+        base=cv2.resize(np.asarray(p.im),(W,H),interpolation=cv2.INTER_AREA)
+        return Image.fromarray(cv2.add(base,_paper_rgb(),dtype=cv2.CV_8U)).convert('RGBA')
     base=np.asarray(p.im.resize((W,H),Image.Resampling.LANCZOS),dtype=np.int16)
     return Image.fromarray(np.clip(base+_fiber(),0,255).astype(np.uint8)).convert("RGBA")
 
@@ -631,7 +639,7 @@ def _scene(place,time,side,title,clock,phase):
     elif place=='wood':_wood(p)
     elif place in HOUSE_SETS:paint_house(p,place,time)
     else:paint_location(p,place,time,title,phase)
-    return _finish(p)
+    return _finish(p,place in ANIMATED or place=='park' or side in ('fan','twofans'))
 
 def background(place='class',time='day',side='normal',title='我们班',clock=(10,10),fan_phase=0.0):
     """Return an independent 720 × 1280 RGBA image.

@@ -13,6 +13,10 @@ on:
         type: choice
         options: [sample, preview, render]
         default: sample
+      reuse_run:
+        description: "auto 自动复用，fresh 重做，或指定同一分镜的正式运行编号"
+        type: string
+        default: 'auto'
       speed:
         description: "基准语速 1.0"
         type: string
@@ -23,6 +27,7 @@ on:
         default: '4'
 permissions:
   contents: read
+  actions: read
 jobs:
   select:
     if: >-
@@ -59,7 +64,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 16
       matrix:
         episode: ${{ fromJSON(needs.select.outputs.ids) }}
     timeout-minutes: 40
@@ -69,27 +74,24 @@ jobs:
       SPEED: ${{ inputs.speed }}
       STEPS: ${{ inputs.steps }}
       SPEAKER: authorized-zipvoice
+      REUSE: ${{ inputs.reuse_run }}
+      VOICE_EDITION: ${{ vars.CAMPUS_VOICE_EDITION || '1' }}
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-          cache: pip
-          cache-dependency-path: scripts/requirements*.txt
       - name: Select narration
         run: |
           [[ "$EP" =~ ^[0-9]{2,4}$ ]]
-          python tools/preflight.py "$EP"
+          python3 tools/preflight.py "$EP"
           mkdir -p build/voice build/check build/final
           if [ "$MODE" = preview ]; then
             awk 'NR==1 || (NF && $0 !~ /^#/ && ++n<=8)' "stories/$EP.txt" > build/head.txt
             mv build/head.txt "stories/$EP.txt"
           fi
-          python scripts/story.py "stories/$EP.txt" build/lines.json
+          python3 scripts/story.py "stories/$EP.txt" build/lines.json
           if [ "$MODE" = sample ]; then
             python - <<'PY'
           import json,pathlib
@@ -98,15 +100,41 @@ jobs:
           p.write_text(json.dumps(lines[:6]+lines[-2:]))
           PY
           fi
+      - id: identity
+        if: inputs.mode == 'render'
+        run: python3 scripts/reuse.py key
+      - name: Locate the last matching studio release
+        if: inputs.mode == 'render' && inputs.reuse_run == 'auto'
+        uses: actions/cache/restore@v5
+        with:
+          path: build/release-index/run.txt
+          key: studio-ref-v1-${{ matrix.episode }}-${{ steps.identity.outputs.audio }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            studio-ref-v1-${{ matrix.episode }}-${{ steps.identity.outputs.audio }}-
+      - name: Verify previous release
+        id: prior
+        if: inputs.mode == 'render'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/reuse.py restore
+      - uses: actions/setup-python@v6
+        if: steps.prior.outputs.hit != 'film'
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: ${{ steps.prior.outputs.hit == 'mix' && 'scripts/requirements-film.txt' || 'scripts/requirements*.txt' }}
       - uses: actions/cache@v5
+        if: steps.prior.outputs.hit == ''
         with:
           path: |
             ~/.cache/campus-fables/zipvoice
             ~/.cache/torch/hub/torchaudio/models
           key: studio-models-v1-${{ hashFiles('scripts/requirements-zip.txt','scripts/requirements-isolate.txt') }}
       - name: Install CPU models
+        if: steps.prior.outputs.hit == ''
         run: python -m pip install -q --retries 4 -r scripts/requirements-isolate.txt -r scripts/requirements-zip.txt
       - name: Prepare authorized excerpt
+        if: steps.prior.outputs.hit == ''
         env:
           A: ${{ secrets.CAMPUS_AUDIO_A }}
           B: ${{ secrets.CAMPUS_AUDIO_B }}
@@ -119,6 +147,7 @@ jobs:
           unset A B
           python scripts/isolate.py "$RUNNER_TEMP/source.aac" "$RUNNER_TEMP/prompt.wav"
       - name: Read new lines
+        if: steps.prior.outputs.hit == ''
         env:
           TRANSCRIPT: ${{ secrets.CAMPUS_TRANSCRIPT }}
         run: |
@@ -145,12 +174,14 @@ jobs:
           PY
       - name: Reuse typefaces
         uses: actions/cache@v5
-        if: inputs.mode != 'sample'
+        if: inputs.mode != 'sample' && steps.prior.outputs.hit != 'film'
         with:
           path: build/fonts
           key: campus-fonts-noble-v2
       - name: Animate and verify
-        if: inputs.mode != 'sample'
+        if: inputs.mode != 'sample' && steps.prior.outputs.hit != 'film'
+        env:
+          MIX_RUN: ${{ steps.prior.outputs.source }}
         run: |
           if [ ! -f build/fonts/truetype/arphic/ukai.ttc ] || [ ! -f build/fonts/opentype/noto/NotoSansCJK-Bold.ttc ]; then
             mkdir -p build/packages
@@ -181,3 +212,13 @@ jobs:
           path: ${{ inputs.mode == 'sample' && 'build/final/audition.wav' || 'build/check/' }}
           if-no-files-found: error
           retention-days: 3
+
+      - name: Record the verified release number
+        if: inputs.mode == 'render'
+        run: python3 scripts/reuse.py record
+      - name: Cache the run number only
+        if: inputs.mode == 'render'
+        uses: actions/cache/save@v5
+        with:
+          path: build/release-index/run.txt
+          key: studio-ref-v1-${{ matrix.episode }}-${{ steps.identity.outputs.audio }}-${{ github.run_id }}-${{ github.run_attempt }}

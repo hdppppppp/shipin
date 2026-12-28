@@ -47,7 +47,7 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 16
       matrix:
         episode: ${{ fromJSON(needs.select.outputs.ids) }}
     env:
@@ -111,7 +111,7 @@ jobs:
           from sound import build
           ep=os.environ['EP']
           _,shots=parse(f'stories/{ep}.txt')
-          cues=build(ep,shots,'build/voice','build/check/mix.wav',30)
+          cues=build(ep,shots,'build/voice','build/check/mix.wav',60)
           with open('build/check/timing.json','w') as f: json.dump(cues,f)
           PY
       - name: Cache typefaces

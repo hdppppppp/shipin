@@ -7,6 +7,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 from story import parse
 from cinema import frame
 from sound import build
+from exposures import draw, ROW
 
 FPS=60
 FFMPEG=get_ffmpeg_exe()
@@ -32,6 +33,10 @@ def check(path,expected,episode,shots,motion):
     result.update(motion=motion,shots=len(shots), opening=shots[0]['text'],
                   story_sha256=hashlib.sha256(Path('stories',episode+'.txt').read_text('utf-8-sig').encode()).hexdigest(),
                   revision=os.getenv('GITHUB_SHA'))
+    if os.getenv('MODE')=='render' and os.getenv('SPEAKER')=='authorized-zipvoice':
+        from reuse import keys
+        audio_key,film_key=keys()
+        result.update(audio_key=audio_key,film_key=film_key,mix_run=os.getenv('MIX_RUN') or None)
     print('VERIFIED',json.dumps(result,ensure_ascii=False),flush=True)
     (ROOT/'check'/'media.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
     if 'GITHUB_STEP_SUMMARY' in os.environ:
@@ -42,7 +47,24 @@ def main(episode,mode):
     title,shots=parse('stories/'+episode+'.txt')
     out=ROOT/'final'/(episode+' '+title+'.mp4')
     song=ROOT/'mix.wav'
-    timings=build(episode,shots,ROOT/'voice',song,FPS)
+    reuse=os.getenv('MIX_RUN')
+    if reuse:
+        source=ROOT/'release'
+        song=source/'film'/out.name
+        meta=json.loads((source/'proof'/'media.json').read_text())
+        timings=json.loads((source/'proof'/'timing.json').read_text())
+        if meta['fps']==30:
+            # Retain original subtitle boundaries. Interpolate the jaw
+            # energy envelope only, never the artwork.
+            for cue in timings:
+                for key in ('start','end','frames'):
+                    cue[key]*=2
+                cue['breaks']=[b*2 for b in cue['breaks']]
+                v=cue['voice']
+                cue['voice']=[round(x,4) for j,a in enumerate(v)
+                              for x in (a,.5*(a+v[min(j+1,len(v)-1)]))]
+    else:
+        timings=build(episode,shots,ROOT/'voice',song,FPS)
     (ROOT/'check'/'timing.json').write_text(json.dumps(timings),encoding='utf8')
     count=sum(t['frames'] for t in timings)
     print(f'{len(shots)} shots, {count} exposures, {count/FPS:.2f}s')
@@ -53,8 +75,10 @@ def main(episode,mode):
         proc=subprocess.Popen([FFMPEG,'-loglevel','error','-nostdin','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280',
             '-r',str(FPS),'-i','pipe:0','-i',str(song),'-map','0:v','-map','1:a',
             '-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast',
-            '-threads','3','-crf','19','-g',str(2*FPS),'-c:a','aac','-b:a','160k','-movflags','+faststart',
+            '-threads','3','-crf','19','-g',str(2*FPS),
+            *(['-c:a','copy'] if reuse else ['-c:a','aac','-b:a','160k']),'-movflags','+faststart',
             str(out)],stdin=subprocess.PIPE)
+    pixels=draw(episode,title,shots,timings,FPS) if proc else None
     try:
         for i,(shot,timing) in enumerate(zip(shots,timings)):
             mark=round(timing['end']*(.87 if shot['opts'].get('kind')=='sign' else .55))
@@ -64,14 +88,20 @@ def main(episode,mode):
             prev=None
             repeats=run_length=longest=0
             for k in range(timing['frames']) if proc else [mark]:
-                rgb=frame(episode,title,i,shot,timing,k,FPS,i==len(shots)-1)
+                if proc:
+                    index,exposure,data=next(pixels)
+                    if (index,exposure)!=(i,k):
+                        raise RuntimeError('Inconsistent shot order')
+                    if k==mark:rgb=Image.frombytes('RGB',(720,1280),data)
+                else:
+                    rgb=frame(episode,title,i,shot,timing,k,FPS,i==len(shots)-1)
                 if k==mark:
                     sheet.paste(rgb.resize((162,288),Image.Resampling.LANCZOS),(162*(i%6),288*(i//6)))
                 if i==0 and k==mark:
                     rgb.resize((360,640),Image.Resampling.LANCZOS).save(ROOT/'check'/'opening.jpg',quality=92)
                 if proc:
                     # Compare native exposures above the subtitles, within each shot.
-                    crop=rgb.crop((48,128,672,900)).tobytes()
+                    crop=data[128*ROW:900*ROW]
                     if prev==crop:
                         repeats+=1
                         run_length+=1
@@ -79,11 +109,12 @@ def main(episode,mode):
                     else:
                         run_length=0
                     prev=crop
-                    proc.stdin.write(rgb.tobytes())
+                    proc.stdin.write(data)
             if proc:
                 motion.append(dict(shot=i+1,frames=timing['frames'],duplicates=repeats,longest=longest))
     finally:
         if proc:
+            pixels.close()
             proc.stdin.close()
             rc=proc.wait()
     sheet.save(ROOT/'check'/'proof.jpg',quality=88)
