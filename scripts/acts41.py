@@ -120,10 +120,10 @@ def voting(im,k,t,u):
     d=surface(im,0)
     if k=='papers':
         for i in range(4):
-            q=ease(u,i*.145,i*.145+.37)
+            q=ease(u,i*.145,i*.145+.55)
             a=Image.new('RGBA',(540,510))
             ballot(ImageDraw.Draw(a),270,251)
-            _place(im,a,287+i*52,1220-733*q+31*i,.83,(1.5-i)*9)
+            _place(im,a,287+i*52,1120-623*q+24*i,.83,(1.5-i)*9+4*(1-q))
         return
     if k=='turn_paper':
         a=Image.new('RGBA',(540,510))
@@ -139,8 +139,14 @@ def voting(im,k,t,u):
         return
     if k=='one_name':
         ballot(d,360,584,1.22)
-        pts=[(360+137*cos(.1+i*.09),531+57*sin(.1+i*.09)) for i in range(int(74*ease(u,.16,.88))+1)]
-        if len(pts)>1:d.line(pts,RED,6)
+        arc=6.64*ease(u,.06,.93)
+        def tip(a):return (360+137*cos(.1+a),531+57*sin(.1+a))
+        pts=[tip(i*.06) for i in range(int(arc/.06)+1)]+[tip(arc)]
+        d.line(pts,RED,6)
+        x,y=pts[-1]
+        lift=50*(1-ease(u,0,.06)+ease(u,.93,1))
+        from acts33 import pencil as red_pencil
+        red_pencil(d,x+lift,y-lift,157+14*cos(arc+.1),107+16*sin(arc+.1),17,RED)
     elif k=='check_yes':
         q=ease(u,.33,.74)
         h=ballot(d,360,530,1.17,q)
@@ -160,10 +166,20 @@ def board(im,k,t,u):
     for i,num in enumerate([12,18,26][:n]):
         y=472+i*102
         label(d,156,y,'第'+'一二三'[i]+'次',36,PAPER)
-        q=1 if i<n-1 or k=='pause_board' else ease(u,.02,.42)
+        q=1 if i<n-1 or k=='pause_board' else ease(u,.02,.60)
         d.rectangle((239,y-12,239+num*10*q,y+12),GOLD if i==2 else '#9cd8bc')
         label(d,573,y,str(round(num*q))+' 票',42,GOLD if i==2 else PAPER)
     for yy in range(419,740,16):d.line((449,yy,449,yy+8),'#f9d297',3)
+    if k!='pause_board':
+        # A chalk mark shows the shortfall, then the margin over twenty.
+        a=239+num*10
+        b=449
+        finish=ease(u,.57,.94)
+        x=a+(b-a)*finish
+        if finish>0:
+            colour=GOLD if n==3 else '#f8cc95'
+            line(d,[(a,y+26),(x,y+26)],colour,4)
+            line(d,[(x,y+20),(x,y+32)],colour,4)
     d.rectangle((501,767,587,776),PAPER)
     if k=='pause_board':
         x=461+50*ease(u,0,.9)
@@ -233,9 +249,13 @@ def election(im,k,t,u,v):
                 line(d,[(x,534+32*i),(x+46*side,534+63*i)],GOLD,11)
     elif k in ('notice_up','notice_read'):
         q=ease(u,0,.62) if k=='notice_up' else 1
-        y=547+(1-q)*405
+        y=547+(1-q)*345
         frame(d,24,246,696,855,'#72886e')
         notice(d,360,y)
+        if k=='notice_read':
+            # Trace the exact rule, then leave it unobscured for the pause.
+            stop=ease(u,.06,.84)
+            line(d,[(157,y-71),(157+409*stop,y-71)],RED,5)
         if k=='notice_up':
             for j in (-1,1):
                 x=360+214*j
