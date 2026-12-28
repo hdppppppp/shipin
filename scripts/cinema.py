@@ -13,7 +13,7 @@ from metaphors import metaphors
 from plates import paint
 from objects import insert
 from puppets import person,desk,chair,CAST
-from choreography import blocking,acting,accents,travel_pose,_ADULTS,_cue
+from choreography import blocking,acting,accents,travel_pose,_ADULTS,_cue,accents_at,performance
 
 W,H=720,1280
 cv2.setNumThreads(1)
@@ -121,7 +121,7 @@ def waste(im,right):
     d.polygon([(x-43,696),(x-38,662),(x+15,673),(x+28,704)],'#fff5d5')
     d.rectangle((x-68,696,x+68,710),'#678272')
 
-def tableau(im,shot,i,t,u,voice,duration,pulse):
+def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
     p,opts,cast=shot['place'],shot['opts'],shot['actors']
     rows=[]
     if p=='room':
@@ -140,6 +140,7 @@ def tableau(im,shot,i,t,u,voice,duration,pulse):
         if n>=3 and 'focus' in opts and opts.get('cam')!='wide' and _cue(shot)[0]!='left_out' and any(
                 actor(spec)[1] in ('run','walk') for spec in cast):
             span=min(span,378 if n==3 else 442 if n==4 else 524)
+        if i==0 and n>=3:span=min(span,390 if n==3 else 470)
         s=[1,1.74,1.4,1.09,.906,.807][n]
         if p=='seat':s=[1,1.87,1.46,1.14][n]
         if i==0:s=min(1.09,s)
@@ -169,85 +170,116 @@ def tableau(im,shot,i,t,u,voice,duration,pulse):
     elif len(speakers)>1 and p!='room':
         speakers=[speakers[min(len(speakers)-1,int(u*len(speakers)))]]
     for j,(spec,x,y,s) in enumerate(rows):
-        who,pose,mood,flip,badge,prop=actor(spec)
-        walk=pose in ('run','walk','raincoat','umbrella','bag')
-        seed=(i*23+j*11+sum(map(ord,who)))%17
-        phase=t*dict(clap=1.45,talk=2,walk=1.1,run=1.72,write=.86,umbrella=.73,bag=1.04,raincoat=1.09,wave=.93).get(pose,.33)*(.94+.008*seed)+.153*j+.046*i
-        if cue=='transfer' and who in trade[:2]:
-            walk=False
-        stride=None
-        if walk:
-            # Acceleration, cruise, ease into the cut. Stagger group entrances.
-            fast=pose=='run'
-            drift=float(opts.get('drift',(350 if fast else 186) if len(rows)==1 else 226 if fast else 102))
-            if len(rows)>=3 and 'focus' in opts and p!='room' and opts.get('cam')!='wide':
-                margin=(94 if fast else 76)*s
-                room=max(0,2*(min(x,720-x)-margin))
-                drift=math.copysign(min(abs(drift),room),drift)
-            travel=.64*u+.36*ease(u)
-            # Advance the feet by the same ease curve as the root. A cycle
-            # covers two full steps, measured in local puppet coordinates.
-            unit=s*(1.22 if who in _ADULTS else 1.)
-            rate={'run':1.64,'umbrella':.75,'bag':.91}.get(pose,1.02)
-            cycles=max(abs(drift)/unit/(102 if fast else 63),duration*rate*(.95+.007*seed))
-            phase=travel*cycles+.153*j+.046*i
-            stride=(drift/(cycles*unit),(74 if fast else 38)/(cycles*unit))
-            x+=drift*(travel-.5)*(-1 if flip else 1)
-            y+=(74 if fast else 38)*(travel-.5)
-            s*=1+(.11 if fast else .055)*(travel-.5)
-        x,y,s,pose,mood,flip,badge,prop,phase=blocking(shot,j,who,x,y,s,pose,mood,flip,badge,prop,phase,t,u)
-        if opts.get('memory')=='rain':
-            x,y,s,phase=344+32*ease(u),589,1.12,t*.47
-        turn,weight=travel_pose(shot,who,j,pose,u)
-        # Bespoke paths replace the default drift. Reparameterize their gait
-        # by distance too, with a short settle at either end of the path.
-        if pose in ('walk','run','bag','umbrella','raincoat'):
-            path=None
-            if cue=='mother' and who=='mom':path=(192,0,.02,.45)
-            elif cue=='guard':path=(270,0,.01,.53)
-            elif cue=='door':path=(215,0,0,.56)
-            elif cue=='leave':path=(370,0,.22,1)
-            elif cue=='turn_back':path=(151,0,.73,1)
-            elif cue=='change_seats' and j in (1,3):path=(370 if j==1 else 362,0,.07,.94)
-            elif cue=='turn' and j:path=(153 if j==1 else 166,0,.1,.93)
-            elif cue=='move_left' and who=='girl':path=(140,0,.21,.83)
-            elif cue=='office':path=(216,-123,.01,.7)
-            elif cue=='approach':path=(253,0,.05,.82)
-            elif cue=='dash' and who=='boy':path=(312,0,.11,.86)
-            elif cue=='left_out' and j:path=(367,0,.01,1)
-            elif cue=='crowd' and j!=2:path=(34*abs(j-2),0,.06,.78)
-            elif cue=='surround' and j!=1:path=(75,0,.02,.35)
-            elif cue=='free':path=(534,0,.01,1)
-            elif cue=='slow':path=(180,44,0,1)
-            elif cue=='ignore' and who=='boy':path=(245,0,.08,.96)
-            elif cue=='exit':path=(305,-58,.32+.025*j,1)
-            elif cue=='transfer':path=(154,0,.73,1)
-            if path:
-                distance,rise,first,last=path
+        anchor=x,y,s
+        def sample(u):
+            x,y,s=anchor
+            t=duration*u
+            who,pose,mood,flip,badge,prop=actor(spec)
+            walk=pose in ('run','walk','raincoat','umbrella','bag')
+            seed=(i*23+j*11+sum(map(ord,who)))%17
+            phase=t*dict(clap=1.45,talk=2,walk=1.1,run=1.72,write=.86,umbrella=.73,bag=1.04,raincoat=1.09,wave=.93).get(pose,.33)*(.94+.008*seed)+.153*j+.046*i
+            if cue=='transfer' and who in trade[:2]:
+                walk=False
+            stride=None
+            if walk:
+                # Acceleration, cruise, ease into the cut. Stagger group entrances.
+                fast=pose=='run'
+                drift=float(opts.get('drift',(350 if fast else 186) if len(rows)==1 else 226 if fast else 102))
+                if len(rows)>=3 and 'focus' in opts and p!='room' and opts.get('cam')!='wide':
+                    margin=(94 if fast else 76)*s
+                    room=max(0,2*(min(x,720-x)-margin))
+                    drift=math.copysign(min(abs(drift),room),drift)
+                # Keep moving entrants in the opening and clear of the middle child.
+                if i==0 and len(rows)>=3:
+                    drift=math.copysign(min(abs(drift),136 if fast else 85),drift)
+                travel=.64*u+.36*ease(u)
+                # Advance the feet by the same ease curve as the root. A cycle
+                # covers two full steps, measured in local puppet coordinates.
                 unit=s*(1.22 if who in _ADULTS else 1.)
-                cycles=max(duration*(last-first)*(.57 if cue=='slow' else 1.54 if pose=='run' else .95),
-                           distance/unit/(113 if pose=='run' else 76))
-                phase=cycles*ease((u-first)/(last-first))+.12*j
-                stride=(distance/(cycles*unit),max(-14,min(14,rise/(cycles*unit))))
-            elif cue in ('pass_by','final_rain'):
-                if who=='me':
-                    stride=(76/(.55*duration*s),0.)
-                else:
-                    stride=(min(134,874/(s*.68*duration*2.21)),0.)
-            elif opts.get('memory')=='rain':
-                stride=(32/(s*.47*duration),0.)
-        action,gaze=acting(shot,who,j,t,u,pose)
-        if action is None:
-            delay=.024*(seed%6)+(.06 if pose in ('point','shrug','raise') else 0)
-            span=(.71+.013*seed) if pose in ('raise','wave','point','shrug','talk') else (.56+.017*seed)
-            action=max(0,min(1,(t-delay)/min(span,max(.34,duration*.83-delay))))
-            if pose in ('hold','read','sleep'):action=.6+.4*action
-        if gaze is None and mood not in ('left','right','shut') and pose in ('talk','stand','sit','nod','shrug','hold'):
-            if p!='room' and len(rows)==2:
-                gaze=(1 if not j else -1)*(.15+.74*ease((t-(.28 if j not in speakers else .04))/.25))
-                if mood in ('sad','shy'):gaze*=1-.77*ease((u-.54)/.26)
-            elif len(speakers)==1 and speakers[0]!=j and p!='room':
-                gaze=math.copysign(.86,speakers[0]-j)*ease((t-.08*(seed%4))/.22)
+                rate={'run':1.64,'umbrella':.75,'bag':.91}.get(pose,1.02)
+                cycles=max(abs(drift)/unit/(102 if fast else 63),duration*rate*(.95+.007*seed))
+                phase=travel*cycles+.153*j+.046*i
+                stride=(drift/(cycles*unit),(74 if fast else 38)/(cycles*unit))
+                x+=drift*(travel-.5)*(-1 if flip else 1)
+                y+=(74 if fast else 38)*(travel-.5)
+                s*=1+(.11 if fast else .055)*(travel-.5)
+            x,y,s,pose,mood,flip,badge,prop,phase=blocking(shot,j,who,x,y,s,pose,mood,flip,badge,prop,phase,t,u)
+            if opts.get('memory')=='rain':
+                x,y,s,phase=344+32*ease(u),589,1.12,t*.47
+            turn,weight=travel_pose(shot,who,j,pose,u)
+            # Bespoke paths replace the default drift. Reparameterize their gait
+            # by distance too, with a short settle at either end of the path.
+            if pose in ('walk','run','bag','umbrella','raincoat'):
+                path=None
+                if cue=='mother' and who=='mom':path=(192,0,.02,.45)
+                elif cue=='guard':path=(270,0,.01,.53)
+                elif cue=='door':path=(215,0,0,.56)
+                elif cue=='leave':path=(370,0,.22,1)
+                elif cue=='turn_back':path=(134,0,.69,1)
+                elif cue=='change_seats' and j in (1,3):path=(370 if j==1 else 362,0,.07,.94)
+                elif cue=='turn' and j:path=(153 if j==1 else 166,0,.1,.93)
+                elif cue=='move_left' and who=='girl':path=(140,0,.21,.83)
+                elif cue=='office':path=(216,-123,.01,.7)
+                elif cue=='approach':path=(253,0,.05,.82)
+                elif cue=='dash' and who=='boy':path=(312,0,.11,.86)
+                elif cue=='left_out' and j:path=(367,0,.01,1)
+                elif cue=='crowd' and j!=2:path=(34*abs(j-2),0,.06,.78)
+                elif cue=='surround' and j!=1:path=(75,0,.02,.35)
+                elif cue=='free':path=(534,0,.01,1)
+                elif cue=='slow':path=(180,44,0,1)
+                elif cue=='ignore' and who=='boy':path=(245,0,.08,.96)
+                elif cue=='exit':path=(305,-58,.32+.025*j,1)
+                elif cue=='transfer':path=(154,0,.73,1)
+                if path:
+                    distance,rise,first,last=path
+                    unit=s*(1.22 if who in _ADULTS else 1.)
+                    cycles=max(duration*(last-first)*(.57 if cue=='slow' else 1.54 if pose=='run' else .95),
+                               distance/unit/(113 if pose=='run' else 76))
+                    phase=cycles*ease((u-first)/(last-first))+.12*j
+                    stride=(distance/(cycles*unit),max(-14,min(14,rise/(cycles*unit))))
+                elif cue in ('pass_by','final_rain'):
+                    if who=='me':
+                        stride=(76/(.55*duration*s),0.)
+                    else:
+                        stride=(min(134,874/(s*.68*duration*2.21)),0.)
+                elif opts.get('memory')=='rain':
+                    stride=(32/(s*.47*duration),0.)
+            action,gaze=acting(shot,who,j,t,u,pose)
+            if action is None:
+                delay=.024*(seed%6)+(.06 if pose in ('point','shrug','raise') else 0)
+                span=(.71+.013*seed) if pose in ('raise','wave','point','shrug','talk') else (.56+.017*seed)
+                action=max(0,min(1,(t-delay)/min(span,max(.34,duration*.83-delay))))
+                if pose in ('hold','read','sleep'):action=.6+.4*action
+            if gaze is None and mood not in ('left','right','shut') and pose in ('talk','stand','sit','nod','shrug','hold'):
+                if p!='room' and len(rows)==2:
+                    gaze=(1 if not j else -1)*(.15+.74*ease((t-(.28 if j not in speakers else .04))/.25))
+                    if mood in ('sad','shy'):gaze*=1-.77*ease((u-.54)/.26)
+                elif len(speakers)==1 and speakers[0]!=j and p!='room':
+                    gaze=math.copysign(.86,speakers[0]-j)*ease((t-.08*(seed%4))/.22)
+            perf=performance(shot,pose,mood,who,j,i,t,u,duration,flip,gaze,speakers,rows,seed,accents,cue)
+            return (pose,mood,flip,phase,prop,action,gaze,weight,perf,
+                    x,y,s,who,badge,stride,turn)
+
+        now=sample(u)
+        pose,mood,flip,phase,prop,action,gaze,weight,perf,x,y,s,who,badge,stride,turn=now
+        transition=None
+        # A cue may change the pose in one frame. Find the outgoing pose just
+        # before that boundary even if this process began drawing mid-shot.
+        if cue and pose!='empty' and cue not in ('turn_back','transfer'):
+            span=min(.24/duration,.18)
+            lo=max(0.,u-span)
+            prev=sample(lo)
+            if prev[:2]!=now[:2] and prev[2]==flip:
+                hi=u
+                for _ in range(9):
+                    mid=(lo+hi)*.5
+                    candidate=sample(mid)
+                    if candidate[:2]==now[:2]:
+                        hi=mid
+                    else:
+                        lo=mid
+                        prev=candidate
+                transition=(prev[:9],(u-hi)/span)
         if opts.get('focus')==who:
             dy=354 if pose=='umbrella' else 342 if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan','aunt') else 285
             focus=(x,y-s*dy*.6,y-s*dy)
@@ -261,7 +293,8 @@ def tableau(im,shot,i,t,u,voice,duration,pulse):
             jaw=voice if j in speakers and len(speakers)==1 else 0 if pose=='talk' and j not in speakers else None
             person(im,x,y,who,s,pose,mood,phase,flip,badge,prop,t=t+i*.79,action=action,
                    voice=jaw,gaze=gaze,seated=seating,stride=stride,weight=weight,
-                   pulse=pulse if j in speakers else 0.,turn=turn)
+                   pulse=pulse if j in speakers else 0.,turn=turn,perf=perf,
+                   pivot=u if cue=='turn_back' else None,transition=transition)
         if seating:
             desk(im,x,y,s,'none' if pose=='empty' and p=='room' else opts.get('desk','book'))
     if focus and opts.get('label') and t>.10:
@@ -294,7 +327,9 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         # Gesture follows the phrase, not the individual vibration of the jaw.
         voice=timing['voice']
         beats=voice[max(0,k-round(.16*fps)):k+round(.09*fps)+1]
-        target=tableau(im,shot,i,t,u,voice[k],max(1,timing['frames']-1)/fps,sum(beats)/len(beats))
+        accents_sec=accents_at(tuple(voice),timing['start'],timing['end'],fps)
+        target=tableau(im,shot,i,t,u,voice[k],max(1,timing['frames']-1)/fps,
+                       sum(beats)/len(beats),accents_sec)
         if o.get('memory')=='rain':rain_memory(im,shot,t,u)
         if time=='rain' and (loc in ('class','park','yard','campus') or loc in EXTERIOR):weather(im,t,loc,side)
         roll=0

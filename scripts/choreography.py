@@ -8,6 +8,7 @@ override a narration cue when rewriting an episode or staging a new story.
 from functools import lru_cache
 from math import cos, sin, pi, tau
 from PIL import Image, ImageDraw
+from typing import NamedTuple
 
 
 def _ramp(u, a, b):
@@ -113,8 +114,8 @@ def travel_pose(shot,who,j,pose,u):
     turn=None
     weight=1.
     if key=='turn_back':
-        turn=1-_ease(u,.32,.61)
-        weight=_ease(u,.73,.80)
+        turn=1-_ease(u,.27,.61)
+        weight=_ease(u,.66,.79)
     elif key=='notice' and j!=1:
         turn=1-_ease(u,.46,.74)
     elif key=='hide' and who=='girl':
@@ -177,7 +178,7 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
             x += 17*sin(2*tau*f)*(1-f)**2
         mood = 'shy' if u < .37 else 'surprise' if u < .68 else 'sad'
     elif key == 'peek' and who == 'me':
-        pose = 'write' if u < .31 else 'sit'
+        pose = 'write'
     elif key == 'slam':
         if u > .44:
             pose, prop = 'point', None
@@ -365,11 +366,9 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
             pose,mood='walk','sad'
     elif key == 'turn_back':
         flip = True
-        if u < .48:
-            pose = 'back'
-        if u > .73:
-            pose, flip = 'walk', True
-            x -= 151*_ease(u,.73,1)
+        # Keep one skeleton during the look back and the first step.
+        pose = 'walk'
+        x -= 134*_ease(u,.69,1)
     elif key == 'mother' and who == 'mom':
         x = 70+192*_ease(u,.02,.45)
         if u > .43:
@@ -428,17 +427,17 @@ def acting(shot,who,j,t,u,pose):
         elif key=='understood':
             action = _ramp(u,.4,.76)
         elif key=='early_hand':
-            action = _ramp(u,.04,.47)
+            action = _ramp(u,.035,.66)
         elif key=='trained':
             action = 1
         elif key=='chorus':
-            action = _ramp(u,.055+.033*((j*5)%4),.33+.033*((j*5)%4))
+            action = _ramp(u,.055+.047*((j*5)%4),.51+.047*((j*5)%4))
         elif key=='protest':
             action = _ramp(u,.12,.42)
         elif key=='veto':
             action = _ramp(u,.29,.51)
         elif shot['place']=='room':
-            action = _ramp(u,.045*(j%3)+.087*(j//3),.34+.045*(j%3)+.087*(j//3))
+            action = _ramp(u,.045*(j%3)+.087*(j//3),.43+.045*(j%3)+.087*(j//3))
     elif key in ('look_left','look_right','peek'):
         gaze = (-1 if key=='look_left' or j else 1)*_ease(u,.22,.48)
         if u > .77:
@@ -471,6 +470,230 @@ def acting(shot,who,j,t,u,pose):
     elif key == 'frozen':
         gaze = cos(pi*(j+_ease(u,.23,.41)))
     return action, gaze
+
+
+
+# Each channel is evaluated in seconds. A listener can finish reacting during
+# a silent tail, independently of the mouth and of the shot's total length.
+
+
+class Performance(NamedTuple):
+    side: int
+    pelvis: float
+    compress: float
+    lean: float
+    chin: float
+    cant: float
+    yaw: float
+    lift: float
+    blink: float
+    palm: float
+    second: float
+    variant: str
+    smile: float
+    pen: float
+
+
+@lru_cache(maxsize=96)
+def accents_at(energy, start, end, fps):
+    """One stressed syllable per phrase. Do not bounce on every vowel."""
+    left,right=max(0,start),min(len(energy),end)
+    window=max(1,round(.095*fps))
+    sums=[0.]
+    for v in energy:
+        sums.append(sums[-1]+v)
+    def strength(k):
+        a,b=max(left,k-window),min(right,k+window)
+        return (sums[b]-sums[a])/max(1,b-a)
+    if right-left<3:
+        return ()
+    candidates=sorted(range(left,right), key=strength, reverse=True)
+    peaks=[]
+    for k in candidates:
+        if len(peaks)==3 or strength(k)<.135:break
+        if all(abs(k-n)>.86*fps for n in peaks):
+            peaks.append(k)
+    return tuple(k/fps for k in sorted(peaks))
+
+
+def performance(shot, pose, mood, who, j, i, t, u, duration, flip, gaze,
+                speakers, rows, seed, accents, cue):
+    seated=shot['place'] in ('seat','room')
+    room=shot['place']=='room'
+    quiet=mood in ('sad','shy','worry')
+    happy=mood=='happy'
+    local=-1 if flip else 1
+    partner=next((k for k in speakers if k!=j),None)
+    if partner is None and len(rows)>1:
+        partner=j+1 if j<len(rows)-1 else j-1
+    side=(1 if partner is None or partner>j else -1)*local
+    if mood in ('left','right'):
+        side=1 if mood=='right' else -1
+    if gaze is not None and abs(gaze)>.04 and partner is None and cue in ('look_left','look_right'):
+        side=local*(1 if gaze>0 else -1)
+    speaktime=accents[0] if accents else .34*duration
+    at=min(.51*duration,max(.18,speaktime))
+    # Avoid making all the pupils react in reading order.
+    lag=.035*((seed*7+j*5)%6)
+    start=min(.33*duration,.06+lag)
+    if speakers and j not in speakers:
+        start=min(.39*duration,at+.07+lag*.65)
+    if cue in ('peek','look_left','look_right'):start=.19*duration
+    if cue=='silent':start=(.11+.024*((seed+3*j)%8))*duration
+    if cue=='frozen':start=.53*duration+lag
+    pace=min(.63,max(.28,.34*duration))*(1.18 if quiet else .83 if happy else 1)
+    def go(delay=0, span=1):
+        return _ease(t,start+delay*pace,start+(delay+span)*pace)
+    def beat(x,width=.33):
+        return _ease(t,x-width*.63,x)*(1-_ease(t,x,x+width))
+    def relax(delay=0):
+        return _ease(u,.59+delay,.93+delay)
+    # A small counterweight precedes the move. The head leads the ribcage,
+    # then the wrist catches up. Offset the release as well as the onset.
+    head=go(-.05,.66)-.16*go(.61,.44)
+    body=go(.17,.85)-.15*go(1,.56)
+    hand=go(.39,.86)-.1*go(1.26,.5)
+    settle=.27 if quiet else .60
+    if cue in ('look_left','look_right','peek'):settle=.94
+    if cue=='silent':settle=.08
+    head*=1-settle*relax()
+    body*=1-settle*relax(.045)
+    hand*=1-settle*relax(.065)
+    catch=beat(start+pace*.66,pace*.63)
+    recoil=beat(start+.08*pace,.53*pace)
+    press=go(.28,.79)*(1-.47*relax())
+    turn=side*head
+    shift=side*(body-.28*recoil)
+    lean=side*(body*6.5-1.4*recoil)
+    pelvis=shift*(3.3 if seated else 6.1)
+    compress=2.4*body+1.6*recoil
+    chin=4.3*catch-2.3*head
+    cant=side*(4.5*head-2.6*catch)
+    eyebrow=.85*catch
+    blink=0.
+    variant='rest'
+    palm=hand
+    second=0.
+    smile=0.
+    pen=0.
+    if pose in ('talk','stand','sit','nod'):
+        if pose=='talk':
+            variant='explain'
+            if quiet:variant='confide'
+            elif mood=='angry':variant='insist'
+            elif (i+j)%3==0:variant='offer'
+            # Lift just before the word. Return to a different rest position.
+            marks=accents or (at,)
+            stress=max(beat(k,.35) for k in marks)
+            after=max(beat(k+.115,.32) for k in marks)
+            reach=max(beat(k+.035,.52) for k in marks)
+            end=1-_ease(t,marks[-1]+.12,marks[-1]+.64)
+            palm=(.52*go(-.34,.74)+.52*reach)*(.32+.68*end)
+            second=.65*hand if quiet or len(marks)>1 else .16*hand
+            lean=side*((4.8 if quiet else 3.6)*body+(3.6 if mood=='angry' else 2.8)*stress)
+            chin=5.8*after-4.6*stress+(3.7*body if quiet else -2.1*head)
+            cant=side*(4.1*head-3.7*stress)
+            eyebrow=stress
+            compress=2.6*after-2.3*stress
+            turn=side*(.39+.54*head-.29*relax())
+            if quiet:
+                # Look down at the hands, then risk a glance at the listener.
+                chin+=4.3*beat(.27*duration,.42)
+                turn*=.38+.62*go(.61,.86)
+                blink=beat(start+.6*pace,.102)
+        else:
+            if cue=='silent':
+                variant='withdraw'
+                lean=side*2.3*body
+                turn=side*(.76-.71*head)
+                chin=9.5*body+2.5*catch
+                compress=5.3*body
+                blink=beat(start+.55*pace,.145)
+                second=.76*hand
+            elif cue in ('look_left','look_right','peek') or mood in ('left','right'):
+                variant='listen'
+                if cue in ('look_left','look_right','peek'):
+                    lean*=1.24
+                    turn*=1.13
+                    chin=4.1-7.2*head+2.1*catch
+                    blink=beat(.79*duration,.097)
+            elif quiet:
+                variant='withdraw' if seated else 'clasp'
+                second=go(.88,.77)*(1-.38*relax(.06))
+                chin=8.4*press+2.4*catch-4.6*relax()
+                compress=4.6*body+1.7*catch
+                lean=side*(2.9*body-3.6*relax())
+                turn=side*(.78*head-.43*press)
+                blink=beat(start+.94*pace,.145)
+                cant=-side*5.2*head
+            elif happy:
+                variant='greet' if len(rows)==2 and any('.wave' in r[0] for r in rows) else 'listen'
+                smile=go(.22,.62)*(1-.63*relax())
+                chin=5.4*catch-4.7*body
+                compress=-4.5*body+3*catch
+            elif mood=='surprise':
+                variant='startle'
+                lean=-side*5.8*head
+                chin=-6*head
+                eyebrow=1.3*head
+                second=.78*hand
+            else:
+                variant='listen'
+            if pose=='nod':chin*=.35
+            if len(rows)==1 and mood not in ('left','right') and not quiet:
+                turn*=.52
+    elif pose in ('read','write','hold'):
+        variant='study'
+        turn=.46*sin(2.9*t-.9)
+        lean=side*(3.4*body-2*relax())
+        chin=6.8*body-5*relax()
+        cant=side*(5.4*body-4.7*relax())
+        if pose=='write':
+            if cue=='peek':
+                pen=_ease(u,.08,.29)*(1-_ease(u,.76,.96))
+                turn=side*head
+                lean=side*7.8*body
+                chin=3.3-9*head
+                cant=side*5*head
+            else:pen=.53*beat(at+.42,.25)
+        if pose=='read':
+            smile=.64*go(.55,.68) if happy else 0.
+            palm=go(.16,.9)*(1-.83*relax())
+    elif pose in ('give','reach'):
+        variant='pass'
+        # Both actors watch the object first. The receiver takes its weight
+        # before drawing it in. Off-hand comes under the item after contact.
+        active=_ease(u,.12,.52)*(1-_ease(u,.57,.93))
+        lean=4.8*active
+        pelvis=3.6*active
+        compress=3.2*active
+        chin=7.2*active-3.6*beat(.8*duration,.38)
+        cant=3.6*active-3.8*relax()
+        turn=.54+.42*active
+        smile=_ease(u,.57,.78) if happy else 0.
+        palm=_ease(u,.56,.84) if pose=='reach' else 1-_ease(u,.12,.39)
+    elif pose in ('raise','wave','point','clap','shrug'):
+        variant='signal'
+        prep=beat(start+.13,.28)
+        lean=-2.4*body+2*prep
+        chin=4.2*prep-4.7*body
+        compress=3.8*prep-1.8*body
+        turn=side*.64*head
+        smile=.82*head if happy else 0.
+    elif pose not in ('walk','run','raincoat','umbrella','bag'):
+        return None
+    else:
+        return None
+    if cue=='frozen':
+        lean*=.25
+        palm*=.25
+        pelvis*=.22
+        chin*=.42
+    if room:
+        lean*=.72
+        pelvis*=.67
+    return Performance(side,pelvis,compress,lean,chin,cant,turn,eyebrow,
+                       blink,palm,second,variant,smile,pen)
 
 
 def _glint(d, x,y,r):
