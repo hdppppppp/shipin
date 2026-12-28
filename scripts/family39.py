@@ -564,8 +564,9 @@ def _study(im,d,key,t,u):
         word(d,247,325,'习字',42,PINE,True)
     _pencil(d,113,882,282,1)
     if key=='setup':
-        q=ease(u,.06,.74)
-        _phone(d,574+169*(1-q),464+344*(1-q),.65,t,0,0,'ready')
+        q=ease(u,.05,.82)
+        settle=sin(pi*ease(u,.82,.95))
+        _phone(d,574+169*(1-q)+24*sin(pi*q),464+344*(1-q)-5*settle,.65,t,0,0,'ready')
     elif key=='early':
         _phone(d,574,464,.65,t,round(4*u),.06)
         for j in range(5):
@@ -610,9 +611,12 @@ def _stationery(d,key,t,u):
         box(d,x-8,443,16,48,c,6)
         box(d,x-25,391-107*q,50,111,c,11)
         box(d,x-18,403-107*q,10,71,'#ecc083',4)
-        if key=='markers' and j==min(7,int(u*8)):
-            dot(d,x,708,19,c)
-            dot(d,x,708,11,PAPER)
+        if key=='markers':
+            # Carry the count from one felt tip to the next.
+            emphasis=1-ease(abs(j-7*u),0,.96)
+            if emphasis>0:
+                dot(d,x,708,19*emphasis,c)
+                dot(d,x,708,11*emphasis,PAPER)
 
 
 def _fridge(d,t,u):

@@ -111,7 +111,7 @@ def capclock(d,x,y,r,t,h=2,m=0):
     for k in range(1,13):
         a=k*tau/12-pi/2
         text(d,x+r*.61*cos(a),y+r*.61*sin(a),str(k),max(12,round(.23*r)),NAVY)
-    for n,mx,l,c,w in ((h+m/60,12,.38,INK,8),(m,60,.62,INK,5),(41+int(t),60,.8,VERM,3)):
+    for n,mx,l,c,w in ((h+m/60,12,.38,INK,8),(m,60,.62,INK,5),(41+t,60,.8,VERM,3)):
         a=n*tau/mx-pi/2
         d.line([(x-r*.10*cos(a),y-r*.10*sin(a)),(x+r*l*cos(a),y+r*l*sin(a))],c,w)
     dot(d,x,y,.046*r,VERM)
@@ -177,8 +177,14 @@ def paint(im,shot,t,u):
         for a in (407,620):block(d,124,a,474,3,'#c9ae88')
         if k=='pencils':
             for j,col in enumerate((VERM,TEAL)):
-                v=go(u,.03+j*.14,.31+j*.14)
-                pencil(d,144+18*j,474+86*j-700*(1-v),412-15*j,-4-13*j,29,col)
+                start=.02+.26*j
+                land=start+.43
+                v=go(u,start,land)
+                after=go(u,land,land+.18)
+                bounce=14*sin(pi*after)*(1-after)
+                roll=9*(1-go(u,land,land+.24))
+                pencil(d,144+18*j+roll,474+86*j-421*(1-v)-bounce,
+                       412-15*j,-4-13*j+47*(1-v)-.5*bounce,29,col)
         else:
             # A single eraser slides across the empty tin.
             x=547-go(u,.1,.83)*340

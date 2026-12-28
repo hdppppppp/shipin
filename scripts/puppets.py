@@ -648,9 +648,11 @@ def _steps(p,who,ph,walking,run,dx,dy,stride=(43.,0.),weight=1.):
         shoe=(i*(offset+3)+step,-8-lift+depth)
         knee=(hip[0]+(shoe[0]-hip[0])*.49+lift*.63+i*(2.7+lift*.1),
               -48+(dy+depth)*.5-lift*.60)
-        p.line([hip,knee,shoe],NAVY if i==1 else '#2c3850',21,True)
-        p.line([knee,shoe],'#33445d' if i==1 else '#2c394e',19,True)
-        p.line([(shoe[0],shoe[1]-13),(shoe[0],shoe[1]-5)],'#f5e6c7',16)
+        # End the trouser cuff at the ankle, above the shoe's sole.
+        ankle=(shoe[0],shoe[1]-9)
+        p.line([hip,knee,ankle],NAVY if i==1 else '#2c3850',21,True)
+        p.line([knee,ankle],'#33445d' if i==1 else '#2c394e',19,True)
+        p.line([(shoe[0],shoe[1]-13),(shoe[0],shoe[1]-2)],'#f5e6c7',16)
         p.joint(*shoe,0,-abs(tilt)*.1,tilt)
         p.rect(shoe[0]-11,shoe[1]-4,shoe[0]+13,shoe[1]+7,'#a74231' if who=='me' else '#302832',3)
         p.rect(shoe[0]-11,shoe[1]+5,shoe[0]+13,shoe[1]+7,'#f3dfbb' if who=='me' else '#1f2029')
@@ -676,9 +678,12 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,pulse,dx,dy,lean,weight,c
             running=pose=='run'
             swing=i*cos(ph-.18)
             upper=.16*i+(.67 if running else .39)*swing
-            lower=.12*i+(.97 if running else .48)*i*cos(ph-.56)+(.96 if running else .11)
+            lower=.12*i+(.69 if running else .48)*i*cos(ph-.56)+(1.32 if running else .29)
+            # The near palm rises as the opposite shoulder recedes.
+            lower+=.08*sin(2*ph-.3)
             mid=(sx+34*sin(upper),sy+34*cos(upper))
-            tip=(mid[0]+37*sin(lower),mid[1]+37*cos(lower))
+            depth=.5+.5*i*cos(ph-.38)
+            tip=(mid[0]+(31 if running else 35)*sin(lower),mid[1]+37*cos(lower)-6*depth)
             elbow=_mix(elbow,mid,weight)
             hand=_mix(hand,tip,weight)
         if pose=='run' and prop=='shelter':
