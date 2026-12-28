@@ -123,6 +123,12 @@ def waste(im,right):
 
 def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
     p,opts,cast=shot['place'],shot['opts'],shot['actors']
+    if '小新指着书' in shot['text']:
+        from retakes import point_to_page
+        point_to_page(im,t,u)
+        return None
+    if '小安连教室门都出不去' in shot['text']:
+        for x in (114,606):desk(im,x,852,1.87,'none')
     if '四十只手' in shot['text']:
         from motifs import _hands
         _hands(im,t,u,True)
@@ -220,15 +226,20 @@ def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
             if opts.get('memory')=='rain':
                 x,y,s,phase=344+32*ease(u),589,1.12,t*.47
             turn,weight=travel_pose(shot,who,j,pose,u)
+            if cue=='mother' and who=='mom':
+                # Finish travelling first. Keep her original scale and
+                # ground contact when the walking pose becomes a gesture.
+                s=anchor[2]
+                y=anchor[1]-16*(1-ease((u-.02)/.45))
             # Bespoke paths replace the default drift. Reparameterize their gait
             # by distance too, with a short settle at either end of the path.
             if pose in ('walk','run','bag','umbrella','raincoat'):
                 path=None
-                if cue=='mother' and who=='mom':path=(192,0,.02,.45)
+                if cue=='mother' and who=='mom':path=(171,0,.02,.47)
                 elif cue=='guard':path=(270,0,.01,.53)
                 elif cue=='door':path=(215,0,0,.56)
                 elif cue=='leave':path=(370,0,.22,1)
-                elif cue=='turn_back':path=(134,0,.69,1)
+                elif cue=='turn_back':path=(117,0,.71,1)
                 elif cue=='change_seats' and j in (1,3):path=(370 if j==1 else 362,0,.07,.94)
                 elif cue=='turn' and j:path=(153 if j==1 else 166,0,.1,.93)
                 elif cue=='move_left' and who=='girl':path=(140,0,.21,.83)
@@ -310,7 +321,7 @@ def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
             person(im,x,y,who,s,pose,mood,phase,flip,badge,prop,t=t+i*.79,action=action,
                    voice=jaw,gaze=gaze,seated=seating,stride=stride,weight=weight,
                    pulse=pulse if j in speakers else 0.,turn=turn,perf=perf,
-                   pivot=u if cue=='turn_back' else None,transition=transition)
+                   pivot=min(1,u*1.21) if cue=='turn_back' else None,transition=transition)
         if seating:
             desk(im,x,y,s,'none' if pose=='empty' and p=='room' else opts.get('desk','book'))
     if focus and opts.get('label') and t>.10:

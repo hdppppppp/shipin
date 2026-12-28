@@ -433,16 +433,30 @@ def _marble(d,x,y,r,c,u):
 
 def _play(im,k,t,u):
     if k=='clay':
-        person(im,180,812,'teacher',1.48,'give','happy',t*.4,t=t,action=ease(u,0,.45))
-        person(im,532,818,'me',1.54,'reach','shy',t*.31,True,t=t,action=ease(u,.16,.58))
+        from stage41 import pose,grip
         d=ImageDraw.Draw(im)
-        d.polygon([(25,619),(685,619),(726,755),(-8,755)],'#c38d53')
-        d.rectangle((0,755,720,792),'#89553a')
-        dot(d,365,721,103,'#90633c',19)
-        x=239+133*ease(u,.07,.61)
-        y=526+150*ease(u,.08,.63)-12*sin(pi*ease(u,.63,.78))
-        dot(d,x,y,66,'#3d7fa4',49)
+        def bench(a,b):
+            d.rectangle((a,620,b,755),'#c38d53')
+            d.rectangle((a,755,b,792),'#89553a')
+        a=ease(u,.045,.60)
+        let_go=ease(u,.63,.89)
+        reach=ease(u,.19,.56)
+        press=sin(pi*ease(u,.60,.79))
+        x=285+80*a
+        y=560+110*a+6*press
+        left=(x-52-56*let_go,y-9-59*let_go)
+        right=(492-68*reach,y+43*(1-reach)-9)
+        pose(im,196,849,'teacher',1.79,t,mood='happy',eyes=.78,lookdown=.7,
+             bend=4*a,hands={1:((left[0]-196)/1.79,(left[1]-849)/1.79),-1:(-42,-116)},
+             table=lambda:bench(0,360))
+        pose(im,522,834,'me',1.49,t,eyes=-.91,lookdown=.89,bend=-6*reach,
+             hands={-1:((right[0]-522)/1.49,(right[1]-834)/1.49),1:(43,-119)},
+             table=lambda:bench(361,720))
+        dot(d,365,716,56+15*a,'#90633c',9+4*a)
+        dot(d,x,y,66+6*press,'#3d7fa4',49-6*press)
         dot(d,x-16,y-19,32,'#6fb0c8',15)
+        grip(d,*left,1.79,'teacher',1)
+        grip(d,*right,1.49,'me',-1)
         return
     if k in ('boat','waves'):
         d=surface(im,3)
@@ -905,7 +919,7 @@ def _brother(im,k,t,u):
             y=831+11*(-1)**i
             dot(d,x,y,17,'#844c39',9)
             if i<9*ease(u,.03,.86):
-                text(d,x,760,str(i+1),38,PAPER)
+                text(d,x,775,str(i+1),43,'#542e23')
         return
     y0=137+720*(1-ease(u,.05,.7)) if k=='exercise' else 137
     card(d,67,y0,647,y0+738)
@@ -1499,15 +1513,20 @@ def _pouch(im,k,u):
 
 
 def _hand(d,x,y,dx,c,shirt):
-    # A child's palm seen from underneath the desk.
-    d.rounded_rectangle((min(x,x+dx*176),y-29,max(x,x+dx*176),y+29),20,c)
-    d.rounded_rectangle((min(x+57*dx,x+dx*400),y-39,max(x+57*dx,x+dx*400),y+39),16,shirt)
-    dot(d,x,y,42,c,56)
-    for j in range(4):
-        a=x-24+16*j
-        d.rounded_rectangle((a-11,y-86+9*abs(2-j),a+11,y-24),10,c)
-    d.line((x,y+8,x+dx*62,y-48),c,22)
-    dot(d,x+dx*62,y-48,11,c)
+    # Side view. The inner edge of the palm is the contact plane.
+    edge=x-18*dx
+    def stroke(a,b,c0,d0,col,width):
+        d.line((a,b,c0,d0),col,width)
+        for xx,yy in ((a,b),(c0,d0)):dot(d,xx,yy,width/2,col)
+    stroke(x+420*dx,y+134,x+98*dx,y+82,shirt,77)
+    stroke(x+98*dx,y+82,x+12*dx,y+26,c,51)
+    stroke(x+110*dx,y+85,x+72*dx,y+62,shirt,74)
+    stroke(x+100*dx,y+43,x+70*dx,y+96,PAPER,8)
+    stroke(x,y+27,x,y-34,c,37)
+    stroke(x,y-21,x+4*dx,y-104,c,28)
+    stroke(x+11*dx,y-14,x+19*dx,y-93,c,21)
+    stroke(x+8*dx,y+8,x+43*dx,y-31,c,21)
+    d.line((edge+dx*4,y+1,edge+dx*15,y-4),'#c58156',3)
 
 
 def _recess(im,k,t,u):
@@ -1522,14 +1541,18 @@ def _recess(im,k,t,u):
         d.rectangle((0,0,720,316),'#925738')
         d.rectangle((0,253,720,310),'#b27844')
         for j,col in enumerate((BLUE,'#709954',RED)):
-            z=(u-.24*j)/.42
+            z=(u-.33*j)/.33
             if 0<z<1:
-                x=84+235*sin(pi*z)
-                _hand(d,x,569+27*j,-1,'#dca373',col)
-                _hand(d,720-x,569+27*j,1,'#f2b683',GOLD)
-                if .4<z<.6:
+                arrive=ease(z,.02,.44)
+                recoil=ease(z,.47,.63)
+                exit=ease(z,.61,.99)
+                x=-64+406*arrive-38*recoil-368*exit
+                y=591+22*j+57*(1-arrive)+33*exit-18*sin(pi*arrive)
+                _hand(d,x,y,-1,'#dca373',col)
+                _hand(d,720-x,y,1,'#f2b683',GOLD)
+                if .42<z<.57:
                     for a in (-1,0,1):
-                        d.line((360+a*17,427,360+a*47,374+15*abs(a)),PAPER,7)
+                        d.line((360+a*17,y-144,360+a*47,y-202+15*abs(a)),PAPER,7)
         return
     if k=='return_slip':
         # The latest IOU stays visible while he walks back to his seat.

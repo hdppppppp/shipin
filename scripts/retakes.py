@@ -84,3 +84,28 @@ def lunch(im,text,t,u):
             if 0<a<1:dot(d,bx+28+j*9+a*17,by+132*a*a,4*(1-a),'#fce4b6')
     if bite:return x,575,345
     return None
+
+
+def point_to_page(im,t,u):
+    from puppets import chair,desk
+    d=ImageDraw.Draw(im)
+    q=ease(u,.1,.52)
+    x,y,s=213,852,1.46
+    def book():
+        desk(im,x,y,s,'none')
+        for side in (-1,1):
+            a=x+side*83
+            d.polygon([(x,681),(a,670),(a+8*side,709),(x,720)],'#985746')
+            d.polygon([(x,679),(a,670),(a+7*side,704),(x,715)],'#ffefce')
+            for j in range(3):
+                d.line((x+11*side,686+9*j,x+68*side,680+9*j),'#c2ab8e',2)
+    chair(im,x,y,s)
+    palms=pose(im,x,y,'mint',s,t,lookdown=ease(u,0,.31),eyes=.69-.45*q,bend=5*q,
+        hands={-1:(-51,-130),1:(55-32*q,-149+25*q-14*sin(pi*q))},table=book)
+    hx,hy=palms[1]
+    d.line((hx,hy,hx-11*q,hy+22*q),'#f1bc91',10)
+    dot(d,hx-11*q,hy+22*q,5,'#f1bc91')
+    if q>.96:d.line((x+12,hy+29,x+41,hy+26),'#ac4933',3)
+    chair(im,506,y,s)
+    pose(im,506,y,'me',s,t,eyes=-.96,lookdown=ease(u,.24,.63),bend=-6*q,
+        hands={-1:(-47,-128),1:(46,-128)},table=lambda:desk(im,506,y,s,'book'))

@@ -87,7 +87,7 @@ def _homework(im,u):
     d=ImageDraw.Draw(im)
     for side in (-1,1):
         x0=360+side*188
-        _oval(d,x0,660,80,14,'#694831')
+        if u>.23:_oval(d,x0-side*17,653,69,7,'#805a3a')
         for j in range(13):
             q=(u-.017*(2*j+(side==1)))/.26
             if q<=0:
@@ -97,7 +97,7 @@ def _homework(im,u):
             # Accelerate under gravity, rebound once and settle. Books
             # left by different children are slightly out of alignment.
             x=x0+7*sin(j*5+side)-side*17*v+side*56*(1-v)
-            y=656-26*j-(750-26*j)*(1-v*v)-9*sin(pi*a)
+            y=651-26*j-(750-26*j)*(1-v*v)-9*sin(pi*a)
             w=64+6*sin(j*3.7)
             tilt=side*(1-v)*21+1.8*sin(j*13)
             c=_COVERS[(j+side)%len(_COVERS)]

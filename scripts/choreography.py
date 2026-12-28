@@ -118,8 +118,8 @@ def travel_pose(shot,who,j,pose,u):
     if key=='transfer' and trade[2]=='broom' and pose=='walk':
         weight=_ease(u,.73,.81)
     elif key=='turn_back':
-        turn=1-_ease(u,.27,.61)
-        weight=_ease(u,.66,.79)
+        turn=1-_ease(u,.20,.48)
+        weight=_ease(u,.70,.86)
     elif key=='notice' and j!=1:
         turn=1-_ease(u,.46,.74)
     elif key=='hide' and who=='girl':
@@ -136,7 +136,7 @@ def travel_pose(shot,who,j,pose,u):
         weight=1-_ease(u,end-.14,end)
     elif key in ('mother','door','guard','stop','surround'):
         end={'mother':.43,'door':.45,'guard':.46,'stop':.22,'surround':.35}[key]
-        weight=1-_ease(u,end-.13,end)
+        weight=1-_ease(u,.32,.56) if key=='mother' else 1-_ease(u,end-.13,end)
     elif key=='crowd':
         weight=_ease(u,.06,.18)*(1-_ease(u,.62,.74))
     elif key=='exit':
@@ -372,10 +372,10 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
         flip = True
         # Keep one skeleton during the look back and the first step.
         pose = 'walk'
-        x -= 134*_ease(u,.69,1)
+        x += 6*sin(pi*_ease(u,.51,.72))-117*_ease(u,.71,1)
     elif key == 'mother' and who == 'mom':
-        x = 70+192*_ease(u,.02,.45)
-        if u > .43:
+        x = 82+171*_ease(u,.02,.47)
+        if u > .56:
             pose = 'talk'
     elif key == 'calendar':
         mood='right' if u<.72 else 'sad'
@@ -453,7 +453,7 @@ def acting(shot,who,j,t,u,pose):
     elif key == 'guard':
         action = _ramp(u,.46,.67)
     elif key == 'mother' and who=='mom':
-        action = _ramp(u,.43,.68)
+        action = _ramp(u,.56,.83)
         gaze = .63+.27*_ease(u,.30,.52)
     elif key == 'turn_back':
         gaze = -.74*_ease(u,.34,.52)
