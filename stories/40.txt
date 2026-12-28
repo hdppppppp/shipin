@@ -25,9 +25,9 @@
 练完字，削铅笔。|bedroom|time=night cut=sharpener cam=still
 铅笔都削完了，/我就检查水彩笔。|bedroom|time=night cut=markers cam=still
 每一支，都得把盖子打开，/再盖回去。|bedroom|time=night cut=caps cam=still gap=0.33
-星期五，我们家拿了*第一名*。|stage teacher.clap.happy me.hold.happy.paper girl.clap.happy|title=安静的家 fx=clap
-老师发完奖状，说，|class teacher.stand.happy me.hold.happy.paper|title=安静的家
-下星期开始，大家就不用录了。|room clap me.sit.worry|title=安静的家 focus=me gap=0.48
+星期五，我们家拿了*第一名*。|stage teacher.clap.happy me.hold.happy.paper girl.clap.happy|title=家庭音量评比 fx=clap
+老师发完奖状，说，|class teacher.stand.happy me.hold.happy.paper|title=家庭音量评比
+下星期开始，大家就不用录了。|room clap me.sit.worry|title=家庭音量评比 focus=me gap=0.48
 晚上，我把奖状贴在冰箱上。|kitchen|time=night cut=fridge cam=still
 爸爸问我，那还录吗？|kitchen dad.talk.neutral me.stand.left|time=night focus=dad
 我说，得录。|kitchen me.talk.shy|time=night cam=close gap=0.45

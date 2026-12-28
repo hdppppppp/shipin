@@ -1,7 +1,7 @@
 少了一个字
 我们学校有一个规矩。|class|cut=magazine cam=still fx=page
 作文选进了校刊，/就得在升旗仪式上念给全校听。|notice me.read.happy.paper girl.wave.happy|title=入选名单
-照着印出来的样子念，|yard teacher.hold.neutral.mic -me.nod|title=梧桐小学
+照着印出来的样子念，|yard teacher.hold.neutral.mic -me.nod|cam=wide
 一个字也不许改。|note 升旗仪式~请照原文朗读|kind=sign
 我写的那篇叫《等妈妈》。|seat me.write.happy|desk=paper title=等妈妈
 妈妈在车站旁边卖牛肉面。|stop|cut=noodle_stall cam=still

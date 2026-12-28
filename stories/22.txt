@@ -3,7 +3,7 @@
 艺术节上，每个节目演完，/台边的红灯亮十秒。|stage|title=艺术节 cut=ten_seconds cam=still fx=ding
 这十秒里，谁的掌声最响，/谁就得第一。|stage|title=艺术节 cut=score_test cam=still fx=clap
 我报的是小提琴独奏。|class|title=排练 cut=violin_practice cam=still
-为了让我赢，妈妈请来了舅舅、姨妈，|yard mom.wave.happy guard.walk.happy cook.stand.happy|title=梧桐小学
+为了让我赢，妈妈请来了舅舅、姨妈，|yard mom.wave.happy guard.walk.happy cook.stand.happy|cam=wide
 连楼下常打麻将的四个阿姨，/都一起请来了。|stage|cut=aunts cam=still
 上台之前，我还特意跑下去嘱咐她们，|stairs me.run.happy|drift=227 cam=follow focus=me
 先别拍，等红灯亮了再拍。|stairs me.point -mom.nod.happy|speak=me

@@ -964,7 +964,7 @@ def _borrow(im,key,t,u):
                 _parcel(d,8+k*144,b+145-h,127,h)
             d.rectangle((0,b+143,720,b+158),'#465d61')
         d.rectangle((88,34,630,141),TEAL)
-        _text(d,359,88,'梧 桐 路 配 送 站',41,PAPER)
+        _text(d,359,88,'河 畔 路 配 送 站',41,PAPER)
         x=234+219*u
         _body(im,x,831,'dad',1.29,t,'happy')
         y=552+8*sin(2*tau*t)
@@ -1531,7 +1531,7 @@ def _stall(im,t,u,key):
 
 def _printed(d,y,printed=False,missing=False,focus=False):
     _paper(d,53,y,611,265,'#f8e9c4' if printed else '#fff4d9')
-    _text(d,359,y+42,'梧桐校刊' if printed else '草稿本',30,RED if printed else TEAL)
+    _text(d,359,y+42,'校园周刊' if printed else '草稿本',30,RED if printed else TEAL)
     for j,line in enumerate(('可给我下的那碗面，','妈妈连一片牛肉，','都舍不得放。' if missing else '都舍不得少放。')):
         v=y+103+j*56
         d.line((95,v+26,624,v+26),'#cabb9b',2)
@@ -1561,7 +1561,7 @@ def _essay(im,key,t,u):
         _wood(d)
         _paper(d,121,164,482,647)
         d.rectangle((138,185,583,779),outline=RED,width=4)
-        _text(d,359,280,'梧桐校刊',68,RED)
+        _text(d,359,280,'校园周刊',68,RED)
         _text(d,359,400,'等妈妈',45,TEAL)
         _text(d,359,469,'四年二班    林小满',24)
         _bowl(d,360,632,.82,t,1,False)

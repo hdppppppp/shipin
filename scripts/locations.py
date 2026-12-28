@@ -216,8 +216,18 @@ def _stop(p,time,title,phase):
     p.box(598,139,611,558,'#425b5d')
     p.dot(604,156,73,'#315d5d')
     p.ring(604,156,68,'#f4e7c7',2)
-    p.label(604,152,title or '梧桐小学',26,'#ffefcb',124)
-    p.label(604,184,'站',20,'#ffefcb')
+    # A bus pictogram stays legible in a long shot.
+    ivory,green='#ffefcb','#315d5d'
+    for x in (578,630):
+        p.box(x-6,184,x+6,196,ivory)
+        p.dot(x,196,6,ivory)
+    p.poly([(566,184),(566,129),(571,117),(581,113),(627,113),
+            (637,117),(642,129),(642,184),(637,190),(571,190)],ivory)
+    p.box(587,119,621,124,green)
+    p.box(573,130,635,160,green)
+    p.line([(604,130),(604,160)],ivory,3)
+    p.box(590,174,618,178,green)
+    for x in (579,629):p.dot(x,176,6,green)
     p.box(555,246,654,372,'#355e5d')
     p.box(560,252,649,366,'#f4ecd0')
     p.label(604,281,'三路',24,'#c8593d')
@@ -267,7 +277,7 @@ def _shop(p,time,title,phase):
         col='#c5533c' if ((x+30)//57)%2 else '#ffedca'
         p.poly([(x,62),(x+57,62),(x+55,153),(x-2,153)],col)
         p.dot(x+26,151,28,col,20)
-    _panel(p,330,9,338,69,title or '梧桐文具店')
+    _panel(p,330,9,338,69,title or '文具店')
     # A crate of rolled maps and folded umbrellas by the entrance.
     p.dot(674,557,58,(87,51,26,49),11)
     for i,c in enumerate(('#b9614d','#daae59','#50907b','#406d9c')):
@@ -357,7 +367,10 @@ def _notice(p,time,title,phase):
     p.poly([(20,140),(359,31),(701,140)],'#435f50')
     p.line([(10,141),(359,28),(710,141)],'#6c856c',12)
     p.box(18,135,702,150,'#334f46')
-    p.label(359,102,'梧 桐 校 园',33,'#fff0cd')
+    p.leaf(359,98,37,'#f8d18f','#7a5436')
+    for side in (-1,1):
+        p.line([(359+side*51,104),(359+side*144,104)],'#d4bc84',3)
+        p.dot(359+side*155,104,4,'#d4bc84')
     for x in (23,48,654,685,707):p.flower(x,p.r.randint(439,465),10,'#fde5b2')
 
 

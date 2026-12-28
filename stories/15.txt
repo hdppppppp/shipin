@@ -7,7 +7,7 @@
 我一直盼着小川，/给我写第七封。|hall|cut=seven_letters cam=still fx=page
 小川以前是我最好的朋友。|track me.run.happy boy.run.happy|focus=boy label=小川
 他转学以后，/一直没给我回过信。|class|cut=mailbox cam=still
-后来，他又转回来了。|yard boy.walk.happy me.wave.happy|title=梧桐小学 fx=bell
+后来，他又转回来了。|yard boy.walk.happy me.wave.happy|fx=bell
 坐在我斜后头。|room sit me.sit.right boy.sit.right|order=brown,red,girl,violet,boy,mint,me,pink,fat title=开学了 focus=boy
 课间，他总跟新认识的几个男生打球。|track|cut=ball_game title=操场 cam=wide
 我给他带的那包酸梅糖，/在书包里都放化了。|class|cut=plum cam=still gap=0.4

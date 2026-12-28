@@ -236,7 +236,12 @@ def _dictation(im,k,t,u):
                     z=ease(u,.04+.41*j,.33+.41*j)
                     face.line((161,104+j*65,161+296*z,104+j*65),RED,4)
         else:
-            text(face,302,173,'梧 桐 小 学',52)
+            face.line((93,207,511,207),'#446961',6)
+            for x in range(106,510,32):
+                face.line((x,207,x,179 if (x-106)%128==0 else 192),'#446961',5)
+            for x in (161,302,443):
+                face.polygon([(x,108),(x+11,130),(x+35,133),(x+17,151),(x+21,176),(x,164),
+                              (x-21,176),(x-17,151),(x-35,133),(x-11,130)],'#f7d586')
         h=round(380*cos(pi*f))
         if abs(h)>1:
             im.alpha_composite(lid.resize((600,abs(h)),Image.Resampling.BILINEAR),(63,582+min(0,h)))

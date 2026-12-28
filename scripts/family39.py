@@ -353,7 +353,7 @@ def _contest(d,key,t,u):
         y=181+(j*169)%640
         line(d,[(x,y),(x+20+5*sin(j),y+2)],'#40685d',2)
     if key=='silence':
-        word(d,360,348,'安静的家',69,PAPER,True)
+        word(d,360,348,'家庭音量评比',69,PAPER,True)
         line(d,[(160,417),(160+392*ease(u,.04,.44),417)],GOLD,5)
         v=ease(u,.09,.6)
         # Three chalk houses, each with its own shape and pulse.
@@ -365,7 +365,7 @@ def _contest(d,key,t,u):
             line(d,[(x+39,y-72),(x+39,y-122),(x+65,y-122),(x+65,y-46)],PAPER,4)
             _wave(d,x-62,y+26,121,38,t+j,v*(1-.36*j),GOLD)
     else:
-        word(d,360,255,'安静的家',51,PAPER,True)
+        word(d,360,255,'家庭音量评比',51,PAPER,True)
         q=ease(u,.08,.84)
         _wave(d,95,491,527,118,t,1-.96*q,GOLD)
         line(d,[(97,681),(617,681)],PAPER,3)
@@ -636,8 +636,8 @@ def _fridge(d,t,u):
     d.rectangle((96,y+26,517,y+352),outline='#c99d47',width=2)
     word(d,305,y+86,'奖　状',67,RED,True)
     word(d,302,y+175,'林小满一家',44,PINE,True)
-    word(d,304,y+247,'安静的家　第一名',38,INK,True)
-    word(d,431,y+316,'梧桐小学',24,RED,True)
+    word(d,304,y+247,'家庭音量评比　第一名',38,INK,True)
+    word(d,431,y+316,'校评委会',24,RED,True)
     for j in range(2):
         t1=ease(u,.41+j*.2,.62+j*.2)
         xx=139+j*323

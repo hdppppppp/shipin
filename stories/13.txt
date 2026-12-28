@@ -22,7 +22,7 @@
 小明把门牙磕掉了。|clinic white.stand.shy mom.stand.worry|focus=white label=弟弟
 小明还拿妈妈的口红，/给家里的金鱼涂了嘴巴。|class|cut=fish cam=still gap=0.31
 每回作文贴上了墙，/我都拉弟弟去看。|notice me.point.happy white.back|title=优秀作文
-昨天，他上一年级了。|yard me.walk.happy white.walk.happy|title=梧桐小学 cam=wide fx=bell
+昨天，他上一年级了。|yard me.walk.happy white.walk.happy|cam=wide fx=bell
 一回家，/就把新发的田字格本摊在我面前。|class|cut=exercise cam=still fx=page
 整整一页，/全是他名字里的那个骁。|class|cut=practice cam=push
 最后那两个，/还用红铅笔圈了起来。|class|cut=circles cam=still fx=chalk gap=0.4

@@ -492,9 +492,14 @@ def _yard(p,time,title):
         p.box(x-7,475,x+53,497,"#ac734c")
     p.box(166,203,555,253,"#944d3b")
     p.box(158,192,563,205,"#c5764e")
-    name="梧桐小学" if title in ("我们班","实验小学") else title
-    p.leaf(360-min(121,17*len(name))-17,228,20,"#efcb79","#974e36")
-    p.label(379,228,name,34,"#f5dfb3",242)
+    if title and title not in ("我们班","实验小学","梧桐小学"):
+        p.leaf(360-min(121,17*len(title))-17,228,20,"#efcb79","#974e36")
+        p.label(379,228,title,34,"#f5dfb3",242)
+    else:
+        p.leaf(360,228,23,"#efcb79","#974e36")
+        for side in (-1,1):
+            p.line([(360+side*40,228),(360+side*147,228)],"#d9ac71",2)
+            p.star(360+side*157,228,6,"#efcb79")
     for x,y,s in [(631,422,.72),(112,432,.68),(27,484,1.02),(691,498,.95)]:
         p.box(x-10*s,y-168*s,x+11*s,y,"#806047")
         p.line([(x,y-69*s),(x-45*s,y-151*s)],"#806047",7*s)
