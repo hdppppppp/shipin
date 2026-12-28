@@ -131,7 +131,7 @@ def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
         for x in (114,606):desk(im,x,852,1.87,'none')
     if '四十只手' in shot['text']:
         from motifs import _hands
-        _hands(im,t,u,True)
+        _hands(im,t,u)
         return None
     if '我扶着终点那根杆子' in shot['text']:
         from retakes import finish_line
@@ -364,6 +364,9 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         if target:
             tx,ty,_=target
             amount=.5 if p=='room' else .29 if len(a)>=3 else .19
+            if '小胖的两只手' in shot['text']:
+                # Keep the classmates framing the one pair of hands still on the desk.
+                amount=.072
             zoom=1.054+amount*(.72 if cam=='still' else 1-v if cam=='pull' else ease(.19+v*1.12))
         else:
             tight=len(a)==1 and p not in ('room','yard') and 'bin' not in o

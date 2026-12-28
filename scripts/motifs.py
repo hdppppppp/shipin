@@ -9,72 +9,27 @@ def ease(u, a, b):
     return x*x*(3-2*x)
 
 
-@lru_cache(maxsize=24)
-def _palm(index, flip, scale):
-    # Paper-cut hands have individual cuffs. Their fingers stay together.
-    w = 80
-    img = Image.new("RGBA", (w, 640))
-    d = ImageDraw.Draw(img)
-    sleeve = ("#4a7694","#b35b47","#597e66","#cd883e","#6f6381","#a35f54")[index]
-    skin = ("#efb984","#de9c6d","#f7c396")[index % 3]
-    d.polygon([(18,56),(57,61),(62,640),(3,640)], "#40281f")
-    d.polygon([(21,55),(54,59),(58,640),(7,640)], sleeve)
-    d.polygon([(19,143),(55,141),(55,149),(18,151)], "#f3deb9")
-    d.polygon([(19,118),(56,116),(56,138),(18,140)], "#f2e6cc")
-    d.polygon([(19,136),(56,134),(56,137),(19,139)], "#94674a")
-    outline = [(21,119),(23,91),(14,69),(15,24),(22,22),(24,13),
-               (31,12),(35,6),(42,7),(45,15),(52,15),(56,56),
-               (62,49),(72,46),(73,54),(54,89),(53,116)]
-    d.polygon(outline,skin)
-    d.line(outline+[outline[0]],"#673f2c",3,joint="curve")
-    for x,y in ((23,23),(32,12),(44,15)):
-        d.line((x,y,x+2,51),"#b8744d",2)
-    d.line([(55,57),(45,68),(44,77)], "#c47f51",2)
-    d.line([(26,89),(45,91)],"#d08a62",2)
-    if flip:
-        img=img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    return img.resize((round(w*scale),round(640*scale)),Image.Resampling.LANCZOS)
-
-
-def _hands(im, t, u, all_up):
+def _hands(im, t, u):
     # Show all forty pupils from above their desks. Give each shoulder
     # its own arm instead of sliding foreground sleeves over the classroom.
-    if all_up:
-        from puppets import person,desk
-        roster=('boy','red','girl','brown','violet','mint','pink','me')
-        d=ImageDraw.Draw(im)
-        d.rectangle((0,241,720,1280),'#d5b892')
-        d.rectangle((0,238,720,246),'#a77f58')
-        for row in range(5):
-            floor=393+row*130
-            d.line((0,floor-5,720,floor-5),'#bf9c78',3)
-            for col in range(8):
-                j=row*8+col
-                who='fat' if j==19 else roster[(col+3*row)%8]
-                x=60+col*85+(row%2)*7
-                s=.422+row*.009
-                start=.016+.079*row+.025*col+.013*(j*7%5)
-                a=ease(u,start,start+.31)
-                person(im,x,floor,who,s,'raise','happy',t*.48+j*.38,
-                       t=t+.49*j,seated=True,action=a)
-                desk(im,x,floor,s,'paper')
-        return
-    for row in range(4):
-        for col in range(10):
-            j=row*10+col
-            if col in (3,4,5,6):
-                continue
-            scale=(.74,.82,.90,.98)[row]
-            delay=.035+.057*row+.052*(col if col<5 else 9-col)
-            f=ease(u,delay,delay+.24)
-            if f==0:
-                continue
-            hand=_palm((7*j+row*3)%6,bool(col%2),scale)
-            x=40+71*col+6*sin(j*4.9)+4*sin(t*2.4+j)
-            x+=(53+11*row)*(1 if col<5 else -1)
-            top=308+row*133+8*cos(j*4.55)
-            y=1180-(1180-top)*f-9*sin(f*pi)+3*sin(t*3+j*.5)
-            im.alpha_composite(hand,(round(x-hand.width/2),round(y)))
+    from puppets import person,desk
+    roster=('boy','red','girl','brown','violet','mint','pink','me')
+    d=ImageDraw.Draw(im)
+    d.rectangle((0,241,720,1280),'#d5b892')
+    d.rectangle((0,238,720,246),'#a77f58')
+    for row in range(5):
+        floor=393+row*130
+        d.line((0,floor-5,720,floor-5),'#bf9c78',3)
+        for col in range(8):
+            j=row*8+col
+            who='fat' if j==19 else roster[(col+3*row)%8]
+            x=60+col*85+(row%2)*7
+            s=.422+row*.009
+            start=.016+.079*row+.025*col+.013*(j*7%5)
+            a=ease(u,start,start+.31)
+            person(im,x,floor,who,s,'raise','happy',t*.48+j*.38,
+                   t=t+.49*j,seated=True,action=a)
+            desk(im,x,floor,s,'paper')
 
 
 @lru_cache(maxsize=1)
@@ -199,9 +154,7 @@ def _ballots(im,t,u,raining):
 
 def motifs(im,shot,t,u):
     text=shot["text"].replace("*","").replace("/","")
-    if "还放在桌子上" in text and "小胖" in text:
-        _hands(im,t,u,False)
-    elif "前面的同学一坐直" in text:
+    if "前面的同学一坐直" in text:
         _blink(im,t,u)
     elif "我就坐在风扇底下" in text:
         _ballots(im,t,u,False)
