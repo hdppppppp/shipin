@@ -34,9 +34,11 @@ def check(path,expected,episode,shots):
     (ROOT/'check'/'media.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
     if 'GITHUB_STEP_SUMMARY' in os.environ:
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-            print(f"**{path.name}** · {expected:.1f} 秒 · 1080×1920 · H.264 / AAC · {level} dBFS\n\nSHA-256 `{sha}`",file=f)
+            print(f"**{path.name}** · {expected:.1f} 秒 · 1080×1920 · {FPS} fps · H.264 / AAC · {level} dBFS\n\nSHA-256 `{sha}`",file=f)
 
 def main(episode,mode):
+    global FPS
+    FPS=60 if int(episode)>=41 else 30
     title,shots=parse('stories/'+episode+'.txt')
     out=ROOT/'final'/(episode+' '+title+'.mp4')
     song=ROOT/'mix.wav'
@@ -46,11 +48,12 @@ def main(episode,mode):
     print(f'{len(shots)} shots, {count} exposures, {count/FPS:.2f}s')
     sheet=Image.new('RGB',(6*162,288*((len(shots)+5)//6)),'#372e29')
     proc=None
+    motion=[]
     if mode=='render':
         proc=subprocess.Popen([FFMPEG,'-loglevel','error','-nostdin','-y','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280',
             '-r',str(FPS),'-i','pipe:0','-i',str(song),'-map','0:v','-map','1:a',
             '-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast',
-            '-threads','3','-crf','21','-g','60','-c:a','aac','-b:a','160k','-movflags','+faststart',
+            '-threads','3','-crf','19','-g',str(2*FPS),'-c:a','aac','-b:a','160k','-movflags','+faststart',
             str(out)],stdin=subprocess.PIPE)
     try:
         for i,(shot,timing) in enumerate(zip(shots,timings)):
@@ -58,13 +61,26 @@ def main(episode,mode):
             if i==len(shots)-1:
                 mark=min(timing['frames']-1,timing['end']+round(.48*FPS))
             print(f'{i+1:02}  {timing["frames"]:3}  {shot["text"]}')
+            previous=None
+            duplicates=held=longest=0
             for k in range(timing['frames']) if proc else [mark]:
                 rgb=frame(episode,title,i,shot,timing,k,FPS,i==len(shots)-1)
                 if k==mark:
                     sheet.paste(rgb.resize((162,288),Image.Resampling.LANCZOS),(162*(i%6),288*(i//6)))
                 if i==0 and k==mark:
                     rgb.resize((360,640),Image.Resampling.LANCZOS).save(ROOT/'check'/'opening.jpg',quality=92)
-                if proc:proc.stdin.write(rgb.tobytes())
+                if proc:
+                    pixels=rgb.tobytes()
+                    if pixels==previous:
+                        duplicates+=1
+                        held+=1
+                        longest=max(longest,held)
+                    else:
+                        held=0
+                    previous=pixels
+                    proc.stdin.write(pixels)
+            if proc:
+                motion.append(dict(shot=i+1,frames=timing['frames'],duplicates=duplicates,longest=longest))
     finally:
         if proc:
             proc.stdin.close()
@@ -72,6 +88,7 @@ def main(episode,mode):
     sheet.save(ROOT/'check'/'proof.jpg',quality=88)
     if proc:
         if rc:raise RuntimeError(f'Encoder exited with status {rc}')
+        (ROOT/'check'/'motion.json').write_text(json.dumps(motion),encoding='utf8')
         check(out,count/FPS,episode,shots)
 
 if __name__=='__main__':main(*sys.argv[1:])

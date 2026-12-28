@@ -76,6 +76,8 @@ def _mouth(x, start, frames, fps):
     # A little anticipation and decay, without moving during a long pause.
     padded = np.pad(opening, 1)
     opening = np.maximum(opening, 0.21*padded[2:] + 0.13*padded[:-2])
+    if fps >= 50:
+        opening = np.convolve(np.pad(opening,(2,2)),[.08,.23,.38,.23,.08],mode='valid')
     result = [0.0] * frames
     for i, value in enumerate(opening[:frames-start], start):
         result[i] = round(float(value), 3)

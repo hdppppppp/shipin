@@ -733,7 +733,7 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan','aunt'):s*=1.22
     half=153 if pose in ('umbrella','raise','wave','give','reach') else 135
     p=_Cut(half,369 if pose=='umbrella' else 324,s)
-    ph=TAU*frame/48
+    ph=TAU*frame
     walking=pose in ('walk','run','bag','umbrella','raincoat')
     run=pose=='run'
     w=46 if who=='fat' else 36
@@ -877,16 +877,17 @@ def person(im,x,y,who='me',s=1,pose='stand',mood='neutral',phase=0,flip=False,
     """
     if s<=0:return
     seed=sum((j+1)*ord(c) for j,c in enumerate(who))%113
-    # Quantize only the final cache key, preserving independent motion clocks.
+    # Sample poses at the exact film time. Rounding to 60 values per full
+    # breath reduced a 3-second head turn to 20 distinct poses per second.
     clock=(phase if t is None else t/(2.65+(seed%7)*.13))+seed/113
-    clock=TAU*(round(clock*60)%60)/60
-    frame=round(float(phase)*48)%48
+    clock=TAU*(clock%1.)
+    frame=float(phase)%1.
     if pose in ('sit','stand','back','nod','sleep','bow','give','reach') and voice is None:
-        frame=round(clock/TAU*48)
+        frame=clock/TAU
     if voice is None:voice=.78*abs(sin(TAU*phase)) if pose=='talk' else 0
-    a=1 if action is None else round(max(0,min(1,action))*36)/36
-    jaw=round(max(0,min(1,voice))*10)/10
-    look=None if gaze is None else round(max(-1,min(1,gaze))*16)/16*(-1 if flip else 1)
+    a=1 if action is None else max(0,min(1,action))
+    jaw=max(0,min(1,voice))
+    look=None if gaze is None else max(-1,min(1,gaze))*(-1 if flip else 1)
     _stamp(im,x,y,_sprite(who,round(float(s),3),pose,mood,frame,bool(flip),bool(badge),
                           prop,clock,a,jaw,look,seated or pose=='sit'))
 

@@ -266,6 +266,8 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         metaphors(im,shot,t,u)
     if 'cut' in o:
         paint(im,episode,{**shot, 'voice':timing['voice'][k]},t,u)
+    if int(episode)>=41 and p!='note' and len(a)>=3 and target:
+        zoom,tx,ty,target=1.018+.031*v,360,590,None
     raw=np.asarray(im)
     # The camera can travel toward a pupil but never outside the physical set.
     mat=cv2.getRotationMatrix2D((float(tx),float(ty)),roll,zoom)

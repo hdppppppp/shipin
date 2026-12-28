@@ -1,39 +1,39 @@
 再选一次
 我们学校有一个规矩。|campus me.walk.happy boy.run|fx=bell drift=118
-班长得由我们全班同学，/*自己选*。|class|cut=slot cam=still fx=page
+班长得由我们全班同学，/*自己选*。|class|cut=slot cam=push fx=page title=选班长 clock=09:35
 老师说，谁当班长，/老师可不能替你们做决定。|class teacher.talk.happy|title=选班长 speak=teacher clock=09:35
 我早就想好了。/我要选阿远。|seat me.talk.happy -boy.sit.shy|title=选班长 desk=none focus=boy label=阿远 clock=09:35
 上回踢球，我把鞋跑掉了。|track|cut=shoe_off cam=still
-他都快进球了，/还跑回来给我捡鞋。|track|cut=shoe_back cam=still
+他都快进球了，/还跑回来给我捡鞋。|track|cut=shoe_back cam=push
 可选票发到我手里，|class teacher.hold.neutral.paper -me.reach.happy|pass=teacher:me:paper title=选班长 clock=09:36
-我翻到背面，又翻了回来。|class|cut=turn_paper fx=page cam=still
-上头就印了*一个名字*。|class|cut=one_name cam=push
+我翻到背面，又翻了回来。|class|cut=turn_paper fx=page cam=still title=选班长 clock=09:35
+上头就印了*一个名字*。|class|cut=one_name cam=push title=选班长 clock=09:35
 小杰。|seat mint.sit.shy|focus=mint label=小杰 title=选班长 clock=09:36 desk=paper gap=0.25
-底下两个小方框，/一个同意，一个不同意。|class|cut=choices cam=still
+底下两个小方框，/一个同意，一个不同意。|class|cut=choices cam=still title=选班长 clock=09:35
 我举手问老师，/阿远的名字写在哪儿呀？|seat me.raise.surprise -boy.sit.shy|speak=me focus=me desk=paper clock=09:36 title=选班长
 老师说，小满，/这张票打个勾就行。|class -teacher.talk.happy|cam=close title=选班长 clock=09:36
 我们班四十个人。/同意的得超过一半，才算选上。|room write me.sit.worry boy.write|desk=paper title=选班长 clock=09:37 cam=pull fx=chalk
-第一回，小杰得了*十二票*。|class|cut=count_one cam=still fx=chalk gap=0.25
-老师看着黑板，/好半天没说话。|class|cut=pause_board cam=still gap=0.3
+第一回，小杰得了*十二票*。|class|cut=count_one cam=push fx=chalk gap=0.25 title=选班长 clock=09:39
+老师看着黑板，/好半天没说话。|class|cut=pause_board cam=push gap=0.3 title=选班长 clock=09:39
 可能大家对小杰，/还不够了解。|class teacher.talk.worry -mint.stand.shy|focus=teacher title=选班长 clock=09:39
-她从小杰一年级捡到一串钥匙，|hall|cut=keys cam=still
-一直讲到他上星期，/帮三年级修好了扫把。|hall|cut=broom cam=still
-讲完，又发了一遍选票。|class|cut=papers cam=still fx=page
-第二回，*十八票*。|class|cut=count_two cam=still fx=chalk
+她从小杰一年级捡到一串钥匙，|hall|cut=keys cam=push
+一直讲到他上星期，/帮三年级修好了扫把。|hall|cut=broom cam=push
+讲完，又发了一遍选票。|class|cut=papers cam=still fx=page title=选班长 clock=09:59
+第二回，*十八票*。|class|cut=count_two cam=push fx=chalk title=选班长 clock=09:59
 还差三票。|seat mint.sit.worry|desk=paper title=选班长 clock=09:59 cam=push gap=0.25
-这时候，下课铃响了。|class|cut=ring cam=still fx=bell
+这时候，下课铃响了。|class|cut=ring cam=push fx=bell title=选班长 clock=10:00
 隔壁班的同学抱着足球，/从我们窗户底下跑过去了。|track|cut=recess_run cam=still fx=step
-我和阿远刚站起来，|class me.stand.happy -boy.stand.happy|title=选班长 clock=10:00 cam=wide
-老师说，坐下，/今天得把班长选出来。|class teacher.point.neutral -me.stand.worry -boy.stand.sad|speak=teacher focus=teacher title=选班长 clock=10:00
+我和阿远刚站起来，|class|cut=rise title=选班长 clock=10:00 cam=still
+老师说，坐下，/今天得把班长选出来。|class|cut=sit_again title=选班长 clock=10:00 cam=still
 选完了，大家就可以出去玩了。|class -teacher.talk.happy|title=选班长 clock=10:01
 我看了看窗外的足球场。|track|cut=window cam=still
 又看了看手里的第三张选票。|seat me.read.worry.paper|title=选班长 desk=none clock=10:02 cam=push
-这回，我在*同意*底下，/打了个勾。|class|cut=check_yes cam=still fx=chalk gap=0.23
-第三回，*二十六票*。|class|cut=count_three cam=still fx=chalk
+这回，我在*同意*底下，/打了个勾。|class|cut=check_yes cam=push fx=chalk gap=0.23 title=选班长 clock=10:05
+第三回，*二十六票*。|class|cut=count_three cam=push fx=chalk title=选班长 clock=10:05
 老师终于笑了。|class teacher.clap.happy -mint.stand.shy|title=选班长 clock=10:05 fx=clap
 这是大家自己选的，/以后可得尊重自己的选择。|class teacher.talk.happy -mint.stand.happy|focus=teacher title=选班长 clock=10:05
-第二天，小杰当上班长，/办的第一件事，|hall mint.hold.neutral.paper me.stand -boy.stand|focus=mint
-就是在门口贴了张纸。|hall|cut=notice_up cam=still fx=page
+第二天，小杰当上班长，/办的第一件事，|hall|cut=first_duty title=课间活动 cam=still
+就是在门口贴了张纸。|hall|cut=notice_up cam=push fx=page
 课间，*不许踢足球*。|hall|cut=notice_read cam=push gap=0.35
 我和阿远抱着球，/跑去了老师办公室。|hall|cam=push fx=step cut=under_arm
 老师，我们能不能再选一次呀？|office|cut=office_ball cam=push
@@ -42,4 +42,4 @@
 怎么能说重新选，/就重新选呢？|office|cut=office_ball cam=pull gap=0.36
 我愣了一下。|office me.stand.surprise|cam=close gap=0.25
 可是老师，/昨天他没选上的时候，|office me.talk.worry -teacher.stand|focus=me
-咱们不是选了*三次*吗？|office|cut=three_fingers cam=still gap=1.32
+咱们不是选了*三次*吗？|office|cut=three_fingers cam=push gap=1.32

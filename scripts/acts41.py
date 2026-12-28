@@ -3,10 +3,12 @@ from math import sin, cos, pi, tau
 from PIL import Image, ImageDraw
 from acts09 import surface, frame, dot, star, pencil, card, ease, text
 from acts17 import _body, _arm, _stroke as line, _text as label, _place
+import stage41 as stage
 from puppets import CAST, person, chair, desk
 
 CUTS = {
-    'slot', 'shoe_off', 'shoe_back', 'turn_paper', 'one_name', 'choices',
+    'rise', 'sit_again','lesson','teacher_asks','blame','answer_back','first_duty',
+    'ask_help','dismiss','reluctant','slot', 'shoe_off', 'shoe_back', 'turn_paper', 'one_name', 'choices',
     'count_one', 'pause_board', 'keys', 'broom', 'papers', 'count_two',
     'ring', 'recess_run', 'window', 'check_yes', 'count_three', 'notice_up',
     'notice_read', 'under_arm', 'office_ball', 'pen_down', 'three_fingers',
@@ -68,54 +70,23 @@ def field(im,k,t,u):
     for i in range(8):
         d.line((468,378+i*26,699,378+i*26),'#cfe3c9',2)
     line(d,[(465,562),(465,374),(701,374),(701,562)],PAPER,10)
-    if k=='shoe_off':
-        # The foot comes out of the shoe, then the shoe skids to a stop.
-        q=ease(u,.08,.79)
-        dot(d,235+196*q,781,46,'#52745a',7)
-        shoe(d,235+196*q,775-102*sin(pi*q),1.1)
-        x=207+65*q
-        line(d,[(x-176,211),(x-69,505),(x,704-58*q)],SKIN,70)
-        line(d,[(x-176,211),(x-116,401)],INK,101)
-        line(d,[(x-20,633-58*q),(x,712-58*q),(x+57,717-58*q)],PAPER,61)
-        line(d,[(x-30,647-58*q),(x+11,637-58*q)],RED,9)
-        ball(d,549+89*u,598,33,t*3)
-    elif k=='shoe_back':
-        q=ease(u,.08,.82)
-        ball(d,545+64*ease(u,0,.60),626,33,1.8*u)
-        person(im,492-280*q,709+41*q,'boy',1.17,'run' if q<.99 else 'bow','worry',
-               1.57*t,True,t=t,action=ease(u,.74,.96))
-        shoe(d,128,770,1.05)
+    if k in ('shoe_off','shoe_back'):
+        stage.lost_shoe(im,t,u,k,ball,shoe)
     elif k=='window':
-        person(im,177+245*u,677,'red',.84,'run','happy',t*1.6,t=t)
-        person(im,488+98*u,744,'white',.98,'run','happy',t*1.63,True,t=t)
-        ball(d,221+309*u,724-79*abs(sin(5.9*t)),29,7*u)
+        stage.walk(im,151+228*u,682,'red',.94,t,(151+228*u)/124)
+        stage.walk(im,541-154*u,742,'white',.98,t,154*u/129,direction=-1)
+        ball(d,216+241*u,697-77*abs(sin(pi*2*u)),29,7*u)
         for x in (16,627):
             d.rectangle((x,0,x+66,908),'#794735')
             d.rectangle((x+19,0,x+48,890),'#bf8958')
         d.rectangle((0,840,720,1280),'#cb9661')
         d.rectangle((0,871,720,887),'#855338')
-        for x in (148,473):
-            for j in range(4):
-                y=863+abs(1.5-j)*7
-                line(d,[(x+28*j,y+41),(x+28*j,y-20-15*ease(u,.51,.78))],SKIN,26)
     else:
         for j,who in enumerate(('girl','white','red')):
-            x=196+191*j+433*(u-.5)
-            y=649+64*j
-            dot(d,x,y,61,'#537756',8)
-            if j!=1:
-                person(im,x,y,who,1.15,'run','happy',t*1.6+j*.24,t=t)
-            else:
-                runner(im,x,y,who,1.24,t)
+            x=197+166*j+198*(u-.5)
+            y=676+63*j
+            stage.walk(im,x,y,who,1.15,t,x/151,prop=ball if j==1 else None)
 
-
-def runner(im,x,y,who,s,t):
-    d=ImageDraw.Draw(im)
-    person(im,x,y,who,s,'run','happy' if who=='white' else 'worry',t*1.6,t=t)
-    y=y-s*133+6*sin(t*3.2*tau)
-    ball(d,x+15*s,y,36*s,.13*sin(t*4))
-    line(d,[(x-25*s,y-5),(x-16*s,y+19),(x+14*s,y+29)],CAST[who][0],16*s)
-    dot(d,x+15*s,y+26,11*s,CAST[who][0])
 
 
 def ballot(d,x,y,s=1,checked=0,words=True):
@@ -159,7 +130,7 @@ def voting(im,k,t,u):
         _place(im,a,360,569,1,5*sin(u*tau))
         for j in (-1,1):
             x=360+j*max(30,abs(q)*229)
-            line(d,[(x+j*180,1012),(x+j*43,771),(x,716)],SKIN,58)
+            line(d,[(x+j*180,1350),(x+j*43,771),(x,716)],SKIN,58)
             dot(d,x,704,28,SKIN,47)
         return
     if k=='one_name':
@@ -185,13 +156,13 @@ def board(im,k,t,u):
     for i,num in enumerate([12,18,26][:n]):
         y=472+i*102
         label(d,156,y,'第'+'一二三'[i]+'次',36,PAPER)
-        q=1 if i<n-1 or k=='pause_board' else ease(u,.02,.49)
+        q=1 if i<n-1 or k=='pause_board' else ease(u,.02,.42)
         d.rectangle((239,y-12,239+num*10*q,y+12),GOLD if i==2 else '#9cd8bc')
         label(d,573,y,str(round(num*q))+' 票',42,GOLD if i==2 else PAPER)
     for yy in range(419,740,16):d.line((449,yy,449,yy+8),'#f9d297',3)
     d.rectangle((501,767,587,776),PAPER)
     if k=='pause_board':
-        x=442+58*ease(u,0,.9)
+        x=461+50*ease(u,0,.9)
         person(im,x,907,'teacher',1.01,'stand','worry',t*.26,True,t=t,gaze=-.87)
 
 
@@ -221,47 +192,35 @@ def notice(d,x,y):
 def election(im,k,t,u,v):
     d=ImageDraw.Draw(im)
     if k=='slot':
-        q=ease(u,.16,.84)
-        person(im,145,778,'girl',1.13,'hold','happy',t*.5,prop='paper',t=t)
-        person(im,588,782,'mint',1.11,'stand','shy',t*.5,True,t=t)
-        d.polygon([(119,666),(183,604),(534,604),(601,666)],'#df9660')
-        d.rectangle((119,666,601,875),'#a83e2b')
-        d.rectangle((126,675,594,863),outline='#d58b3c',width=5)
-        label(d,360,764,'投票箱',64,PAPER)
-        d.rectangle((227,625,493,637),INK)
-        y=340+331*q
-        if y<634:
-            d.rectangle((260,y,460,634),PAPER)
-            if y<566:label(d,360,y+39,'班长选票',31,GREEN)
-            if y<505:stitch(d,277,y+93,443,y+93,RED)
-        x=360+209*ease(u,.65,.98)
-        y=min(526,y)-163*ease(u,.68,.99)
-        line(d,[(521,-85),(533,200),(x,y+10)],SKIN,66)
-        dot(d,x,y+21,41,SKIN,49)
-        line(d,[(x-29,y),(x-48,y+57)],SKIN,31)
+        stage.cast_vote(im,t,u)
     elif k in ('shoe_off','shoe_back','recess_run','window'):field(im,k,t,u)
     elif k in ('turn_paper','one_name','choices','check_yes','papers'):voting(im,k,t,u)
     elif k in ('count_one','pause_board','count_two','count_three'):board(im,k,t,u)
     elif k in ('keys','broom'):
-        person(im,362,865,'mint',1.78,'reach','happy',t*.44,t=t,action=ease(u,.02,.5))
+        q=ease(u,.06,.62)
+        goal=(63,-81-58*q)
+        stage.shade(im,306,867,141)
+        palms=stage.pose(im,306,867,'mint',1.99,t,mood='happy',eyes=.76,bend=3-6*q,
+                         hands={1:goal},nod=sin(q*pi))
+        x,y=palms[1]
         if k=='keys':
-            x=487-34*ease(u,0,.49)
-            y=781-174*ease(u,0,.49)
+            y+=24
             d.ellipse((x-27,y-27,x+27,y+27),outline=INK,width=7)
             for j in (-1,1):
                 a=.3*sin(6*t)+.28*j
                 xx,yy=x+sin(a)*117,y+18+cos(a)*117
-                line(d,[(x,y+18),(xx,yy)],'#a56a30',15)
+                line(d,[(x,y+18),(xx,yy)],'#986233',16)
                 line(d,[(xx-8,yy-6),(xx+21,yy-12)],'#ebac40',13)
                 dot(d,x+11*j,y+17,15,GOLD)
         else:
-            line(d,[(532,344),(507,772)],'#82502f',19)
-            d.polygon([(480,722),(530,722),(593,858),(414,858)],'#cd8b3d')
+            line(d,[(x,320),(x,761)],'#82502f',21)
+            d.polygon([(x-29,721),(x+30,721),(x+90,858),(x-90,858)],'#cd8b3d')
             for j in range(-6,7):
-                d.line((507+j*3,735,505+j*13,856),'#a35838',3)
+                d.line((x+j*3,735,x+j*13,856),'#a35838',3)
             for j in range(4):
                 y=724+j*9
-                if u>.09*j:line(d,[(473-j*4,y),(541+j*4,y)],RED,8)
+                if u>.09*j:line(d,[(x-33-j*4,y),(x+34+j*4,y)],RED,8)
+        stage.grip(d,*palms[1],1.99,'mint',1)
     elif k=='ring':
         school_clock(d,360,525,202,599+ease(u,.03,.29))
         for side in (-1,1):
@@ -277,21 +236,29 @@ def election(im,k,t,u,v):
             for j in (-1,1):
                 x=360+214*j
                 z=y-167+532*ease(u,.72,1)
-                line(d,[(x+j*125,z+464),(x,z)],CAST['mint'][0],53)
+                line(d,[(x+j*90,1400),(x,z)],CAST['mint'][0],53)
+                line(d,[(x+j*90,1400),(x+j*37,z+340)],CAST['mint'][2],79)
                 dot(d,x,z,34,CAST['mint'][0],44)
     elif k=='under_arm':
-        runner(im,247+214*(u-.5),833,'boy',1.49,t)
-        person(im,531+175*(u-.5),766,'me',1.32,'run','worry',1.64*t,t=t)
+        x=112+246*u
+        stage.walk(im,x,793,'boy',1.39,t,x/183,'worry',prop=ball)
+        stage.walk(im,x+235,847,'me',1.50,t,(x+216)/198,'worry')
     elif k=='office_ball':
-        person(im,135,823,'me',1.32,'talk' if '能不能' in v[0] else 'stand',
-               'worry' if '能不能' in v[0] else 'surprise',t,t=t,voice=v[1] if '能不能' in v[0] else 0,gaze=.9)
-        person(im,333,784,'boy',1.10,'stand','sad',t,t=t,gaze=.82)
-        ball(d,334,656,49,.1*sin(t*2))
-        for j in (-1,1):
-            dot(d,335+45*j,665,14,CAST['boy'][0],19)
-        person(im,557,842,'teacher',1.45,'stand' if '能不能' in v[0] else 'talk',
-               'neutral' if '能不能' in v[0] else 'angry',t*1.3,True,t=t,
-               voice=0 if '能不能' in v[0] else v[1],gaze=-.81)
+        asking='能不能' in v[0]
+        for x,y,w,s in ((137,840,'me',1.50),(329,798,'boy',1.26),(565,858,'teacher',1.94)):
+            stage.shade(im,x,y,s*53)
+            if w=='boy':
+                bob=2*sin(4*t)
+                palms=stage.pose(im,x,y,w,s,t,eyes=.86,mood='sad',hands={j:(j*31,-129+bob) for j in (-1,1)})
+                ball(d,x,y+(-137+bob)*s,36*s,.05*sin(4*t))
+                for j in (-1,1):stage.grip(d,*palms[j],s,w,j)
+            else:
+                side=1 if w=='me' else -1
+                active=(w=='me')==asking
+                z=ease(u,.04,.32)*(1-.82*ease(u,.62,.96)) if active else 0
+                stage.pose(im,x,y,w,s,t,eyes=side*.84,jaw=v[1] if active else 0,
+                           hands={side:(side*(47+35*z),-90-58*z)},
+                           bend=z*side*5,nod=sin(pi*u)*.62,mood='worry' if side==1 else 'neutral' if asking else 'angry')
     elif k=='pen_down':
         d=surface(im)
         card(d,54,287,559,839)
@@ -302,24 +269,10 @@ def election(im,k,t,u,v):
         q=ease(u,.05,.57)
         x,y=184+81*q,573+24*q
         pencil(d,x,y,INK,1.25)
-        line(d,[(798,1103),(x+134+375*ease(u,.5,1),y+98+311*ease(u,.5,1))],CAST['teacher'][0],83)
+        line(d,[(868,1173),(x+134+375*ease(u,.5,1),y+98+311*ease(u,.5,1))],CAST['teacher'][0],83)
     elif k=='three_fingers':
-        person(im,236,937,'me',2.32,'stand','surprise',t*.49,t=t,voice=v[1],gaze=.95)
-        q=ease(u,.07,.52)
-        x=488
-        y=807-238*q
-        line(d,[(322,679),(408,773),(x,y)],SKIN,41)
-        line(d,[(321,676),(377,739)],CAST['me'][2],54)
-        for i in range(2):
-            line(d,[(317+17*i,696+20*i),(349+17*i,669+20*i)],'#f8d178',9)
-        dot(d,x,y,55,SKIN,62)
-        for i in (-1,0,1):
-            h=ease(u,.1+i*.04,.50+i*.04)
-            line(d,[(x+i*27,y-17),(x+i*44,y-25-(103-abs(i)*18)*h)],'#ce8457',33)
-            line(d,[(x+i*27,y-12),(x+i*44,y-24-(103-abs(i)*18)*h)],SKIN,29)
-        line(d,[(x+46,y-6),(x+29,y+22)],'#d38c61',27)
-        line(d,[(x-44,y-6),(x+16,y+22)],'#eb9b6b',30)
-        line(d,[(x-44,y-9),(x+16,y+19)],SKIN,24)
+        stage.counting_hand(im,t,u,v[1])
+
 
 
 def plane(d,x,y,s,c,tilt=0,turn=.45,big=True):
@@ -408,16 +361,22 @@ def ledger(im,k,t,u):
             n=((20,0) if k=='earn_first' else (18,2))[j]
             label(d,a,646,'擦了 '+str(n)+' 张',36,RED if n>10 else GREEN)
     d.line((360,425,360,812),'#cea267',2)
-    if k=='earn_two':return
+    if k=='earn_two':
+        for i in range(2):
+            x=119+282*i
+            q=ease(u,.06+i*.21,.63+i*.21)
+            d.rounded_rectangle((x,719,x+202,755),13,fill='#ebd2ad')
+            if q>.1:d.rounded_rectangle((x,719,x+q*(182 if i==0 else 21),755),9,fill=RED if i==0 else GREEN)
+        return
     for j in range(20):
         side=j%2
         f=j//2
         x0=165+43*(j%10)
-        y0=112+50*(j//10)
+        y0=93+57*(j//10)
         x1=220+282*side+(f%5-2)*45
         y1=(720 if k!='halves' else 673)+50*(f//5)
-        q=ease(u,.02+j*.02,.43+j*.021)
-        x=x0*(1-q)+x1*q
+        q=ease(u,.02+j*.012,.31+j*.014)
+        x=x0*(1-q)+x1*q+(-1 if side==0 else 1)*102*sin(q*pi)
         y=y0+(y1-y0)*q
         star(d,x,y+3,22,'#a9532a')
         star(d,x,y,21,GOLD)
@@ -455,8 +414,8 @@ def close_hand(im,k,t,u):
     x=343
     y=610-49*ease(u,.16,.67)
     skin=CAST['fat'][0]
-    line(d,[(x,1183),(x,y)],skin,125)
-    line(d,[(x,1274),(x,836)],CAST['fat'][2],180)
+    line(d,[(x,1325),(x,y)],skin,125)
+    line(d,[(x,1368),(x,836)],CAST['fat'][2],180)
     line(d,[(x-80,845),(x+80,845)],PAPER,18)
     for i in range(4):
         j=i-1.5
@@ -505,140 +464,57 @@ def shelf(im,k,t,u):
             a=2*pi*j/3
             r=15+8*sin(5*t+j)
             star(d,366+209*cos(a),339+102*sin(a),r,'#fff498')
-        x=190+128*ease(u,.02,.81)
-        line(d,[(122,1150),(x,619),(x+62,425)],SKIN,34)
-        line(d,[(122,1150),(x-19,757)],CAST['me'][2],70)
-        dot(d,x+47,467,28,SKIN,34)
-
-
-def cleaning(im,k,t,u):
-    d=ImageDraw.Draw(im)
-    if k in ('opening_desks','untouched'):
-        rows(im,t)
-        d=ImageDraw.Draw(im)
-        if k=='opening_desks':
-            person(im,103+166*u,867,'me',1.17,'walk','happy',t*1.22,t=t)
-            person(im,399+118*u,884,'fat',1.16,'walk','happy',t*1.17,t=t)
-        else:
-            for i in range(3):
-                for j in range(12):
-                    x=360+(i-1)*245+(j*23)%154-76
-                    dot(d,x,694+((j*29)%21),3,'#805237',1.55)
-    elif k=='one_clean':
-        wipe(im,349,884,2.13,'me',t,ease(u,.01,.77),'happy')
-        star(d,551,496-80*ease(u,.66,.91),66*ease(u,.59,.78),GOLD)
-    elif k in ('work_first','work_two','last_two'):
-        who='fat' if k=='work_two' else 'me'
-        start=0 if k=='work_first' else 18
-        end=2 if k=='work_two' else 20
-        n=min(end,round(start+(end-start)*ease(u,0,.85))) if who=='me' else round(2*ease(u,.05,.83))
-        x=198+314*ease(u,.38,.62)
-        p=ease(u,.01,.39) if u<.49 else ease(u,.60,.96)
-        if .38<u<.62:
-            person(im,x,860,who,1.69,'walk','neutral',t*1.55,t=t)
-            for z in (198,512):desk(im,z,860,1.69,'none')
-        else:
-            desk(im,512 if u<=.38 else 198,860,1.69,'none')
-            wipe(im,x,860,1.69,who,t,p,'happy' if k!='last_two' else 'worry')
-        panel(d,170,246,380,106)
-        label(d,360,300,('小胖' if who=='fat' else '小满')+'   '+str(n)+' 张',45,GREEN)
-    elif k in ('my_book','stare','clock_turn'):
-        if k=='clock_turn':
-            school_clock(d,360,319,152,840+40*ease(u,.01,.9))
-        g=0 if k!='stare' else ease(u,.08,.29)
-        reader(im,209,888,'me',t,u,BLUE,g)
-        reader(im,513,888,'fat',t+.24,u,RED,-ease(u,.43,.73) if g else 0,True)
-    elif k in ('reading','again','tired'):
-        reader(im,515,848,'fat',t+.32,u,RED,0,True)
-        wipe(im,206,884,1.70,'me',t*(.42 if k=='tired' else 1),ease(u,.09,.91),'worry')
-        if k=='tired':
-            for i in range(2):
-                y=521+70*((t*.8+i*.46)%1)
-                dot(d,298+14*i,y,6,'#b8ebeb',11)
-            panel(d,206,209,307,97)
-            label(d,360,257,'第 18 张',43,GREEN)
-    elif k=='pick_cloth':
-        d=surface(im,0)
-        q=ease(u,.48,.87)
-        x,y=307+156*q,567+115*q
-        cloth(d,x,y,3.31,q>.42)
-        a=767-455*ease(u,0,.44)+153*q
-        line(d,[(889,1089),(a,y-12)],SKIN,113)
-        for j in range(4):
-            line(d,[(a+23*j,y-32-j*3),(a-63+15*j,y-86+26*j)],SKIN,33)
-    else:
-        q=ease(u,.04,.74) if k=='offer' else 1
-        person(im,201,867,'me',1.65,'give','worry',t*.4,t=t,action=q,
-               voice=im.info.get('jaw',0),gaze=.87)
-        x,y=246+113*q,642-5*q-25*sin(pi*q)
-        cloth(d,x,y,1.09,True)
-        dot(d,x-12,y-9,16,SKIN,13)
-        shift=sin(4*pi*u)*13 if k=='shake' else 0
-        person(im,529+shift,866,'fat',1.64,'stand','neutral',t,True,t=t,
-               gaze=-.88 if k!='shake' else sin(4*pi*u))
-        if k=='plead':
-            panel(d,185,206,350,99)
-            label(d,360,256,'还差 2 张',44,RED)
-
-
-def prizes(im,k,t,u,voice):
-    d=ImageDraw.Draw(im)
-    if k=='glide':
-        for x,who in ((147,'me'),(311,'fat')):
-            person(im,x,838,who,1.1,'wave','happy',t,t=t,gaze=1)
+        stage.pose(im,120,869,'me',1.32,t,eyes=1,mood='happy',
+                   hands={1:(64,-140-55*ease(u,.05,.6))})
         for j in range(2):
-            p=1.37*u-.28*j
-            x=105+638*p
-            y=609-294*sin(p*pi*.79)+95*j
-            plane(d,x,y,.61+.23*p,(BLUE,RED)[j],-.61*cos(p*pi*.79),t*12,False)
-        return
-    if k=='thanks':
-        for i,who in enumerate(('me','fat')):
-            x=198+324*i
-            person(im,x,842,who,1.52,'nod' if i else 'stand','happy',t,flip=bool(i),t=t,
-                   action=(u*3)%1,gaze=1-2*i)
-            plane(d,x,657+7*sin(6*pi*u+i),.91,(BLUE,RED)[i],-.06,t*11,False)
-            dot(d,x-39,662,13,CAST[who][0])
-        return
-    close=k in ('thinking','reply','smile','last_word','nod_yes')
-    for i,who in enumerate(('me','fat')):
-        if close and ((k=='nod_yes')!= (i==0)):continue
-        x=360 if close else (196 if i==0 else 524)
-        y=918 if close else 850
-        s=2.34 if close else 1.56
-        speaking=(not i and k=='question') or (i and k in ('reply','last_word'))
-        mood='neutral' if i else 'surprise'
-        if k in ('smile','last_word') and (u>.19 or k=='last_word'):mood='happy'
-        if k=='blue_prize' or (k=='red_prize' and i):mood='happy'
-        if k=='nod_yes':mood='worry'
-        g=(-1 if i else 1)*(.88 if k!='thinking' else ease(u,.2,.7))
-        person(im,x,y,who,s,'nod' if k=='nod_yes' else 'stand',mood,t*.61,flip=bool(i),
-               t=t,action=ease(u,.08,.82),gaze=g,voice=voice if speaking else 0)
-        if k=='blue_prize' and i:continue
-        q=ease(u,.03,.65) if (k=='blue_prize' and not i or k=='red_prize' and i) else 1
-        dx=(1-q)*(-336 if i==0 else 336)
-        yy=y-121*s+5*sin(t*3+i)
-        a=-.09+.041*sin(t*3.5+i)
-        plane(d,x+dx,yy,.85*s,(BLUE,RED)[i],a,t*14)
-        if q>.77:
-            for j in (-1,1):
-                dot(d,x+43*s*j,yy+10*s+j*43*s*sin(a),10*s,CAST[who][0],9*s)
+            x,y=201+j*32,601-j*85
+            dot(d,x,y,8+j*4,PAPER)
+
+
+
+def cleaning(im,k,t,u,voice):
+    if k in ('opening_desks','untouched'):
+        d=ImageDraw.Draw(im)
+        for j in range(3):
+            for i in range(3):
+                x=360+(i-1)*(169+38*j)
+                y=484+138*j
+                s=.82+.22*j
+                chair(im,x,y,s)
+                desk(im,x,y,s,'none')
+                for a in range(8):
+                    dot(d,x+(a*23)%97-46,y-111*s+3*sin(a*9),1.85*s,'#805237',1.1*s)
+        if k=='opening_desks':
+            stage.walk(im,103+174*u,863,'me',1.27,t,1.06*u)
+            stage.walk(im,365+182*u,883,'fat',1.26,t,1.11*u+.27)
+        else:
+            stage.to_camera(im,1.06+.13*ease(u),360,620)
+    elif k in ('work_first','work_two','last_two','one_clean','pick_cloth','tired'):
+        stage.cleaning_round(im,t,u,k,voice)
+    else:
+        stage.desk_conversation(im,k,t,u,voice)
+
 
 
 def paint(im,shot,t,u):
     k=shot['opts']['cut']
     v=shot.get('voice',0)
-    if k in ('halves','earn_first','earn_two','split_two'):
+    if k in ('lesson','teacher_asks','blame','answer_back','first_duty'):
+        stage.group(im,t,u,k,v)
+    elif k in ('rise','sit_again'):
+        stage.sit_pair(im,t,u,k=='rise')
+    elif k in ('ask_help','dismiss','reluctant'):
+        stage.desk_conversation(im,k,t,u,v)
+    elif k in ('halves','earn_first','earn_two','split_two'):
         ledger(im,k,t,u)
     elif k in ('shop','wish','big_pair','propeller'):
         shelf(im,k,t,u)
     elif k in ('bandage','healed'):
         close_hand(im,k,t,u)
     elif k in ('thanks','glide','blue_prize','red_prize','question','thinking','reply','nod_yes','smile','last_word'):
-        prizes(im,k,t,u,v)
+        stage.prizes(im,k,t,u,v)
     elif k in ('opening_desks','one_clean','work_first','reading','work_two','my_book','stare','clock_turn','untouched',
                'pick_cloth','again','tired','offer','plead','shake','last_two'):
-        im.info['jaw']=v if k=='plead' else 0
-        cleaning(im,k,t,u)
+        cleaning(im,k,t,u,v)
     else:
         election(im,k,t,u,(shot['text'],v))
