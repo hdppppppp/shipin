@@ -1,0 +1,62 @@
+name: 校规封面与现实解读
+run-name: "校规封面 · ${{ inputs.episode }}"
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: '集号，如 01,08 或 all'
+        type: string
+        required: true
+        default: all
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      IDS: ${{ inputs.episode }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: scripts/requirements-film.txt
+      - name: Check artwork and text
+        run: |
+          python scripts/editions.py "$IDS"
+          python tools/preflight.py "$IDS"
+          python -m pip install -q --retries 4 Pillow==12.1.0 numpy==2.2.6
+      - name: Reuse typefaces
+        uses: actions/cache@v5
+        with:
+          path: build/fonts
+          key: campus-fonts-noble-v2
+      - name: Print covers on the cloud runner
+        run: |
+          if [ ! -f build/fonts/truetype/arphic/ukai.ttc ] || [ ! -f build/fonts/opentype/noto/NotoSansCJK-Bold.ttc ]; then
+            mkdir -p build/packages
+            (
+              cd build/packages
+              timeout 70 apt-get download fonts-arphic-ukai fonts-noto-cjk || {
+                sudo timeout 90 apt-get -o Acquire::Retries=1 update -qq || true
+                timeout 120 apt-get -o Acquire::Retries=2 download fonts-arphic-ukai fonts-noto-cjk
+              }
+              for file in *.deb; do dpkg-deb -x "$file" .; done
+              cp -r usr/share/fonts ../
+            )
+          fi
+          sudo cp -r build/fonts/* /usr/share/fonts/
+          python -u scripts/posters.py "$IDS"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: school-rules
+          path: build/companion/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
