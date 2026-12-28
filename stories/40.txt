@@ -1,7 +1,7 @@
 安静的家
 我们学校有一个规矩。|bedroom me.hold.neutral.book|time=night cam=push fx=page
-要给每个同学家里的声音打分。|class|cut=silence cam=still fx=bell
-每天晚上写作业，/得把手机摆在桌角。|bedroom|cut=setup time=night cam=still
+老师要给我们家里的声音打分。|class|cut=silence cam=still fx=bell
+每天晚上写作业，/我都要把手机摆在桌角。|bedroom|cut=setup time=night cam=still
 按一下那个红点，/录够半个钟头，交给老师。|bedroom|cut=record time=night cam=still
 家里越安静，分数就越高。|class|cut=points cam=still
 第一天，爸爸妈妈都不知道，/我在屋里录音。|home|time=night cut=argument cam=still
@@ -24,11 +24,11 @@
 写完作业，再练字。|bedroom|time=night cut=practice cam=still
 练完字，削铅笔。|bedroom|time=night cut=sharpener cam=still
 铅笔都削完了，/我就检查水彩笔。|bedroom|time=night cut=markers cam=still
-每一支，都得把盖子打开，/再盖回去。|bedroom|time=night cut=caps cam=still gap=0.33
+每一支，我都把盖子打开，/再盖回去。|bedroom|time=night cut=caps cam=still gap=0.33
 星期五，我们家拿了*第一名*。|stage teacher.clap.happy me.hold.happy.paper girl.clap.happy|title=家庭音量评比 fx=clap
 老师发完奖状，说，|class teacher.stand.happy me.hold.happy.paper|title=家庭音量评比
 下星期开始，大家就不用录了。|room clap me.sit.worry|title=家庭音量评比 focus=me gap=0.48
 晚上，我把奖状贴在冰箱上。|kitchen|time=night cut=fridge cam=still
 爸爸问我，那还录吗？|kitchen dad.talk.neutral me.stand.left|time=night focus=dad
-我说，得录。|kitchen me.talk.shy|time=night cam=close gap=0.45
+我说，当然要录。|kitchen me.talk.shy|time=night cam=close gap=0.45
 第一名，还得参加*市里的比赛*。|home|time=night cut=more cam=still gap=1.8
