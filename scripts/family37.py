@@ -301,7 +301,7 @@ def _cork(im,k,t,u):
         # A child's finger measures the tiny box without obscuring his face.
         q=_ease(u,.05,.39)-_ease(u,.63,.89)
         x=round(521+281*(1-q))
-        y=round(341+332*(1-q))
+        y=round(404+303*(1-q))
         # A tucked hand enters from the right, leaving the photograph clear.
         _line(d,[(x+95,y+363),(x+313,y+473)],'#cf8d3c',184)
         _line(d,[(x+153,y+393),(x+179,y+406)],GOLD,188)

@@ -422,11 +422,12 @@ def desk_conversation(im,k,t,u,voice):
         d.line((px+11,py+5,px+17+sway,py+42),'#23685d',4)
         grip(d,px,py,1.75,'me',1)
         turn=sin(4*pi*ease(u,.02,.94)) if k=='shake' else 0
-        pose(im,525,860,'fat',1.70,t,eyes=-.6+turn*.58,mood='neutral',
+        reader_x=558
+        pose(im,reader_x,860,'fat',1.70,t,eyes=-.6+turn*.58,mood='neutral',
              bend=turn*2,tilt=turn*6,lookdown=(1-ease(u,.1,.64)) if k=='offer' else 0,
              hands={-1:(-33,-129),1:(33,-129)})
-        comic(d,525,635,1.27,RED,0)
-        for side in (-1,1):grip(d,525+side*57,634,1.7,'fat',side)
+        comic(d,reader_x,635,1.27,RED,0)
+        for side in (-1,1):grip(d,reader_x+side*57,634,1.7,'fat',side)
         return
     two=k in ('stare','my_book','clock_turn')
     if not two:

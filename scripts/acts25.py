@@ -303,7 +303,7 @@ def _shoes(im,d,key,t,u):
     q=ease(u,.04,.86) if key=='stackshoe' else 0
     mount(im,_shoe(key=='measure' or key=='insoles' and u<.23),275,700)
     mount(im,_shoe(key=='measure' or key=='insoles' and u<.33),
-          439-164*q,438+123*q-129*sin(pi*q),180*q)
+          439-164*q,438+186*q-129*sin(pi*q)+4*sin(pi*ease(u,.86,.98)),180*q)
     if key=='measure':
         _ruler(d,812+82*(1-ease(u,.06,.62)))
     if key=='insoles':
@@ -854,17 +854,23 @@ def _door(im,d,key,t,u):
     q=ease(u,.09,.79) if key=='peek' else int(opened)
     x=619-277*q
     if opened:
-        standing(im,519,848,1.53,'pink','talk' if key=='bare' else 'stand','worry',t,action=0)
-        # Keep the shoe soles below her chin, with her feet visible.
+        from stage41 import pose,grip
+        v=1 if key=='bare' else ease(u,.08,.79) if key=='handshoes' else 0
+        px=519-80*v
+        xx,yy=px-114*v,711-40*v-12*sin(pi*v)+2*sin(t*3)
+        size=.63+.22*v
+        hands=None
+        if key!='peek':
+            hands={i:((xx+i*65*size-px)/1.56,(yy+9-848)/1.56) for i in (-1,1)}
+        dot(d,px,847,89,'#706450',10)
+        palms=pose(im,px,848,'pink',1.56,t,mood='worry',eyes=-.64,
+                   step=-v,stride=(51.,0.),weight=sin(pi*v),
+                   tilt=-5*v,bend=-6*v,hands=hands,jaw=.4+.3*sin(14*t) if key=='bare' else 0)
+        # Stocking feet follow the same short shuffle as her hips.
+        from puppets import _foot
         for j in (-1,1):
-            box(d,519+j*36-27,805,54,50,'#f1e5c5',18)
-        if key in ('handshoes','bare'):
-            v=1 if key=='bare' else ease(u,.06,.73)
-            xx,yy=519-7*v,713+3*sin(t*3)-18*v
-            for j in (-1,1):
-                line(d,[(519+j*67,698),(xx+j*60,yy+13)],'#d57c71',31)
-            _smallshoes(d,xx,yy,.63+.16*v)
-            for j in (-1,1):dot(d,xx+j*60,yy+13,17,'#d99471')
+            dx,dy,h,_=_foot((-v+(.5 if j>0 else 0))%1,False,(51.,0.))
+            box(d,px+j*25+dx*1.56*sin(pi*v)-25,818-h*1.56*sin(pi*v),50,37,'#f1e5c5',15)
     wobble=0
     if key=='knocks':
         for b in (.18,.52):
@@ -884,7 +890,16 @@ def _door(im,d,key,t,u):
     dot(d,xx,451,35,'#d8cca9')
     line(d,[(xx,449),(xx-113,449)],'#947a54',23)
     line(d,[(xx,443),(xx-113,443)],PAPER,12)
-    if opened:return
+    if opened:
+        if key!='peek':
+            # Only the far forearm crosses the edge of the leaf. Restore
+            # its hidden part behind the shoes, never draw a second elbow.
+            hx,hy=palms[-1]
+            if hx<x:
+                line(d,[(x+2,hy+12),(hx,hy)],'#e7ac82',23)
+            _smallshoes(d,px-114*v,yy,size)
+            for side in (-1,1):grip(d,*palms[side],1.48,'pink',side)
+        return
     q=ease(u,.05,.65) if key=='hanging' else 1-ease(u,.08,.87) if key=='lift' else 0 if key=='knocks' else 1
     h=428-358*(1-q)
     dx=-620*(1-q)
@@ -1421,7 +1436,12 @@ def _thread(im,d,key,t,u):
             dot(d,393,679,5,PAPER)
     if key in ('mended','whitethread','liang') or key=='turnscarf' and q>.5:
         for j in range(7):
-            line(d,[(360-39*w/545,628+j*9),(360+39*w/545,630+j*9)],'#db5b46',6)
+            a=37*w/545
+            y=628+j*9
+            path=[(360-a,y),(360,y+3),(360+a,y+1)]
+            line(d,path,'#823630',9)
+            line(d,path,'#ffb380',5)
+            dot(d,360+(-1)**j*a,y+1,3,'#ffc694')
     if key in ('whitethread','liang'):
         v=.61*ease(u,.03,.84) if key=='whitethread' else .61+.39*ease(u,.03,.24)
         # Reveal the existing white embroidery as the bent edge straightens.

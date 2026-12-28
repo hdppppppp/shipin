@@ -689,7 +689,9 @@ def _picture(im,key,t,u):
         _cover(im,(32,34,30),.69)
         y=509+(1-_ease(u,.05,.64))*534 if key=='phone' else 509
         _mobile(d,360,y,543,361)
-        _palm(d,360,y+38,1.57,1)
+        photo=Image.new('RGBA',(543,361))
+        _palm(ImageDraw.Draw(photo),271,217,1.48,1)
+        im.alpha_composite(photo,(89,round(y-180)))
         if key!='memory_hand':
             _finder(d,360,y,396,319,TEAL)
             for i in (-1,1):
@@ -828,7 +830,7 @@ def _concert(im,key,t,u):
         if key=='projection':
             _cover(im,(30,39,49),1-_ease(u,.14,.5))
         if key in ('duet','on_wall','look_mom','matches') or (key=='remote' and u>.46):
-            _mute(d,357,214)
+            _mute(d,587,216)
         if key not in ('projection','on_wall'):
             person(im,337,865,'me',1.2,'stand','happy',t=t,voice=jaw if key in ('duet','matches','look_mom') else .01)
             person(im,542,866,'pink',.96,'point' if key=='look_mom' else 'stand',
@@ -1065,15 +1067,20 @@ def _hand(d,x,y,s,angle,skin):
         _stroke(d,[p(a,-7),p(1.91*a,b)],skin,4.8*s)
 
 
-def _applause(d,x,y,s,t,color,skin,seed,strength):
+def _applause(d,x,y,s,t,color,skin,seed,strength,balcony=False):
     for i in (-1,1):
         a=seed+sin(t*5.2+seed*.2)+t*10.8
         h=sin(a)*.38*i
         mid=(x+i*(85+5*cos(a))*s,y-(43+71*strength)*s)
         top=(x+i*(63+12*sin(a))*s,y-(39+151*strength)*s)
+        if balcony:
+            # Hands stay within one seat. Neighbours raise their hands to different heights.
+            h=i*.21*sin(a)
+            mid=(x+i*66*s,y-(42+63*strength)*s)
+            top=(x+i*(66+2*sin(a))*s,y-(39+(149+17*(-1)**seed+7*sin(a))*strength)*s)
         _stroke(d,[(x+i*40*s,y-111*s),mid],color,25*s)
         _stroke(d,[mid,top],color,19*s)
-        _hand(d,*top,1.22*s,h,skin)
+        _hand(d,*top,(.96 if balcony else 1.22)*s,h,skin)
 
 
 def _balcony(im,t,u,kind):
@@ -1082,17 +1089,19 @@ def _balcony(im,t,u,kind):
     crowd=('dad','mom','gran','guard','teacher','principal','cook')
     for j in range(3):
         y=291+j*255
-        s=.69+j*.095
+        s=.66+j*.065
         d.rectangle((0,y-65,720,y+14),'#8c423d')
         for k in range(5):
             who=crowd[(k+2*j)%len(crowd)]
             x=77+k*144
-            a=_ease(u,(2-j)*.22+.019*k,(2-j)*.22+.3+.019*k)
+            start=(2-j)*.235+.032*k+.041*(k%2)
+            a=_ease(u,start,start+.29)
             if kind=='audience_photo':a=1.
             y0=y+60-55*a
             _body(im,x,y0,who,s,t+.17*k,'happy')
             skin,hair,top,_=CAST[who]
-            _applause(d,x,y0-66*s,s,t,top,skin,j+k,a)
+            _applause(d,x,y0-66*s,s,t,top,skin,j+k,a,True)
+        d.rectangle((0,y+8,720,y+76),'#3a2833')
         d.rectangle((0,y-52,720,y+8),'#8b5044')
         d.rectangle((0,y-57,720,y-44),'#d8a85a')
         d.line((0,y+7,720,y+7),'#aa6d47',3)
@@ -1624,10 +1633,23 @@ def _essay(im,key,t,u):
     else:
         _wood(d)
         if key=='draft':
-            _paper(d,117,163,467,616,'#a6beaa')
-            d.rectangle((142,188,557,731),outline=TEAL,width=4)
-            _text(d,353,313,'作 文 本',62,TEAL)
-            _text(d,353,572,'林小满',38,INK)
+            _paper(d,117,163,467,616,'#fff4d9')
+            for j in range(11):d.line((145,288+j*42,559,288+j*42),'#d7c5ab',2)
+            _text(d,351,229,'草稿本',32,TEAL)
+            _text(d,351,304,'可给我下的那碗面，',32,INK)
+            a=pi*_ease(u,.29,.94)
+            w=round(467*abs(cos(a)))
+            if w>0:
+                cover=Image.new('RGBA',(467,616),'#a6beaa' if a<pi/2 else '#90ab9b')
+                c=ImageDraw.Draw(cover)
+                c.rectangle((21,24,444,588),outline=TEAL,width=4)
+                if a<pi/2:
+                    _text(c,233,150,'作 文 本',62,TEAL)
+                    _text(c,233,409,'林小满',38,INK)
+                h=round(616+51*sin(a))
+                layer=cover.resize((w,h),Image.Resampling.BICUBIC)
+                im.alpha_composite(layer,(117 if a<pi/2 else 117-w,163-(h-616)//2))
+            d.line((117,163,117,779),'#597b6e',6)
         elif key=='missing':
             _printed(d,185,False,False,True)
             y=499+682*(1-_ease(t,.02,.39))

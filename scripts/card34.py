@@ -354,13 +354,13 @@ def _keepsake(im, k, t, u):
     d = table(im)
     if k in ('scissors', 'save'):
         # The scissors stop just short of the laminate. Both cuts meet mid-gesture.
-        a = go(u, .04, .82) if k == 'scissors' else 1
-        b = go(u, .02, .29) if k == 'save' else 0
+        a = go(u, .34, .96) if k == 'scissors' else 1
+        b = go(u, .02, .35) if k == 'scissors' else 1
         c = go(u, .28, .78) if k == 'save' else 0
         _lay(im, _card('old'), 236-65*c, 514+84*c, .74+.04*c, 5+5*c)
         _scissors(d, 873-291*a+254*c, 486-4*a-58*c, .52-.28*a+.13*c)
-        if k == 'save':
-            _hand(d, 273-369*(1-b)-74*c, 677+124*(1-b)+100*c, -5)
+        seize=go(u,.02,.32) if k=='save' else 0
+        _hand(d,133-305*(1-b)+140*seize-74*c,659+124*(1-b)+18*seize+100*c,-5)
     elif k in ('portrait', 'move_down'):
         v = go(u, .04, .82) if k == 'move_down' else 0
         push = go(u) if k == 'portrait' else 1
