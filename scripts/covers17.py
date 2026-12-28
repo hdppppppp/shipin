@@ -168,19 +168,24 @@ def _sound(im, d):
     _dot(d, 359, 324, 11, INK)
     for j in range(7):
         _dot(d, 297+j*21, 360, 5, '#344f53')
-    # Two heads in the foreground anchor each pair of applauding arms.
-    for x, c in ((180, '#402e38'), (498, '#513336')):
-        _dot(d, x, 576, 98, '#5b4140', 34)
-        _dot(d, x, 555, 68, c, 66)
-        _dot(d, x-24, 501, 22, c, 14)
-        d.arc((x-49,504,x+50,575),202,290,'#785055',5)
-    for x, y, a, skin, sleeve in ((106, 471, -.39, '#e5ad76', TEAL),
-                                  (254, 478, .4, '#efbd91', '#b74232'),
-                                  (424, 477, -.32, '#d2906c', TEAL),
-                                  (572, 457, .5, '#efb78c', '#bb6740')):
-        _stroke(d, [(x, y), (x-47*a, y+62)], skin, 32)
-        _stroke(d, [(x-39*a, y+46), (x-72*a, 554)], sleeve, 46)
-        _hand(d, x, y, 1.88, a, skin)
+    # The front row is cropped at the shoulder, just below the stage.
+    d.rounded_rectangle((35,526,684,581),12,'#8d4b35')
+    d.rounded_rectangle((28,523,691,543),8,'#cc8d4e')
+    for x, c, sleeve, skin in ((188,'#402e38',TEAL,'#edb682'),
+                                (528,'#513336','#b74232','#d99671')):
+        for side in (-1,1):
+            u=x+side*106
+            _stroke(d, [(u,461),(u-side*5,525)], skin, 29)
+            _stroke(d, [(u-side*4,512),(u-side*15,574),(x+side*53,590)], sleeve, 42)
+            _hand(d, u, 461, 1.55, .33*side, skin)
+        d.rounded_rectangle((x-81,570,x+81,652),34,sleeve)
+        d.rectangle((x-81,612,x+81,652),sleeve)
+        _dot(d,x,577,36,skin,25)
+        for side in (-1,1):_dot(d,x+side*64,531,14,skin,19)
+        _dot(d, x, 514, 73, c, 70)
+        _dot(d, x-23, 455, 22, c, 17)
+        d.arc((x-46,458,x+46,541),209,282,'#785055',4)
+        d.line((x-58,625,x+58,625),'#ffdf92',5)
 
 
 def _bridge(im, d):
