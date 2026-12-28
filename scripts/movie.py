@@ -14,7 +14,7 @@ ROOT=Path('build')
 def run(args):
     return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
 
-def check(path,expected):
+def check(path,expected,episode,shots):
     with av.open(str(path)) as mp4:
         video,audio=mp4.streams.video[0],mp4.streams.audio[0]
         if (video.width,video.height,video.codec_context.name,audio.codec_context.name,video.average_rate)!=(1080,1920,'h264','aac',FPS):
@@ -27,6 +27,9 @@ def check(path,expected):
     subprocess.run([FFMPEG,'-nostdin','-xerror','-v','error','-i',str(path),'-f','null','-'],check=True)
     with path.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
     result=dict(file=path.name,seconds=round(expected,2),volume=level,sha256=sha,bytes=path.stat().st_size,fps=FPS,speaker=os.getenv('SPEAKER'))
+    result.update(shots=len(shots), opening=shots[0]['text'],
+                  story_sha256=hashlib.sha256(Path('stories',episode+'.txt').read_text('utf-8-sig').encode()).hexdigest(),
+                  revision=os.getenv('GITHUB_SHA'))
     print('VERIFIED',json.dumps(result,ensure_ascii=False),flush=True)
     (ROOT/'check'/'media.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
     if 'GITHUB_STEP_SUMMARY' in os.environ:
@@ -48,15 +51,19 @@ def main(episode,mode):
             '-r',str(FPS),'-i','pipe:0','-i',str(song),'-map','0:v','-map','1:a',
             '-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast',
             '-threads','3','-crf','21','-g','60','-c:a','aac','-b:a','160k','-movflags','+faststart',
-            '-metadata','title=梧桐小学 · '+title,str(out)],stdin=subprocess.PIPE)
+            str(out)],stdin=subprocess.PIPE)
     try:
         for i,(shot,timing) in enumerate(zip(shots,timings)):
             mark=round(timing['end']*(.87 if shot['opts'].get('kind')=='sign' else .55))
+            if i==len(shots)-1:
+                mark=min(timing['frames']-1,timing['end']+round(.48*FPS))
             print(f'{i+1:02}  {timing["frames"]:3}  {shot["text"]}')
             for k in range(timing['frames']) if proc else [mark]:
                 rgb=frame(episode,title,i,shot,timing,k,FPS,i==len(shots)-1)
                 if k==mark:
                     sheet.paste(rgb.resize((162,288),Image.Resampling.LANCZOS),(162*(i%6),288*(i//6)))
+                if i==0 and k==mark:
+                    rgb.resize((360,640),Image.Resampling.LANCZOS).save(ROOT/'check'/'opening.jpg',quality=92)
                 if proc:proc.stdin.write(rgb.tobytes())
     finally:
         if proc:
@@ -65,6 +72,6 @@ def main(episode,mode):
     sheet.save(ROOT/'check'/'proof.jpg',quality=88)
     if proc:
         if rc:raise RuntimeError(f'Encoder exited with status {rc}')
-        check(out,count/FPS)
+        check(out,count/FPS,episode,shots)
 
 if __name__=='__main__':main(*sys.argv[1:])

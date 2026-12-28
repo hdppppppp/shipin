@@ -1,31 +1,35 @@
 第二十一个人
-我们班四十一个人，/放学前，大家都盯着我的*右手*。|room sit boy.sit.left red.sit.left mint.sit.left girl.sit.left brown.sit.left me.write.shy|title=自习课 clock=16:13 desk=paper fx=bell
-学校规定，数学练习，/限时二十分钟。|class teacher.hold.neutral.book|clock=16:00 title=数学练习
-要有一半以上的同学能做完。|class|cut=counter cam=still fx=tick
-要是做不完，/明天就能*少写一页*。|seat pink.clap.happy girl.wave.happy boy.raise.happy|title=自习课 desk=papers
-那天，我刚举起手，/老师就按停了秒表。|seat me.raise.shy|title=自习课 clock=16:20 desk=paper cam=close
+我们学校有一个规矩。|room write boy.sit.left red.sit.left mint.sit.left me.write.shy|title=自习课 clock=16:13 desk=paper fx=bell
+每天放学前的数学练习，/限时二十分钟。|class teacher.hold.neutral.book|clock=16:00 title=数学练习
+要是能做完的同学，/还不到全班的一半，|class|cut=counter cam=still fx=tick
+第二天，全班就能*少写一页*。|seat pink.clap.happy girl.wave.happy boy.raise.happy|title=自习课 desk=papers
+我们班四十一个人。/一有二十个人交了本子，|room sit boy.sit.left red.sit.left mint.sit.left girl.sit.left brown.sit.left me.write.shy|title=自习课 clock=16:19 desk=paper
+大家就都盯着我的右手。|seat me.write.shy|title=自习课 clock=16:19 desk=paper cam=push
+有一回，我刚举起手，/老师就按停了秒表。|seat me.raise.shy|title=自习课 clock=16:20 desk=paper cam=close
 十九分五十八秒。|class|cut=stopwatch cam=still fx=tick
 我是第二十一个。|class|cut=threshold cam=still fx=ding
 老师松了口气。|class teacher.nod.happy|title=自习课 clock=16:20
 后排传来好大一声叹气。|room sit boy.sleep girl.sit.sad red.sleep me.sit.left|focus=boy title=自习课 clock=16:20 desk=paper gap=0.33
 第二天，小葵来跟我商量。|lunch pink.walk me.hold.neutral.bottle|focus=pink label=小葵
 小满，写完别急着举手。/你好歹再验一遍呀。|lunch pink.talk.shy|cam=close
-我验了*两遍*。|seat me.write|title=验算 desk=papers clock=16:20 fx=chalk
+那天，我验了*两遍*。/铃响了才交本子。|seat me.write|title=验算 desk=papers clock=16:20 fx=chalk
 第三天，练习果然少了一页。|room clap me.sit.happy|desk=paper title=自习课 fx=clap
 课间，我去打了趟水。|stairs me.walk.happy|title=二楼 focus=me cam=follow
 回来，桌上多了三颗水果糖。|class|cut=candy cam=pull fx=ding gap=0.32
-老师也发现我最近有点慢。|class teacher.stand.worry|title=自习课
+可老师也发现了，/我老是差那么一点儿。|class teacher.stand.worry|title=自习课
 她把椅子搬到了我旁边。|class|title=自习课 clock=16:04 cut=tutor cam=still fx=step
 我刚在纸上画出第一只鸡，/她就拿笔点了点。|class|cut=hen cam=still fx=tick
 鸡兔同笼，昨天教你的。/先假设全是鸡。|class teacher.point.happy|speak=teacher title=鸡兔同笼
 我赶紧把鸡擦掉了。|class|cut=rub cam=still
 那天，我只用了十六分钟。|seat me.raise.happy|clock=16:16 title=自习课 desk=paper
 后来老师天天坐我旁边，/我越算越快。|seat me.write teacher.nod.happy|title=自习课 clock=16:11 desk=paper
-再后来，她把椅子，/搬到了别人旁边。|class|title=自习课 clock=16:08 cut=tutor_next cam=wide fx=step gap=0.32
-有一回，我交了本子，/从后排经过。|class me.walk mint.sit|focus=mint label=小谭 title=自习课 clock=16:14
+再后来，谁快做完了，/老师就把椅子搬到谁旁边。|class|title=自习课 clock=16:08 cut=tutor_next cam=wide fx=step gap=0.32
+有一天，我交了本子，/从最后一排经过。|class me.walk mint.sit|focus=mint label=小谭 title=自习课 clock=16:14
 小谭也在画鸡。|seat mint.write.shy|desk=paper title=自习课 clock=16:14
-我问他，你还没学会那个办法吗？|seat me.talk mint.sit.left|desk=paper title=自习课
-他说，什么办法？|seat mint.talk|desk=paper cam=close title=自习课 gap=0.28
+我笑他，你也想要水果糖啊？|seat me.talk mint.sit.left|desk=paper title=自习课
+他说，什么糖？/你能帮我数数，有几条腿吗？|seat mint.talk|desk=paper cam=close title=自习课 gap=0.28
 我在他旁边蹲下来，/从头数到尾。|class|cut=count_hens cam=still fx=tick
 他已经画了*二十七只鸡*了。|class|cut=flock cam=still gap=0.6
-那时候，离放学，/还有五分钟。|class|cut=last_hen cam=pull gap=0.67
+我问他，老师没来教过你吗？|seat me.talk.surprise mint.sit.shy|desk=paper title=自习课 clock=16:15
+他说，每回我刚画到这儿，|seat mint.talk.shy|desk=paper cam=close title=自习课 clock=16:15 gap=0.32
+老师就数够*二十一个*了。|class|cut=last_hen cam=pull gap=1.05

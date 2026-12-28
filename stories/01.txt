@@ -1,10 +1,10 @@
 举手
-我们班几点放学，/得看小胖的*两只手*。|track me.run fat.wave.happy -boy.walk|focus=fat label=小胖 cam=wide
-每节课快结束的时候，/老师都要问一句。|class teacher.talk.happy|title=数学课 clock=15:55
+我们学校有一个规矩。|track me.run fat.wave.happy -boy.walk|cam=wide
+每节课下课前，老师都要问，|class teacher.talk.happy|title=数学课 clock=15:55
 大家都听懂了吗？|room sit me.sit.right fat.sit.shy|clock=15:55 desk=paper
-听懂了的同学，/就把手举起来。|seat me.raise.happy girl.raise boy.raise|clock=15:56 focus=me label=我
+听懂了，/就把手举起来。|seat me.raise.happy girl.raise boy.raise|clock=15:56 focus=me label=我
 只要有*一个人*没举手，/老师就得再讲一遍。|room raise fat.sit.sad|clock=15:56 focus=fat label=小胖
-一直讲到，/最后那个人也听懂了。|class teacher.point.happy|title=再讲一遍 clock=15:57 fx=chalk
+全班的手都举齐了，/才能下课。|class teacher.point.happy|title=再讲一遍 clock=15:57 fx=chalk
 刚开始，/我们都挺喜欢这个规定。|grove boy.run.happy me.run.happy fat.wave.happy|focus=me cam=follow fx=step
 尤其是小胖，/他数学一直不太好。|library fat.read.sad.book|cam=push
 一道题听上三四遍，/他就会了。|seat me.sit.right fat.raise.happy|desk=paper fx=ding

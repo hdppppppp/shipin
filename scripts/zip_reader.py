@@ -97,7 +97,8 @@ def groups(lines, pair):
     while i < len(lines):
         a = lines[i]
         n = 1
-        if pair and i + 1 < len(lines):
+        # Keep the fixed opening intact. Do not split it at a guessed breath.
+        if pair and i + 1 < len(lines) and not (i == 0 and a == "我们学校有一个规矩."):
             b = lines[i+1]
             if (a[-1] not in "?!"
                     and len(a+b) <= 39

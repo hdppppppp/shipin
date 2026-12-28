@@ -1,8 +1,8 @@
 好孩子
-小安最怕的，/是*星期一*早上。|stop me.walk boy.hold.worry.bag red.walk|cam=wide
+我们学校有一个规矩。|stop me.walk boy.hold.worry.bag red.walk|cam=wide
 每个星期一，/都要选出一个最善良的孩子。|room write|title=好孩子评选 desk=paper
-当选的人，/能戴上一枚金色的徽章。|note 好孩子|kind=badge fx=ding
-还要负责帮助班里/所有需要帮助的同学。|class teacher.talk boy.stand.happy+|title=互相帮助
+谁当选了，/谁就得帮全班的忙。|class teacher.talk boy.stand.happy+|title=互相帮助
+这枚金色的徽章，/就是给他的。|note 好孩子|kind=badge fx=ding
 头一回，/我们选了小安。|stage boy.stand.happy+|title=好孩子评选 focus=boy label=小安
 他以前就特别热心。|library boy.wave.happy me.hold.happy.book|cam=wide
 我忘带橡皮，/他把自己的掰了一半给我。|seat me.write.sad boy.sit.happy|desk=paper focus=boy

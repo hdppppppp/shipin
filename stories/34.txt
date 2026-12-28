@@ -1,8 +1,10 @@
 关系那一栏
-我有两张表，/上面问的都是同一个问题。|class|cut=two_forms cam=still fx=page
+我们学校有一个规矩。|home me.read.sad.paper|cam=push fx=page
+家里有亲人去世，/可以请三天假。|office teacher.hold.neutral.paper me.stand.sad|title=办公室
+可得从请假条上那几个框里，/挑一个打勾。|seat me.write.shy|desk=paper clock=10:15
+请假条上有一栏，/我在接送卡上也见过。|class|cut=two_forms cam=still
 这个人，跟你是什么*关系*？|class|cut=question cam=push gap=0.28
-我们学校规定，/家里有亲人去世，可以请三天假。|office teacher.hold.neutral.paper me.stand.sad|title=办公室
-那天，我在请假条上，/写了两个字。|seat me.write.shy|desk=paper clock=10:15
+我写了两个字。|seat me.write.shy|desk=paper clock=10:16
 奶奶。|class|cut=grandmother cam=still fx=chalk
 老师问我，小满，/你上个星期的作文里，|office teacher.read.neutral.paper|title=办公室
 不是刚写过，/你奶奶住在东北吗？|office teacher.talk.surprise|cam=close
@@ -10,13 +12,13 @@
 今天要去送的，/是住我家楼下的何奶奶。|blocks gran.wave.happy|focus=gran label=何奶奶 time=evening
 爸爸妈妈下班晚，/从我上幼儿园起，|yard me.stand.shy guard.stand|time=evening cam=wide
 一直是她来接我。|blocks|cut=holding cam=still time=evening
-她家有只小板凳，/凳子腿断过两回。|home|cut=stool cam=still
-都是我坐断的。|home|cut=repair cam=still gap=0.4
+我每天坐在她家那只小板凳上，/等妈妈下班。|home|cut=stool cam=still
+凳子腿都让我坐断了两回。|home|cut=repair cam=still gap=0.4
 老师打电话问了妈妈，/把请假条退给我。|office teacher.stand.worry me.stand.sad|pass=teacher:me:paper
 她说，邻居，/不在这张表上。|class|cut=no_box cam=still fx=page gap=0.43
 下午有随堂测验，/考完我就让你走。|class teacher.talk.worry|title=随堂测验 clock=13:30
 那天，我第一个交卷。|room write me.raise.worry|desk=paper focus=me title=随堂测验 clock=14:10
-我连书包都没拿，/一口气跑到楼下。|crossing me.run.worry|cam=follow drift=412 focus=me fx=step
+我连书包都没拿，/一口气跑回了家。|crossing me.run.worry|cam=follow drift=412 focus=me fx=step
 白棚子已经拆了。|blocks|cut=gone cam=wide gap=0.55
 何奶奶的儿子，/正在往车上搬东西。|blocks|cut=van cam=still
 他看见我，问，/那只小板凳，|blocks uncle.stand.worry me.stand.shy|speak=uncle focus=uncle label=何叔叔

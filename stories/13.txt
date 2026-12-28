@@ -1,29 +1,30 @@
 我弟弟叫小明
-在我的作文本里，/我弟弟叫小明。|class|cut=two_names cam=still fx=page
+我们学校有一个规矩。|home me.read.neutral.book white.stand.happy|cam=still fx=page
+写作文，写错一个字，/就扣一分。|room write|title=作文课 desk=paper
+同一个字写错几回，/就扣几回。|class teacher.point|speak=teacher title=错别字
+所以，在我的作文本里，/我弟弟叫小明。|class|cut=two_names cam=still fx=page
 在家里，我喊一百声小明，/他都不带回头的。|class|cut=ignored cam=still
 他出生那年，爷爷抱着本字典，/翻了三天，|class|cut=pages cam=pull fx=page
 给他取了个名字，叫*骁骁*。|class|cut=real_name cam=push
 爷爷说，这是两匹跑得特别快的小马。|class|cut=ponies cam=still gap=0.35
-上三年级以后，/作文有了个新规矩。|room write|title=作文课 desk=paper fx=bell
-同一个字，写错几回，/就扣几回分。|class teacher.point|speak=teacher title=错别字
-实在不会写，可以换个说法。/意思差不多就行。|class teacher.talk.happy|title=错别字 cam=close
+老师说，碰上不会写的字，/就换个说法。|class teacher.talk.happy|title=错别字 cam=close
 头一篇，我写弟弟小时候学走路。|seat me.write.happy|desk=paper title=我的弟弟
 他从沙发这头，/摇摇晃晃走到那头。|class|cut=first_steps cam=still fx=step
 一共走了九步。|class|cut=step_marks cam=still
-我在作文里喊了他九声骁骁。|class|cut=nine_calls cam=still
-那回，光他的名字，/我就丢了*十八分*。|class|cut=lost_eighteen cam=pull fx=chalk gap=0.42
+我一步喊一声骁骁。/写的都是消失的消。|class|cut=nine_calls cam=still
+九声骁骁，/光他的名字就扣了*十八分*。|class|cut=lost_eighteen cam=pull fx=chalk gap=0.42
 第二回，我把骁骁全改成了弟弟。|seat me.write.shy|title=我的弟弟 desk=paper
 老师在旁边画了条波浪线。|class|cut=underline cam=still
 一会儿弟弟，一会儿弟弟，/读着多绕口呀。|office teacher.talk me.stand.shy|title=办公室
 给他起个小名吧。|office teacher.talk.happy|title=办公室 cam=close
-后来，我作文里的弟弟，/就叫小明了。|class|cut=renamed cam=push fx=chalk
+我想了想，/小明这两个字，我都会写。|class|cut=renamed cam=push fx=chalk
 小明学会了骑车。|track|cut=cycle cam=wide
 小明把门牙磕掉了。|clinic white.stand.shy mom.stand.worry|focus=white label=弟弟
 小明还拿妈妈的口红，/给家里的金鱼涂了嘴巴。|class|cut=fish cam=still gap=0.31
-每回老师把我的作文贴在墙上，/我都带弟弟去看。|notice me.point.happy white.back|title=优秀作文
+每回作文贴上了墙，/我都拉弟弟去看。|notice me.point.happy white.back|title=优秀作文
 昨天，他上一年级了。|yard me.walk.happy white.walk.happy|title=梧桐小学 cam=wide fx=bell
 一回家，/就把新发的田字格本摊在我面前。|class|cut=exercise cam=still fx=page
-整整一页，/全是歪歪扭扭的骁字。|class|cut=practice cam=push
+整整一页，/全是他名字里的那个骁。|class|cut=practice cam=push
 最后那两个，/还用红铅笔圈了起来。|class|cut=circles cam=still fx=chalk gap=0.4
 他指着那两个字说，哥哥，|class|cut=point_name cam=still
 下回你写到我的时候，/叫我一声。|class|cut=brother cam=push gap=0.47

@@ -1,10 +1,9 @@
 合影
-老师把我的合影，/贴到了最高的那一排。|hall|cut=cork cam=still fx=bell
-我一眼就认出了，/妈妈那件绿毛衣。|hall|cut=sweater cam=still
-我们班每个星期天，/都得交一张跟爸爸妈妈的合影。|class teacher.hold.happy.paper|title=亲子合影
+我们学校有一个规矩。|hall|cut=cork cam=still fx=bell
+每个星期天，/都得交一张跟爸爸或妈妈的合影。|class teacher.hold.happy.paper|title=亲子合影
 爸妈在外地上班的，/可以交视频通话的*截图*。|class|cut=call_rule cam=still fx=ding
 老师会把照片洗出来，/贴在教室后面。|hall|cut=on_wall cam=wide
-我妈妈在外地，/住在一个小男孩家里。|blocks mom.walk white.walk.happy|time=evening cam=wide
+我妈妈在外地给人带孩子，/就住在那个小男孩家里。|blocks mom.walk white.walk.happy|time=evening cam=wide
 她每天给他做饭，|kitchen mom.stand white.hold.happy.bread|cut=soup
 接他放学。|crossing mom.walk white.run.happy|time=evening cam=still drift=105
 晚上，还得把他哄睡着了，|bedroom|time=night cut=bedtime cam=still
@@ -23,7 +22,8 @@
 他也往左边歪歪脑袋。|home|cut=tilt_both cam=still time=evening
 我们俩笑得不行。|home|cut=shutter cam=still time=evening fx=ding
 那是我交过的，/最好看的一张照片。|home me.stand.happy|time=evening cam=close gap=0.42
-星期一，新来的同学指着照片问我，/这是你弟弟呀？|hall mint.point me.stand.left|speak=mint focus=mint label=新同学
+星期一，我在最高的那一排，/认出了妈妈那件绿毛衣。|hall|cut=sweater cam=still
+新来的同学指着照片问我，/这是你弟弟呀？|hall mint.point me.stand.left|speak=mint focus=mint label=新同学
 我摇了摇头。|hall|cut=no_brother cam=still
 他又问，/那你怎么跑到*他们家*照片里去了？|hall mint.talk me.stand.surprise|focus=me gap=0.41
 我凑近一看。|hall|cut=look_closer cam=still

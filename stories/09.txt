@@ -1,25 +1,26 @@
 一分也别多
-我们班，听写得了满分的，/火车就*开不动*了。|hall|cut=terminal cam=still fx=bell
-每个星期五，/老师都报一百个词。|room write|desk=paper title=周五听写 clock=10:45
-比上回多写对一个，/就能给小火车添一节车厢。|hall|cut=couple cam=still fx=ding
-我问，那多写对十个呢？|class me.raise.happy -teacher.stand|speak=me title=听写
-老师说，进步一次，/当然只能添*一节*。|class teacher.talk.happy|title=听写 cam=close
-我头一回就考了一百分。|seat me.hold.happy.paper|desk=none title=发本子
-连着五个星期，/我考的都是一百。|class|cut=perfect cam=pull fx=page
+我们学校有一个规矩。|grove me.hold.happy.paper boy.hold.happy.paper|cam=still fx=bell
+每周五听写，/只要比上回考得好，|room write|desk=paper title=周五听写 clock=10:45
+走廊上的小火车，/就能添一节车厢。|hall|cut=couple cam=still fx=ding
+我问，那我要是多考十分呢？|class me.raise.happy -teacher.stand|speak=me title=听写
+老师说，进步一回，/只添*一节*。|class teacher.talk.happy|title=听写 cam=close
+转学来的头一回听写，/一百个词，我全写对了。|seat me.hold.happy.paper|desk=none title=发本子
+一连五个星期，/我考的都是一百。|class|cut=perfect cam=pull fx=page
 我妈一见我就问，/今天火车开到哪儿啦？|shop mom.talk.happy me.stand.shy|time=evening
 我没敢告诉她。|crossing me.walk.sad|time=evening focus=me cam=follow
-我那儿还只有个车头。|hall|cut=station cam=pull gap=0.4
+我的小火车，/还光秃秃的，只有个车头。|hall|cut=station cam=pull gap=0.4
 同桌阿木的火车，/已经拐了个弯。|hall|cut=bend cam=still fx=ding
-我去跟他讨教。|seat me.talk boy.sit.right|focus=boy label=阿木 desk=paper
+我数了数，/一共七节车厢。|hall|cut=terminal cam=still gap=0.2
+我趁下课问他，/你是怎么考的？|seat me.talk boy.sit.right|focus=boy label=阿木 desk=paper
 他把铅笔盒打开了。|class|cut=tin fx=page cam=still
 盖子里头贴着张小纸条。|class|cut=plan cam=push
 十月十一号，八十六。/十月十八号，八十七。|class|cut=next_week cam=still fx=tick
 我说，不对呀。/今天才十一号。|seat me.talk.surprise|cam=close desk=paper
 下个星期考几分，/你怎么就知道了？|seat me.point.surprise boy.sit.shy|speak=me desk=paper
 阿木说，那得看你，/想把火车开到哪儿。|seat boy.talk.happy|desk=paper gap=0.35
-他掰着指头帮我算了算。|grove me.stand.right -boy.nod|time=evening cam=wide
-离放寒假，/还剩*九个星期*。|class|cut=nine_weeks cam=pull fx=tick
-下一回听写，/我特意留了九个空。|class|cut=blanks cam=still fx=chalk
+到了十一月底，/我也给自己排了张表。|grove me.stand.right -boy.nod|time=evening cam=wide
+我算好了，这次过后，/放寒假前还要听写*九回*。|class|cut=nine_weeks cam=pull fx=tick
+那天，我特意留了九个空。|class|cut=blanks cam=still fx=chalk
 放学的时候，老师把我叫住了。|hall me.walk.left -teacher.wave.worry|time=evening
 小满，你把这九个词再写一遍。|office teacher.talk.worry me.stand.shy|title=办公室 time=evening
 我顺手就写出来了。|class|cut=filled cam=still fx=chalk
@@ -28,5 +29,5 @@
 她凑到我耳朵跟前说，|office|title=办公室 cut=lean_close time=evening cam=push
 这回给你补上了。/回家别跟妈妈说啊。|office teacher.talk.happy|time=evening title=办公室
 我低头盯着那个红圈，/眼泪啪嗒啪嗒地往下掉。|class|cut=blur cam=still fx=drop gap=0.45
-老师赶紧又补了一句，|office teacher.stand.worry me.cry.sad|title=办公室 time=evening
-放心，/成绩册上我也给你改了。|hall|cut=station_out time=evening cam=pull gap=0.8
+老师以为我怕我妈看见，/赶紧又补了一句，|office teacher.stand.worry me.cry.sad|title=办公室 time=evening
+放心，/成绩册上我也给你改了。|hall|cut=station_out time=evening cam=pull gap=1.05

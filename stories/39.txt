@@ -1,11 +1,11 @@
 两个签名
-我最喜欢学校发的，/是明天一早，/就得交回来的*通知单*。|class|cut=receipt cam=still fx=bell
-还得是下面有两个小方框的那种。|class|cut=boxes cam=still
-我们学校规定，/有些通知，光爸爸签字不行。|class teacher.hold.neutral.paper me.stand.left|title=春游通知 focus=teacher speak=teacher
-光妈妈签，也不行。|seat me.read.neutral.paper|title=春游通知 desk=none
-两个框，一个也不能空着。|class|cut=both cam=still
-以前，我最讨厌这种通知。|home me.hold.worry.paper|time=evening cam=push
-我爸一签名，/恨不得把整张纸都占了。|home|cut=bigname cam=still fx=chalk
+我们学校有一个规矩。|home dad.stand.happy me.hold.happy.paper -mom.stand.happy|time=evening cam=still fx=page
+有些通知单，/第二天一早就得交回去。|class|cut=receipt cam=still fx=bell
+底下两个框，/一个要爸爸的名字，一个要妈妈的。|class|cut=boxes cam=still
+少一个名字都不行。|class|cut=both cam=still
+我现在最盼着发这种通知。|seat me.read.happy.paper|title=春游通知 desk=none
+以前，我可烦它了。|home me.hold.worry.paper|time=evening cam=push
+我爸签个名，/最后一个字总跑到我妈的框里。|home|cut=bigname cam=still fx=chalk
 我妈那三个字，/就得挤到边边上去。|home|cut=smallname cam=still gap=0.33
 后来，爸爸搬走了。|blocks|cut=moving cam=wide time=evening
 星期一到星期五，我跟妈妈住。|kitchen mom.stand.happy me.hold.neutral.bottle|time=evening

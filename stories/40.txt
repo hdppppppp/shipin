@@ -1,10 +1,11 @@
 安静的家
-我上小学三年级那年，/学校要评选，/谁的家*最安静*。|class|cut=silence cam=still fx=bell
-每天晚上写作业的时候，/得把手机摆在桌角。|bedroom|cut=setup time=night cam=still
-按一下那个红点，录半个钟头。|bedroom|cut=record time=night cam=still
-家里人说话的声音越小，/分数就越高。|class|cut=points cam=still
+我们学校有一个规矩。|bedroom me.hold.neutral.book|time=night cam=push fx=page
+要给每个同学家里的声音打分。|class|cut=silence cam=still fx=bell
+每天晚上写作业，/得把手机摆在桌角。|bedroom|cut=setup time=night cam=still
+按一下那个红点，/录够半个钟头，交给老师。|bedroom|cut=record time=night cam=still
+家里越安静，分数就越高。|class|cut=points cam=still
 第一天，爸爸妈妈都不知道，/我在屋里录音。|home|time=night cut=argument cam=still
-吃完饭，我把录好的声音，/放给他俩听。|home|cut=play time=night cam=still
+写完作业，我把录好的声音，/放给他俩听。|home|cut=play time=night cam=still
 才听了两分钟，|home dad.stand.worry me.stand.shy mom.stand.sad|time=night cam=wide
 爸爸就伸过手来，按停了。|home|cut=pause cam=still gap=0.46
 妈妈小声问我，|home mom.stand.worry me.stand.left|time=night
@@ -13,7 +14,7 @@
 爸爸就把电视关了。|home|time=night cut=television cam=still
 妈妈递过去一张电费单。|home mom.stand.neutral dad.stand.left|time=night pass=mom:dad:paper
 爸爸看了一会儿，/翻到背面，写了几个字，|home|time=night cut=money cam=still
-又递了回来。|home dad.stand.neutral mom.stand.left|time=night pass=dad:mom:paper
+又递了回来。/这回，他俩一句也没吵。|home dad.stand.neutral mom.stand.left|time=night pass=dad:mom:paper
 那天的数学题特别简单。|bedroom|time=night cut=sums cam=still
 可我偏偏每道题，/都要验算*两遍*。|bedroom|time=night cut=doublecheck cam=still fx=chalk
 等最后一道题写完，/都过去一个钟头了。|bedroom|time=night cut=hour cam=still

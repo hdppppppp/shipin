@@ -48,21 +48,6 @@ def cap(text):
         x+=d.textlength(t,font=f)
     return plate
 
-@lru_cache(maxsize=16)
-def series(title,num):
-    # School exercise-book label, printed and taped on by hand.
-    im=Image.new('RGBA',(490,202))
-    d=ImageDraw.Draw(im)
-    d.rectangle((24,31,479,193),'#3b281b46')
-    d.polygon([(18,23),(469,20),(472,185),(14,182)],'#fff0ca')
-    d.rectangle((28,33,457,173),outline='#965c3f',width=2)
-    d.line((28,85,457,85),'#965c3f',2)
-    center(d,(242,59),'梧桐小学   ·   第 '+num+' 话',face(26,False),'#6b5444')
-    center(d,(242,128),title,face(min(55,384//len(title)),False),'#863e2e',1,'#863e2e')
-    for dx in [10,387]:
-        d.polygon([(dx,18),(dx+88,7),(dx+91,43),(dx+4,49)],'#dfc484d6')
-    return im.rotate(2,Image.Resampling.BICUBIC)
-
 def ease(x):
     x=max(0,min(1,x))
     return x*x*(3-2*x)
@@ -227,12 +212,6 @@ def tableau(im,shot,i,t,u,voice):
         im.alpha_composite(plaque,(xx,focus[2]-56-round(9*(1-ease((t-.1)*4)))))
     return focus
 
-@lru_cache(maxsize=1)
-def disclaimer():
-    layer=Image.new('RGBA',(340,52))
-    center(ImageDraw.Draw(layer),(170,26),'本故事纯属虚构',face(27,False),(255,244,221,163),2,(42,28,17,92))
-    return layer
-
 def frame(episode,title,i,shot,timing,k,fps,last):
     t=k/fps
     u=k/max(1,timing['frames']-1)
@@ -287,8 +266,6 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         metaphors(im,shot,t,u)
     if 'cut' in o:
         paint(im,episode,{**shot, 'voice':timing['voice'][k]},t,u)
-    if i==0 and p!='note':
-        im.alpha_composite(series(title,episode),(115,round(68-42*(1-ease(t/.36)))))
     raw=np.asarray(im)
     # The camera can travel toward a pupil but never outside the physical set.
     mat=cv2.getRotationMatrix2D((float(tx),float(ty)),roll,zoom)
@@ -307,9 +284,6 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         idx=sum(k>=b for b in timing['breaks'])
         overlay=cap(shot['text'].split('/')[idx])
         rgb.paste(overlay,(0,918),overlay)
-        if i in (0,1):
-            logo=disclaimer()
-            rgb.paste(logo,(190,871),logo)
     if last and k>timing['frames']-fps*.85:
         rgb=Image.blend(rgb,Image.new('RGB',rgb.size,'#211b19'),ease(1+(k-timing['frames']+1)/fps/.85))
     return rgb

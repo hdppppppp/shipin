@@ -1,14 +1,13 @@
 第一个收到
-老师把奖状发给我爸的时候，/我差点儿喊成了*奶奶*。|stage|title=家长表彰会 cut=wrong_award cam=still fx=clap
-我们班有个规矩，/老师在家长群里发通知，|class teacher.talk|title=家长会
-最后一个回收到的家长，|home|cut=slow_reply cam=still fx=ding
-第二天，得来校门口站半个钟头，/帮忙指挥交通。|crossing|cut=traffic cam=still
+我们学校有一个规矩。|crossing|cut=traffic cam=still fx=bell
+老师在家长群里发通知，/谁最后一个回复*收到*，|home|cut=slow_reply cam=still fx=ding
+第二天一早，/谁就得去校门口值班半小时。|crossing dad.stand.worry me.walk|cam=still drift=92
 我爸在车间上班。|blocks|cut=factory cam=still
 进车间以前，/手机要锁进小铁柜。|blocks|cut=lockdoor cam=still fx=tick
 有时候一下班，他打开柜子，|blocks|cut=unlock cam=still time=evening
 屏幕上已经排了*四十个收到*。|blocks|cut=forty cam=still
-头一个礼拜，他站了四天。|crossing|cut=four_days cam=still
-第五天，送我上学的人，/换成了奶奶。|crossing gran.walk.happy me.walk.shy|drift=231 cam=follow focus=me
+头一个礼拜，他就站了四天。|crossing|cut=four_days cam=still
+星期五放学，/来接我的是奶奶。|crossing gran.walk.happy me.walk.shy|drift=118 cam=still time=evening
 爸爸说，再请半个钟头假，/这个月的全勤奖就没了。|kitchen dad.talk.worry -gran.stand|time=evening focus=dad gap=0.24
 那天晚上，他从抽屉里翻了部旧手机。|home|cut=drawer cam=still time=evening
 充了半天电，才开得了机。|home|cut=charge cam=still time=night
@@ -16,16 +15,17 @@
 妈，红花一亮，您就点开。|home|cut=flower_icon cam=still time=night
 再按一下，最底下那两个字。|home|cut=button cam=still time=night fx=tick
 奶奶不认字，可她手快。|kitchen gran.stand.happy|cam=close
-有一回，老师的通知还没发完，|home|cut=half_sent cam=still fx=ding
-我爸就抢了第一。|home|cut=first cam=still gap=0.28
-上星期五，学校开表彰会。|campus me.walk.happy dad.walk|time=evening drift=112
+上星期四，老师刚发了一句，/明天开表彰会。|home|cut=half_sent cam=still fx=ding
+第二句还没发出来，/我爸就抢了第一。|home|cut=first cam=still gap=0.28
+老师还特地给爸爸打了个电话，/请他第二天下午来领奖。|campus me.walk.happy dad.walk|time=evening drift=112
 老师在台上夸我爸，|stage teacher.hold.happy.mic|title=家长表彰会
 说他工作那么忙，/孩子的事，回回都放在头一位。|stage teacher.talk.happy -dad.stand.shy|title=家长表彰会 focus=dad
 台底下，好多人都给他鼓掌。|stage|cut=parents cam=still fx=clap
-他领了奖状，下来问我，|stairs dad.read.happy.paper -me.stand.shy|time=evening
+我拍得手都红了。/我是给奶奶拍的。|stage|title=家长表彰会 cut=wrong_award cam=still fx=clap
+下了台，爸爸问我，|stairs dad.read.happy.paper -me.stand.shy|time=evening
 小满，怎么就你一个人穿着校服？|hall dad.talk.worry -me.stand.shy|time=evening
 别的同学，怎么都穿着白衬衫？|hall|cut=uniforms cam=still time=evening gap=0.29
-我翻出昨天那条通知，/往下划了划。|home|cut=scroll cam=still time=night
+回到家，我翻出奶奶的旧手机，/找到了老师发的第二条。|home|cut=scroll cam=still time=night
 第一行，写的是领奖的时间。|home|cut=when cam=still time=night
 第二行，写的是穿什么衣服。|home|cut=what cam=still time=night gap=0.39
 第三行，紧挨着我爸那张，/笑眯眯的照片。|home|cut=whose cam=still time=night

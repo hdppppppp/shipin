@@ -1,7 +1,7 @@
 最响的节目
-艺术节上，/给我们打分的，是这台机器。|stage|title=艺术节 cut=meter_open cam=still
-每个节目结束，/台边的红灯亮十秒。|stage|title=艺术节 cut=ten_seconds cam=still fx=ding
-谁的掌声最响，/谁就得第一。|stage|title=艺术节 cut=score_test cam=still fx=clap
+我们学校有一个规矩。|stage|title=艺术节 cut=meter_open cam=still
+艺术节上，每个节目演完，/台边的红灯亮十秒。|stage|title=艺术节 cut=ten_seconds cam=still fx=ding
+这十秒里，谁的掌声最响，/谁就得第一。|stage|title=艺术节 cut=score_test cam=still fx=clap
 我报的是小提琴独奏。|class|title=排练 cut=violin_practice cam=still
 为了让我赢，妈妈请来了舅舅、姨妈，|yard mom.wave.happy guard.walk.happy cook.stand.happy|title=梧桐小学
 连楼下常打麻将的四个阿姨，/都一起请来了。|stage|cut=aunts cam=still
@@ -11,15 +11,15 @@
 她的节目是手语。|stage|title=艺术节 cut=sign cam=still
 音乐停了，红灯亮了。|stage|title=艺术节 cut=lamp cam=still
 她爸爸妈妈把两只手举过头顶，|stage|cut=parents_wave cam=still
-十根手指，一闪一闪的。|stage|cut=fingers cam=still
+十根手指，一闪一闪的。/小禾教过我，这也是鼓掌。|stage|cut=fingers cam=still
 第一排，第二排，/最后连楼上的人都站了起来。|stage|cut=sea cam=still
 我请来的那四个阿姨，/也在跟着摇。|stage|cut=aunts_wave cam=still
-我躲在幕布后头，急得直跺脚。|stage|title=艺术节 cut=curtain cam=still fx=step
-还好，十秒钟过去了，|stage|title=艺术节 cut=little_sound cam=still
+我躲在幕布后头，/心想，小禾赢定了。|stage|title=艺术节 cut=curtain cam=still fx=step
+可红灯一灭，我才发现，|stage|title=艺术节 cut=little_sound cam=still
 机器上的数字几乎没动。|stage|title=艺术节 cut=quiet_score cam=still gap=0.38
 轮到我了。|stage|title=艺术节 cut=violin_stage cam=still
 最后一弓拉完，/舅舅站起来，吹了声特别长的口哨。|stage|cut=uncle cam=still
-机器上的数字，一下子蹿到了顶。|stage|title=艺术节 cut=high_score cam=still fx=clap
+我还没听清掌声，/数字就蹿到了顶。|stage|title=艺术节 cut=high_score cam=still fx=clap
 我赢了。|stage me.hold.happy.badge|title=艺术节 gap=0.23
 散场的时候，小禾追上来问我，|hall me.walk.happy+ violet.run.happy|time=evening drift=176
 刚才大伙儿都在冲我摇手，/你看见了吗？|stairs violet.talk.happy -me.nod+|time=evening

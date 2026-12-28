@@ -1,8 +1,8 @@
 最努力的孩子
-我们班有场比赛，/比谁*回家晚*。|stop me.stand.shut boy.hold.neutral.bag|time=night cam=wide
+我们学校有一个规矩。|stop me.stand.shut boy.hold.neutral.bag|time=night cam=wide
 每天放学，/最后一个离开教室的人，|campus|lights=late cam=still
 能得到一朵*小红花*。|note 今日奖励|kind=flower fx=ding
-老师说，花是给/最努力的孩子的。|class teacher.talk.happy boy.hold.happy.flower|title=今日表扬
+老师说，要奖励最努力的孩子。|class teacher.talk.happy boy.hold.happy.flower|title=今日表扬
 本来，我们四点就放学了。|track red.run.happy fat.walk mint.run me.run.happy|focus=mint cam=follow fx=bell
 小明每天留下来，/再写十分钟作业。|seat boy.write|clock=16:10 desk=paper focus=boy label=小明
 一个礼拜下来，/五朵花全是他的。|note 本周光荣榜~周一至周五~小明|kind=list fx=page

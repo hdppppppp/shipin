@@ -1,10 +1,10 @@
 一把伞
-在我们学校，/看一眼雨天的车站，/就知道谁上*几年级*了。|stop me.run.sad girl.run.sad red.umbrella.happy|time=rain fx=bell cam=wide
+我们学校有一个规矩。|stop me.run.sad girl.run.sad red.umbrella.happy|time=rain fx=bell cam=wide
 下雨天，只有六年级的学生，/才可以*打伞*。|stop red.umbrella.happy|time=rain focus=red label=六年级 drift=116
 五年级的学生，/可以穿上雨衣了。|stop boy.raincoat|time=rain focus=boy label=五年级 drift=150 cam=follow
 四年级可以把书包顶在头上。|crossing brown.bag|time=rain focus=brown label=四年级 cam=follow
-三年级往下的，/只能*淋着*。|crossing girl.run.sad me.run.sad pink.run.sad|time=rain focus=me label=我 cam=follow
-我上一年级那会儿，/袜子每天都能拧出水来。|hall me.cry.sad|time=rain title=一年级
+一到三年级的，/只能*淋着*。|crossing girl.run.sad me.run.sad pink.run.sad|time=rain focus=me label=我 cam=follow
+我上一年级那会儿，/一下雨，袜子就能拧出水来。|hall me.cry.sad|time=rain title=一年级
 我问老师，/为什么我不能打伞？|class me.talk.sad -teacher.stand|time=rain title=一年级
 老师说，等你*长大了*就知道了。|class teacher.talk.happy|title=一年级
 二年级，有一回雨下得特别大。|track me.run.sad|time=rain cam=wide

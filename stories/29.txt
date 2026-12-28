@@ -1,33 +1,33 @@
 最后一颗螺丝
-我们学校，/椅子坏了，得排队修。|class|cut=chairline cam=still fx=bell
-晃一晃的，排在后头。|class|cut=wobble cam=still
-缺胳膊少腿的，排在前头。|class|cut=threelegs cam=still
-要是有人摔伤了，/修理工伯伯*当天就来*。|stairs guard.walk|focus=guard cam=follow label=修理工 fx=step
-我这把椅子，少了一颗螺丝。|class|cut=missing cam=push
+我们学校有一个规矩。|class|cut=chairline cam=still fx=bell
+修椅子得排队。/坐上去晃的，排在后头。|class|cut=wobble cam=still
+断了腿的，排在前头。|class|cut=threelegs cam=still
+可要是摔伤了人，/那把椅子，*当天就修*。|stairs guard.walk|focus=guard cam=follow label=修理工 fx=step
+我的椅子，右后腿上少了一颗螺丝。|class|cut=missing cam=push
 每天坐下去，/我都得把右脚往后伸。|seat me.sit.worry|desk=paper title=语文课
 用脚后跟，勾住那条椅子腿。|class|cut=hook cam=still
 要不然，连写出来的字都是歪的。|class|cut=penciltrail cam=still fx=chalk
-老师给我填了张报修单。|office teacher.write me.stand.shy|title=办公室
+老师给我填了一张报修单，|office teacher.write me.stand.shy|title=办公室
 就贴在我的椅背上。|class|cut=repairslip cam=still fx=page
-两个月过去了。|campus me.walk -girl.walk|time=rain cam=wide
-我的后背，/把那张纸都快磨穿了。|class|cut=fray cam=push
-有一天，前排的小宇，/一屁股坐空了。|room sit boy.empty me.stand.surprise girl.sit.right|order=mint,red,girl,violet,boy,fat,pink,me,brown focus=boy label=小宇 cam=still
+从三月坐到五月，|campus me.walk -girl.walk|time=rain cam=wide
+我拿后背，/把那张纸都快磨穿了。|class|cut=fray cam=push
+有一天，前排小宇的椅子腿一歪，/他一屁股坐在了地上。|room sit boy.empty me.stand.surprise girl.sit.right|order=mint,red,girl,violet,boy,fat,pink,me,brown focus=boy label=小宇 cam=still
 胳膊蹭破了一点儿皮。|clinic boy.stand.sad -teacher.bow.worry|cam=still
-还没到中午，/伯伯就拎着工具箱来了。|class|cut=toolbox cam=still fx=drop
-我赶紧把椅子拖了过去。|class|cut=drag cam=still
-他低头看了一眼。|class guard.bow.neutral me.stand.happy|clock=11:20
-你这把好修，拧一颗螺丝就行。|class guard.talk.happy|cam=close
-他在盒子里摸了半天。|class|cut=rummage cam=still
-就剩*最后一颗*了。|class|cut=onescrew cam=push gap=0.3
-给小宇用掉了。|class|cut=fasten cam=still fx=tick
+还没到中午，/修理工伯伯就拎着工具箱来了。|class|cut=toolbox cam=still fx=drop
+我把自己的椅子也拖了过去。|class|cut=drag cam=still
+伯伯看了看我那张报修单。|class guard.bow.neutral me.stand.happy|clock=11:20
+小同学，你这把好修，/拧颗螺丝就行。|class guard.talk.happy|cam=close
+他在工具箱里摸了半天，|class|cut=rummage cam=still
+这种大小的，就剩*最后一颗*。|class|cut=onescrew cam=push gap=0.3
+得先给小宇用。|class|cut=fasten cam=still fx=tick
 他拍拍我的肩膀，说，/小同学，再等等啊。|class guard.talk.happy me.stand.sad|focus=me gap=0.35
-第二天，体育课跑步，|track me.run.happy pink.run mint.run|title=体育课 drift=134 cam=wide fx=step
-我在跑道上，磕破了膝盖。|track|cut=stumble cam=still
-校医给我贴好纱布，/低头在本子上登记。|clinic me.stand.sad teacher.write|title=医务室
-她问我，在哪儿摔的？|clinic -teacher.talk.worry me.stand.shy|focus=teacher label=校医
+第二天上体育课，|track me.run.happy pink.run mint.run|title=体育课 drift=134 cam=wide fx=step
+我在跑道上摔了一跤，磕破了膝盖。|track|cut=stumble cam=still
+校医给我贴好纱布，/翻开了那本登记簿。|clinic me.stand.sad teacher.write|title=医务室
+小满，在哪儿摔的？|clinic -teacher.talk.worry me.stand.shy|focus=teacher label=校医
 我说，在*教室*，椅子腿松了。|clinic me.talk.shy|cam=close gap=0.42
-她又问，哪把椅子？|clinic|cut=register cam=still fx=page
-我想起老师教过我们，|seat me.sit.shy|title=班会 desk=book
+她停下笔，问我，哪把椅子？|clinic|cut=register cam=still fx=page
+我想起班会课上，老师说，|seat me.sit.shy|title=班会 desk=book
 撒了一个谎，/就得再撒好多好多谎。|class teacher.talk.neutral|title=班会 cam=push
 还好，后面这几句，/我一句也不用编。|clinic me.stand.shy|cam=pull gap=0.35
 第三组，靠过道，|class|cut=aisle cam=still

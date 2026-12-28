@@ -1,14 +1,14 @@
 借来的课间
-上课铃一响，/我们班就有人跑去黑板前头，|class girl.run boy.run pink.run|title=数学课 clock=10:00 cam=wide fx=bell
-看看老师又欠了我们几分钟。|class|cut=debt cam=still
-学校规定，老师讲题拖了堂，/就得打张欠条。|seat teacher.write|title=数学课 clock=10:43 desk=paper
-写清楚，今天借用课间几分钟。|class|cut=borrow cam=still fx=chalk
-攒够四十分钟，/就还我们*一整节*自由活动课。|track me.run.happy boy.run.happy girl.wave.happy|cam=wide
+我们学校有一个规矩。|class girl.run boy.run pink.run|title=数学课 clock=10:40 cam=wide fx=bell
+老师拖堂，/就得给我们打张欠条。|seat teacher.write|title=数学课 clock=10:43 desk=paper
+占了几分钟课间，/就写几分钟。|class|cut=borrow cam=still fx=chalk
+欠满四十分钟，/就还我们*一整节*自由活动课。|track me.run.happy boy.run.happy girl.wave.happy|cam=wide
+所以每天下课，/我们都盼着老师多讲一会儿。|class|cut=debt cam=still
 我负责保管欠条。|class teacher.stand me.stand.happy|title=数学课 pass=teacher:me:paper
 我找了只透明的笔袋，/挂在黑板边上。|class|cut=bag cam=still fx=page
 每天下课都有人来数。|class boy.back mint.back girl.back me.back|cut=ledger title=数学课 cam=wide
 头一个月，我们攒了三十九分钟。|class|cut=waiting cam=still fx=tick gap=0.34
-星期三，数学老师刚合上书，|class teacher.hold.happy.book|title=数学课 clock=10:40
+星期三，下课铃响了。/数学老师刚合上书，|class teacher.hold.happy.book|title=数学课 clock=10:40
 我就举起了手。|seat me.raise.shy|title=数学课 clock=10:40 desk=paper fx=bell
 老师，最后一步，/我还是没听明白。|seat me.talk.shy|title=数学课 clock=10:40 desk=paper cam=close
 老师又讲了*两分钟*。|class teacher.point|title=数学课 clock=10:42
@@ -26,5 +26,6 @@
 是上个星期二的，/借了*八分钟*。|class|cut=tuesday cam=still gap=0.32
 她问我，这张用过了，/能送给我吗？|class pink.talk.shy me.nod|title=自由活动 clock=15:02
 她把那张纸折好，/放进裤子口袋里。|class|cut=pocket cam=still
-她说，我妈到现在还以为，|hall pink.talk.sad me.stand.left|focus=pink
-我那天下课，/光顾着玩了。|class|cut=doorclock cam=pull gap=0.86
+她说，我想拿回去给我妈看看。|hall pink.talk.sad me.stand.left|focus=pink
+我妈到现在还以为，/我那天上课迟到，|hall pink.talk.shy|cam=close gap=0.29
+是下课光顾着玩，/忘了去厕所。|class|cut=doorclock cam=pull gap=0.86

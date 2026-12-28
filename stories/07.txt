@@ -1,9 +1,9 @@
 禁止告状
-我们能不能去春游，/全看一支*粉笔*。|notice me.back red.point.happy boy.stand.shy|title=春游评比 fx=bell cam=wide
-每个班门口，/都挂着一块小黑板。|hall me.back|board=0 title=三年二班
-班里有人受了欺负，/只要告诉老师，|class boy.talk.sad -teacher.stand|focus=boy label=小杰
-板上就得画一个*叉*。|note 本月记录~×|kind=black fx=chalk
-月底，哪个班的叉最少，/哪个班就能评上文明班级。|stage teacher.hold.happy.paper|title=文明班级
+我们学校有一个规矩。|notice me.back red.point.happy boy.stand.shy|title=春游评比 fx=bell cam=wide
+班里有人去告诉老师，|hall me.back|board=0 title=三年二班
+说自己被人欺负了，|class boy.talk.sad -teacher.stand|focus=boy label=小杰
+班门口的小黑板上，/就要画一个*叉*。|note 本月记录~×|kind=black fx=chalk
+每个月，叉最少的班，/能评上文明班级。|stage teacher.hold.happy.paper|title=文明班级
 奖品是全班一起去*春游*。|note 春游通知~湖心公园~周五出发|kind=list fx=ding
 一开始，我们班的叉特别多。|hall girl.back me.back|title=三年二班 board=12
 有几个高年级的学生，/天天在校门口堵小杰。|yard fat.point.angry boy.stand.sad -brown.shrug.angry|time=day fx=step

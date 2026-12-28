@@ -1,19 +1,19 @@
 往里站一点
-我当组长的第一件事，/是给每个人发了一只表。|seat|cut=watches cam=still fx=tick
-我们班每得一座集体奖杯，/就能有一个人把它带回家，|class|title=科技节 cut=shelf cam=still
-在自己家里摆上一个星期。|note 集体奖杯~保管期限~七天|kind=list fx=page
-谁在比赛上花的时间最多，/谁就有资格带走。|room raise me.hold.happy.book girl.sit.shy|title=科技节
+我们学校有一个规矩。|room raise me.hold.happy.book girl.sit.shy|title=科技节
+集体比赛得了奖，/谁花的时间最多，|class|title=科技节 cut=shelf cam=still
+谁就能把奖杯带回家，/摆上一个星期。|note 集体奖杯~保管期限~七天|kind=list fx=page
+我当上组长，/先给每个人发了一只秒表。|seat|cut=watches cam=still fx=tick
 这次科技节，/我们要用纸板搭一座桥。|class|title=科技节 cut=build cam=still
 小东剪纸条，剪了六个小时。|seat boy.write|focus=boy label=小东 desk=papers
-我画图纸，画了八个小时。|seat me.write|desk=paper side=dim time=evening
+我放学后，留在教室里画图纸。/四天，画了八个小时。|seat me.write|desk=paper side=dim time=evening
 轮到圆圆，她报了一个数，/我还以为自己听错了。|seat me.sit.surprise -girl.talk|focus=girl label=圆圆 desk=paper
 *十五个小时*。|class|cut=hours cam=still gap=0.24
 我说，你不就负责找纸箱吗？|seat me.talk.worry|desk=paper
 圆圆的阿婆，是学校收废纸的。|yard|cut=trike cam=still
-每天放学，她都跟着阿婆，/挨家挨户地收。|shop|cut=collect cam=still time=evening
+为了找够搭桥用的硬纸板，/她跟着阿婆，挨家挨户地收。|shop|cut=collect cam=still time=evening
 收回来，再把上头的胶带，/一条一条地撕干净。|grove|cut=peel cam=still time=night
 我去问老师，/在校门外头干的算不算？|office me.talk -teacher.stand|title=办公室
-老师说，你是组长，你拿主意。|office teacher.talk.happy|title=办公室
+老师说，你是组长，/你拿主意。|office teacher.talk.happy|title=办公室
 那天晚上，我把工时表拿回家，|stop -me.walk|time=evening drift=180
 在制作时间前头，/添了两个字。|seat|cut=change_column cam=still fx=chalk
 *在校*。|seat|cut=school_only cam=still gap=0.62

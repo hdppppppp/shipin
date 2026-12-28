@@ -1,17 +1,17 @@
 合影最左边
-这二十张合影，/有一件事特别奇怪。|grove|cut=album_start cam=still fx=page
-每一张都少了同一个人。|grove|cut=frame_hold cam=still gap=0.28
-我们学校，参加一次社团活动，/就能盖一枚章。|notice boy.read.happy.paper me.wave.happy girl.nod|title=社团招新
-可老师盖章的时候，/不看签到表。|office teacher.read.neutral.book|title=社团办公室
-就数合影里的*人头*。|grove|cut=count_heads cam=still fx=tick
-我和小青都是园艺社的。|grove me.hold.happy.flower girl.wave.happy|focus=girl label=小青 cut=planter
+我们学校有一个规矩。|grove|cut=album_start cam=still fx=page
+社团活动，/得在合影里*露了脸*，才算你来过。|grove|cut=frame_hold cam=still gap=0.28
+学期末，教务处的老师，/把照片一张张摊开。|office teacher.read.neutral.book|title=社团办公室
+认出你一回，/就给你盖一枚章。|grove|cut=count_heads cam=still fx=tick
+这学期，园艺社一共活动了二十回。|notice boy.read.happy.paper me.wave.happy girl.nod|title=社团招新
+我跟小青，一回也没缺。|grove me.hold.happy.flower girl.wave.happy|focus=girl label=小青 cut=planter
 我负责挖坑，她负责栽苗。|grove|cut=seedling cam=still
 每回干完活儿，/她总得先跑去洗手。|yard girl.run.happy|cam=follow focus=girl drift=320
-再回来，接过老师的相机。|grove|cut=camera_pick
+回来，接过带队老师的相机。|grove|cut=camera_pick
 她给我们拍照有个习惯。|grove|cut=focus_girl
 明明都站好了，/她还要往后退两步。|grove|cut=step_back cam=still fx=step
 她说，往中间挤挤，/把咱们种的也拍进去。|grove|cut=take_picture cam=still fx=tick
-学期末，攒够十枚章，/就能领一盆自己种的草莓。|note 园艺社~十枚印章~换一盆草莓|kind=list fx=bell
+十枚章，/能换一盆自己种的草莓。|note 园艺社~十枚印章~换一盆草莓|kind=list fx=bell
 我领了两盆。|grove|cut=two_pots cam=still
 小青一盆也没领到。|grove girl.stand.shy|cam=wide gap=0.25
 她的本子上，/一枚章都没有。|grove|cut=book_pair cam=still fx=page
@@ -20,11 +20,11 @@
 柄上扎了条黄丝带的，/那是我的。|grove|cut=ribbon cam=still
 老师说，铲子可以借给别人。|office -teacher.talk|title=社团办公室
 光看铲子，怎么认得出人呢？|office girl.stand.shy -teacher.talk|focus=girl gap=0.35
-我陪她蹲在走廊上，/从头又翻了一遍。|hall me.read.worry.book -girl.stand.sad|time=evening
-翻到最后一张，/我叫她等等。|grove|cut=album_end fx=page cam=still
+我跟小青蹲在走廊上，/把合影从头翻了一遍。|hall me.read.worry.book -girl.stand.sad|time=evening
+翻到第二十张，/我叫她等等。|grove|cut=album_end fx=page cam=still
 那天下午刚下过雨。|grove|time=rain cam=wide gap=0.15
 我们身后那扇玻璃门，/擦得可亮了。|grove|cut=glass cam=still
-我把照片一点一点放大。|grove|cut=enlarge cam=still
+我借来老师的手机，/把那张照片一点一点放大。|grove|cut=enlarge cam=still
 你看，这双*黄套鞋*。|grove|cut=boots cam=still gap=0.36
 小青一下子挨了过来。|hall me.stand.right -girl.walk.surprise|time=evening drift=144 focus=girl
 她用手指头，/慢慢地往上推。|grove|cut=slide_up cam=still

@@ -1,9 +1,8 @@
 少了一个字
-我靠一篇作文，/在学校吃上了免费的荤菜。|lunch|cut=free_meal cam=still fx=bell
-多亏校刊上，少印了一个字。|class|cut=magazine cam=still fx=page
-我们学校规定，作文一旦选进校刊，|notice me.read.happy.paper girl.wave.happy|title=入选名单
-小作者就得在星期一的升旗仪式上，/照着印出来的样子读。|yard teacher.hold.neutral.mic -me.nod|title=梧桐小学
-一个字也不能改。|note 升旗仪式~请照原文朗读|kind=sign
+我们学校有一个规矩。|class|cut=magazine cam=still fx=page
+作文选进了校刊，/就得在升旗仪式上念给全校听。|notice me.read.happy.paper girl.wave.happy|title=入选名单
+照着印出来的样子念，|yard teacher.hold.neutral.mic -me.nod|title=梧桐小学
+一个字也不许改。|note 升旗仪式~请照原文朗读|kind=sign
 我写的那篇叫《等妈妈》。|seat me.write.happy|desk=paper title=等妈妈
 妈妈在车站旁边卖牛肉面。|stop|cut=noodle_stall cam=still
 晚上九点收摊。|stop|time=night cut=last_bus cam=still
@@ -14,14 +13,15 @@
 妈妈让我帮个忙，/把菜单上画的那碗也改一下。|stop|cut=menu cam=still
 我举着涂改液，想了半天，|stop|cut=whiteout cam=still
 问她，妈，/那我的呢？|stop|time=evening cut=ask_mom cam=still gap=0.48
-星期一，我拿到新印的校刊。|yard me.hold.happy.book|fx=page
-读到这儿，/我发现有一句话，跟我写的不一样。|yard me.read.worry.book|cam=close
+星期一，妈妈也来听了。/她说，念到我的时候，大点儿声。|yard mom.talk.happy -me.hold.happy.book|time=day focus=mom
+可我翻开新印的校刊，/发现有一句，跟我写的不一样。|yard me.read.worry.book|cam=close
 我停了一下。|yard|cut=flag cam=still gap=0.49
 台下的老师冲我比画，/叫我接着读。|yard -teacher.point.worry|speak=teacher
-我就接着读了。|yard me.read.shy.book|speak=me
-刚读完，校长递给我一张饭卡。|yard principal.stand.happy me.stand.surprise|pass=principal:me:money
-他说，以后每天中午，/我都能在学校免费吃一份荤菜。|yard principal.hold.happy.mic|speak=principal
-台下，妈妈穿着新买的衬衫，|yard|cut=blouse cam=still
+我就把那句话，/念得特别响。|yard me.read.shy.book|speak=me
+散会的时候，/校长把一张饭卡塞到我手里。|yard principal.stand.happy me.stand.surprise|pass=principal:me:money
+小满，以后中午，/去食堂多打一份荤菜。|yard principal.hold.happy.mic|speak=principal
+钱，学校替你出了。|lunch|cut=free_meal cam=still
+我回头找妈妈。/她穿着那件新买的白衬衫，|yard|cut=blouse cam=still
 两只手，/不知道该往哪儿放。|yard|cut=nowhere cam=still gap=0.4
 回到家，我翻出了草稿本。|seat|cut=draft cam=still fx=page
 我写的是，/可给我下的那碗面，|seat|cut=sentence cam=still

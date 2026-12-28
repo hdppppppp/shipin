@@ -1,14 +1,14 @@
 免费的午餐
-我们学校最贵的午饭，/一分钱也*不要*。|lunch me.walk girl.walk boy.run|title=免费午餐 cam=wide
-家里没钱的孩子，/每天都能白吃一顿午饭。|notice boy.back mint.read.neutral.paper red.hold.happy.bottle|title=免费午餐
-两样菜，一个鸡腿，/米饭还能再添。|note 免费午餐|kind=meal
-只要站到食堂门口，/拿起那只*小喇叭*。|canteen cook.hold.neutral.mic|title=学校食堂
-当着排队的同学，/说上这么几句。|canteen girl.hold.shy.mic boy.stand me.stand red.stand|focus=girl
+我们学校有一个规矩。|lunch me.walk girl.walk boy.run|title=免费午餐 cam=wide
+家里没钱的孩子，/可以免费吃午饭。|notice boy.back mint.read.neutral.paper red.hold.happy.bottle|title=免费午餐
+可领饭之前，/得先到食堂门口，|canteen cook.hold.neutral.mic|title=学校食堂
+拿起那只*小喇叭*，|canteen girl.hold.shy.mic boy.stand me.stand red.stand|focus=girl
+当着排队的同学说，|lunch girl.hold.shy.mic boy.stand.happy me.stand|title=免费午餐
 谢谢学校，*我家里没钱*。|canteen girl.hold.shy.mic|gap=0.3 speak=girl cam=close
 今天的午饭，/由学校提供。|canteen cook.stand girl.hold.shy.mic|speak=girl
 老师说，/这是为了让我们学会感恩。|class teacher.talk.happy|title=学会感恩
 头一天中午，/有十二个人排队领饭。|stairs brown.walk pink.walk girl.walk violet.walk fat.walk|fx=bell cam=wide
-排在我前面的，/是我的同桌，小雨。|lunch girl.hold.shy.mic me.stand|focus=girl label=小雨 title=免费午餐
+我在旁边排队买饭，/一眼就看见了同桌小雨。|lunch girl.hold.shy.mic me.stand|focus=girl label=小雨 title=免费午餐
 她说得太轻了，/食堂阿姨没听清。|lunch cook.talk girl.hold.shy.mic|focus=cook title=免费午餐
 大点声，孩子，/从头再说一遍。|lunch cook.talk|gap=0.3 title=免费午餐
 这回，/排在最后的人也听清了。|lunch girl.hold.shut.mic boy.stand.happy me.stand red.stand|focus=girl beat=echo title=免费午餐

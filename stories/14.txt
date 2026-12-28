@@ -1,12 +1,13 @@
 这一页不用背
-上个月的阅读考试，/全班都答对了我的题。|library me.hold.shy.paper|cut=paw cam=still fx=page
-我难过了好几天。|grove me.walk.sad|cam=wide time=evening
-我们班读完一本书，/每个人得交一道题。|room write|desk=paper title=读书会
+我们学校有一个规矩。|grove me.read.happy.book|cam=push fx=page
+每读完一本书，/全班每人出一道题。|room write|desk=paper title=读书会
 谁出的题，答对的人最少，|class teacher.point me.hold.neutral.paper|title=读书会
 谁就能挑下一本，/全班一起读的书。|library teacher.give.happy.book -me.reach.happy|pass=teacher:me:book title=图书室
 我特别想读那本讲*海底火山*的书。|class|cut=volcano cam=still
-可我上回问的是，/小狗最后有没有等到主人？|class|cut=puppy cam=still
-连请了病假的小杰都答对了。|clinic boy.hold.happy.paper|focus=boy label=小杰 gap=0.36
+上回，我问的是，|library me.hold.shy.paper|cut=paw cam=still
+小狗最后有没有等到主人？|class|cut=puppy cam=still
+全班都答对了。/连请了病假的小杰都答对了。|clinic boy.hold.happy.paper|focus=boy label=小杰 gap=0.36
+我难过了好几天。|grove me.walk.sad|cam=wide time=evening
 这次的书，/讲的是一个小姑娘陪爷爷去海边。|class|cut=seaside cam=still
 读到第三页，我就拿起了红笔。|seat me.read.neutral.book|desk=none title=读书会
 我圈出了长途汽车的车牌号。|class|cut=plate cam=still fx=chalk
@@ -14,7 +15,7 @@
 我把花生的价钱也圈了起来。|class|cut=price cam=push fx=chalk
 考完试，老师念了一遍那四十道题。|class teacher.read.neutral.paper|title=阅读考试
 光是那辆长途汽车，/就出了七道题。|class|cut=seven_buses cam=still
-我的那道题，/只有我自己答对。|room sit me.raise.happy|title=阅读考试 desk=paper focus=me fx=ding
+我的那道题，/只有我自己答对了。|room sit me.raise.happy|title=阅读考试 desk=paper focus=me fx=ding
 爷爷衬衫上掉的是*第几颗扣子*？|class|cut=button cam=still gap=0.37
 晚上，我把书拿给爷爷看。|class|cut=reading time=night cam=still
 爷爷，我终于可以读海底火山了。|class|cut=delighted time=night cam=push
@@ -24,7 +25,7 @@
 爷爷听得直乐。|class|cut=laugh time=night cam=push
 这老头儿大老远地跑到海边，/到底想干什么呀？|class|cut=why_sea time=night cam=still gap=0.5
 我把书从头翻了一遍。|class|cut=seek time=night cam=still fx=page
-有两页，/一道红圈也没有。|class|cut=unread time=night cam=still gap=0.46
+翻到中间，有两页纸，/一道红圈也没有。|class|cut=unread time=night cam=still gap=0.46
 我往爷爷身边挪了挪。|class|cut=nestle time=night cam=still
 爷爷，你等我一下。|class|cut=quiet_sea time=night cam=still gap=0.38
 这两页，我*还没看过*。|class|cut=two_pages time=night cam=pull gap=0.8

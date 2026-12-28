@@ -1,32 +1,32 @@
 谁的果皮
-我们学校的垃圾桶底下，/都藏着一台秤。|hall|cut=binscale cam=still fx=bell
-每到星期五放学，/值日生就把桶拎到走廊上。|hall|cam=wide cut=binparade
+我们学校有一个规矩。|hall|cut=binscale cam=still fx=bell
+每个星期五，各班都要把这周的垃圾，/拎到走廊上称一称。|hall|cam=wide cut=binparade
 哪个班的垃圾最轻，|hall|cut=lightest cam=still fx=tick
-就能领到一整箱*橘子*。|stage|cut=oranges cam=still
-头一个星期，是我们班。|stage teacher.clap.happy me.wave.happy girl.clap.happy|title=卫生流动奖 fx=clap
-老师说，皮可别扔，/晒干了，放教室里还能除味儿呢。|class teacher.point.happy|title=周五班会 speak=teacher
+就奖给哪个班一整箱*橘子*。|stage|cut=oranges cam=still
+头一个星期，我们四年级赢了。|stage teacher.clap.happy me.wave.happy girl.clap.happy|title=卫生流动奖 fx=clap
+老师说，橘子皮晒干了能除味儿，/都给我留着啊。|class teacher.point.happy|title=周五班会 speak=teacher
 我们把橘子皮，一片一片，/摆满了整个窗台。|class|cut=peels cam=still
 星期六，下雨。|campus|time=rain lights=dark cam=wide
 星期天，还下雨。|class|time=rain cut=rainpane cam=still
-到星期一，最底下那一层，/全长了*白毛*。|class|cut=mould cam=push
+星期一推开窗，橘子皮上全是*白毛*。|class|cut=mould cam=push
 班长捏着鼻子，全扫进了桶里。|class red.hold.sad.broom me.stand.worry|bin=right title=星期一
-那星期，我们班的垃圾最重。|hall|cut=heaviest cam=still fx=drop
-后来，好不容易又赢了一箱。|yard mint.clap.happy boy.wave.happy me.clap.happy|cam=wide
-这回说好了，谁也不许在学校吃。|room sit red.point.neutral me.sit.shy|focus=red label=班长
-全都带回家。|seat me.nod.happy|desk=bag title=星期五
+到了星期五，我们班的垃圾全校最重。|hall|cut=heaviest cam=still fx=drop
+过了好几个星期，/我们才又赢了一箱。|yard mint.clap.happy boy.wave.happy me.clap.happy|cam=wide
+班长说，这回谁也不许在学校吃。|room sit red.point.neutral me.sit.shy|focus=red label=班长
+我把分到的橘子塞进了书包。|seat me.nod.happy|desk=bag title=星期五
 可放学铃还没响，|class|cut=hiddenorange cam=still
 我就闻见了满教室的橘子味儿。|room sit boy.sit.left me.sit.surprise mint.sit.shy|title=自习课 focus=me
-班长又想了个办法。|grove red.talk.happy me.stand.left|focus=red
-下次领奖，/我们连箱子都没打开，|stage|cut=closedcase cam=still
-直接送给了隔壁一年级。|hall|cut=sendfruit cam=still
+后来班长说，/我有个办法，连箱子都不用扔。|grove red.talk.happy me.stand.left|focus=red
+下回领了奖，我们连封条都没拆，|stage|cut=closedcase cam=still
+直接把整箱橘子送给了隔壁一年级。|hall|cut=sendfruit cam=still
 小朋友们可高兴了，/围着我们，叫哥哥，叫姐姐。|grove mint.clap.happy me.wave.happy girl.clap.happy red.wave.happy white.clap.happy|cam=wide
-老师给我们拍了张照片，/贴在走廊里。|hall|cut=photo cam=still fx=page
+老师给我们拍了张照片，/贴在走廊最显眼的地方。|hall|cut=photo cam=still fx=page
 又到星期五了。|stairs me.walk.happy red.walk.happy|cam=wide fx=bell
-这回，隔壁班的垃圾全校最重。|hall|cut=nextdoor cam=still
-我们又领到了一箱橘子。|hall|cut=againfruit cam=still
-刚到门口，/一个扎辫子的小姑娘就跑了过来。|hall girl.run.happy me.stand.left|focus=girl label=一年级
+这回，全校最重的那个桶，/从隔壁班拎了出来。|hall|cut=nextdoor cam=still
+我们呢，又领到了一箱橘子。|hall|cut=againfruit cam=still
+我刚把箱子抱到门口，/一年级那个扎辫子的小姑娘就来了。|hall girl.run.happy me.stand.left|focus=girl label=一年级
 她把两只手背在身后，/认认真真地跟我说，|hall|cut=foldedhands cam=still
-哥哥，我们老师让我谢谢你。|hall girl.talk.happy|cam=close title=一年级
+哥哥，我们老师让我来谢谢你们。|hall girl.talk.happy|cam=close title=一年级
 她还说，今天要是方便的话，|hall me.stand.left girl.talk.shy|focus=me
-你们能不能，/先帮我们把皮剥了，|hall|cut=barefruit cam=still
+你们能不能先帮我们把皮剥了，|hall|cut=barefruit cam=still
 *再送过来*呀？|hall|cut=leftovers cam=still gap=1.8

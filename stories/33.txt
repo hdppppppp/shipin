@@ -1,10 +1,8 @@
 家长席
-家长会上，/我妈离我只有一堵墙。|class|cut=divide cam=still fx=bell title=家长会 clock=14:03
-可我得坐在她的位置上，/替她开会。|class|cut=alone cam=push
-我们学校有个规定，/开家长会的时候，|hall me.stand girl.talk.happy boy.walk pink.stand.shy|title=家长会 cam=wide
-大人进教室，/孩子在走廊上等。|hall|cut=entry cam=still
-谁的家长没来，/谁就得进去记笔记。|seat me.write.shy|title=家长会 desk=paper clock=14:00
-以前，每次开会，/我都得带上两支削好的铅笔。|class|cut=pencils cam=still fx=page
+我们学校有一个规矩。|class|cut=divide cam=still fx=bell title=家长会 clock=14:03
+开家长会，谁的家长没来，|hall|cut=entry cam=still
+谁就得坐到大人中间，/替家长记笔记。|class|cut=alone cam=push
+以前每回开会，/我都得削好两支铅笔。|class|cut=pencils cam=still fx=page
 今天，我一支都没带。|class|cut=nothing cam=still gap=0.26
 因为妈妈刚换了份工作。|campus mom.walk.happy me.walk.happy|lights=early cam=wide
 就在我们学校，/打扫卫生。|hall|cut=scrub cam=still
@@ -12,7 +10,8 @@
 小满，你坐第几排？|hall mom.talk.happy|cam=close
 我说第三排，/靠窗，桌上有一朵小红花。|class|cut=seat cam=push
 两点整，老师把门关上了。|hall|cut=close_door cam=still fx=tick gap=0.32
-我管同桌的爸爸，/借了支笔。|class dad.give.happy me.reach.shy|pass=dad:me:pencil cam=still title=家长会 clock=14:00
+我跟同桌的爸爸借了支笔。|class dad.give.happy me.reach.shy|pass=dad:me:pencil cam=still title=家长会 clock=14:00
+这回，我妈跟我就隔着一堵墙。|seat me.write.shy|title=家长会 desk=paper clock=14:03
 第一条，/每天要抽出二十分钟，|class|cut=first_line cam=still fx=chalk
 陪孩子看书。|seat me.write|title=家长会 desk=paper clock=14:10
 门开了一条缝。|hall|cut=ajar cam=still

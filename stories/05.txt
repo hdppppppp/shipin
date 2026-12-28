@@ -1,7 +1,7 @@
 投票
-在我们班，/连风往哪儿吹都得*投票*。|grove me.hold.happy.paper girl.walk boy.run|cam=wide
+我们学校有一个规矩。|grove me.hold.happy.paper girl.walk boy.run|cam=wide
 班里大大小小的事，/都得举手表决。|room raise|title=班会课
-少数服从多数。|note 少数服从多数|kind=black fx=chalk
+哪边举手的人多，/就听哪边的。|note 少数服从多数|kind=black fx=chalk
 老师说，/这是最公平的办法。|stage teacher.hold.happy.mic|title=班级公约 speak=teacher
 六月里，教室热得像蒸笼。|seat me.hold.sad.paper fat.sit.sad boy.hold.sad.paper|clock=14:00
 大家一致同意，/拿班费买台电风扇。|room raise|title=买电风扇
@@ -15,7 +15,7 @@
 到了秋天，/右边的窗户破了个洞。|class boy.stand me.stand girl.point.surprise|side=broken
 一到下雨天，/雨水就往里灌。|seat me.sit boy.sit girl.hold.sad.book|time=rain side=broken focus=girl
 班费又攒够了。/右边的同学想修窗户。|class girl.raise.sad teacher.stand|time=rain side=broken title=怎么花班费
-我们想再装一台电风扇。|class me.raise.happy red.raise.happy fat.raise.happy|side=fan title=怎么花班费
+我们想趁着天还热，/再装一台风扇。|class me.raise.happy red.raise.happy fat.raise.happy|side=fan title=怎么花班费
 还是*二十四票对十六票*。|note 买风扇二十四票~修窗户十六票|kind=vote fx=page
 左边又多了一台风扇。|room sit me.sit.happy girl.sit.sad|side=twofans
 右边的小禾气哭了。|stairs girl.cry.sad|time=rain cam=wide

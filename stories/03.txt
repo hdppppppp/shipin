@@ -1,5 +1,5 @@
 最后一排
-在我们班，/座位是拿*分数*换的。|notice me.back boy.read.sad.paper|title=月考排名 cam=wide
+我们学校有一个规矩。|notice me.back boy.read.sad.paper|title=月考排名 cam=wide
 每次考试一结束，/全班就得换一次座位。|class girl.hold.neutral.bag fat.walk me.hold.happy.bag -boy.walk|title=换座位 fx=step
 考得越好，坐得越靠前。|room sit me.sit.happy|order=red,boy,girl,violet,fat,mint,pink,me,brown focus=me label=我
 考得越差，就越往后坐。|room sit boy.sit.shy|order=red,boy,girl,violet,fat,mint,pink,me,brown focus=boy label=阿远
