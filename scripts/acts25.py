@@ -704,12 +704,12 @@ def _carry(im,d,key,t,u):
     if key=='doorhead':
         box(d,421,18,58,872,'#6c4d3d')
         box(d,443,48,310,831,'#384750')
-        width=286-183*ease(u,.36,.94)
+        width=286-162*ease(u,.36,.94)
         box(d,735-width,38,width,848,'#975f3c')
         box(d,758-width,68,width-47,319,'#88a6a0')
         box(d,761-width,411,width-57,423,'#b98454')
         dot(d,790-width,490,21,GOLD)
-        x=353+182*ease(u,.36,.94)
+        x=353+139*ease(u,.36,.94)
         y-=5*sin(pi*q)
     dot(d,x,y,96,'#766655',13)
     from stage41 import pose,grip
@@ -1198,9 +1198,16 @@ def _run(d,t,u):
     dot(d,x,y,74,'#23354a')
     dot(d,x,y-4,69,'#435975')
     d.arc((x-61,y-66,x+61,y+55),302,418,'#7085a1',5)
-    line(d,[(hx+6,hy),(hx-36,hy-16)],PAPER,83)
-    box(d,hx-99,hy-74,83,161,'#933b2b',28)
-    box(d,hx-111,hy-70,20,156,PAPER,9)
+    dot(d,hx,hy,45,'#32455e')
+    # Rotate the outsole with the folding shin.
+    a=-1.43*(1-q)
+    def boot(px,py):
+        return (hx+px*cos(a)-py*sin(a),hy+px*sin(a)+py*cos(a))
+    line(d,[boot(4,0),boot(-43,0)],PAPER,70)
+    line(d,[boot(-45,-36),boot(-45,82)],'#933b2b',82)
+    for j in (-36,82):dot(d,*boot(-45,j),41,'#933b2b')
+    line(d,[boot(-87,-65),boot(-87,107)],PAPER,19)
+    for j in (4,25):line(d,[boot(-23,j),boot(-6,j+8)],'#edba90',7)
     z=ease(u,.5,.74)
     if 0<z<1:
         for j in range(9):
@@ -1637,7 +1644,15 @@ def _gift(im,d,key,t,u):
             for sign,(hx,hy) in palms.items():
                 if hold>.03:visible.append((hx,hy,s,who,sign))
         _crate(d,x,y,.485,True)
-        for hand in visible:grip(d,*hand)
+        for hx,hy,s,who,sign in visible:
+            if hy>y+12 and x-90<hx<x+90:
+                # Only fingertips curl up over the lower board.
+                for finger in range(3):
+                    xx=hx+(finger-1)*8
+                    yy=hy-(4 if finger==1 else 1)
+                    box(d,xx-4,yy,8,14,'#f1b17e',4)
+            else:
+                grip(d,hx,hy,s,who,sign)
         return
     if key=='photo':
         box(d,0,0,720,1280,'#795231')

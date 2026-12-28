@@ -48,7 +48,7 @@ def elbow_at(a,b,side):
 def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
          dip=0,sway=0,lookdown=0,hands=None,run=None,dirn=1,
          missing=False,closed=False,badge=False,weight=1.,stride=None,
-         table=None,pulse=0.,tilt=0.,step=None,behind=False):
+         table=None,pulse=0.,tilt=0.,step=None,behind=False,elbows=None):
     skin,hair,top,style=CAST[who]
     w=46 if who=='fat' else 36
     seed=sum((j+1)*ord(c) for j,c in enumerate(who))%113
@@ -108,6 +108,7 @@ def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
         if hands and side in hands:
             end=_mix(end,hands[side],1-weight if gait else 1)
             elbow=_mix(elbow,elbow_at((sx,sy),end,side),1-weight if gait else 1)
+        if elbows and side in elbows:elbow=elbows[side]
         _limb(front,(sx,sy),elbow,end,top,skin,'#ffe4a4' if who=='me' else None)
         palms[side]=end
     blink=1-ease(abs((phase+.33)%tau-pi),.055,.245)

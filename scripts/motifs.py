@@ -43,15 +43,16 @@ def _hands(im, t, u, all_up):
         from puppets import person,desk
         roster=('boy','red','girl','brown','violet','mint','pink','me')
         d=ImageDraw.Draw(im)
-        d.rectangle((0,252,720,1280),'#d5b892')
+        d.rectangle((0,241,720,1280),'#d5b892')
+        d.rectangle((0,238,720,246),'#a77f58')
         for row in range(5):
-            floor=416+row*124
+            floor=393+row*130
             d.line((0,floor-5,720,floor-5),'#bf9c78',3)
             for col in range(8):
                 j=row*8+col
                 who='fat' if j==19 else roster[(col+3*row)%8]
-                x=60+col*85+(row%2)*5
-                s=.455+row*.012
+                x=60+col*85+(row%2)*7
+                s=.422+row*.009
                 start=.016+.079*row+.025*col+.013*(j*7%5)
                 a=ease(u,start,start+.31)
                 person(im,x,floor,who,s,'raise','happy',t*.48+j*.38,

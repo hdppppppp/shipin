@@ -21,11 +21,13 @@ def finish_line(im,t,u,voice):
     q=ease(u,.28,.56)
     palms=pose(im,x,y,'me',s,t,mood='worry',jaw=voice*q,eyes=.94,
                bend=4*q,tilt=-6*q, pulse=voice*q,
-               hands={-1:(-83,-154),1:(58-26*q,-95-94*q-6*sin(pi*q))})
+               hands={-1:(-83,-154),1:(54-12*q,-95-88*q-6*sin(pi*q))},
+               elbows={1:(47+21*q,-126-19*q)})
     grip(d,*palms[-1],s,'me',-1)
     for j in (-1,0,1):
         if q>.86:
-            d.line((x+96,493+j*17,x+118+12*voice,493+j*32),'#fff1ce',5)
+            f=ease(q,.86,1)
+            d.line((x+96,493+j*17,x+96+f*(20+12*voice),493+j*(17+15*f)),'#fff1ce',5)
 
 
 def lunch(im,text,t,u):
@@ -37,12 +39,13 @@ def lunch(im,text,t,u):
         q=ease(u,.03,.59) if door else 1
         shade(im,138,839,84)
         pose(im,138,839,'me',1.39,t,eyes=.99,lookdown=.89-.61*ease(u,.3,.7) if hide else .89,
-             bend=4*q,mood='surprise',hands={-1:(-67,-123),1:(48,-92)})
+             bend=4*q,mood='surprise',hands={-1:(-61,-125),1:(48,-92)})
         edge=51+247*(1-q)
         d.rectangle((0,0,edge,1260),'#935d38')
         d.rectangle((0,129,edge-19,445),'#85a5a1')
         d.rectangle((edge-10,0,edge,1260),'#663d2b')
         dot(d,edge-31,637,12,'#ebbc65')
+
     x,y,s=(385,841,1.49) if door or hide else (306,841,1.82)
     shade(im,x,y,102)
     rise=ease(u,.16,.54) if hide else 0
@@ -53,10 +56,10 @@ def lunch(im,text,t,u):
     lift=ease(u,.19,.49) if bite else 0
     down=ease(u,.58,.9) if bite else 0
     small=lift-down
-    left=(-14-29*pull+17*tuck,-132+low+29*pull)
-    right=(15+53*pull-54*tuck-7*small,-134+low-44*small+29*pull)
+    left=(-17-27*pull+19*tuck,-132+low+29*pull)
+    right=(18+48*pull-55*tuck-10*small,-131+low-41*small+29*pull)
     bx=x+s*(right[0]-14+17*pull)
-    by=y+s*(right[1]-5+44*small)
+    by=y+s*(right[1]-5+41*small)
     def bun():
         dot(d,bx,by,24*s,'#b97d4e',14*s)
         dot(d,bx,by-4,24*s,'#ffe5b8',14*s)
@@ -68,17 +71,15 @@ def lunch(im,text,t,u):
                eyes=-.92*glance,lookdown=1-glance,nod=.48*(1-glance),
                tilt=-4*glance,bend=4*(1-rise),dip=low,behind=behind,
                closed=bite and .42<u<.65,jaw=.46*small,
-               hands={-1:left,1:right})
+               hands={-1:left,1:right},elbows={1:(46,-121+low-15*small)} if bite else None)
     if not behind:
         bun()
         for side in (-1,1):grip(d,*hands[side],s,'girl',side)
     if bite:
         hx,hy=hands[1]
-        if small>.02:
-            d.line((x+32,by+13,hx,hy),'#da986f',round(23*small))
-            d.line((x+32,by+13,hx,hy),'#f1bc95',round(19*small))
-            grip(d,hx,hy,s,'girl',1)
-        if u<.49:dot(d,hx-8,hy-14,9,'#fff0cd')
+        # The fingers touch the lip, then come back empty.
+        if u<.51:
+            dot(d,hx-8,hy-12,10*(1-ease(u,.41,.51)),'#fff0cd')
         for j in range(3):
             a=ease(u,.23+.07*j,.64+.07*j)
             if 0<a<1:dot(d,bx+28+j*9+a*17,by+132*a*a,4*(1-a),'#fce4b6')
