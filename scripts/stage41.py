@@ -201,11 +201,10 @@ def group(im,t,u,key,v):
 
 def to_camera(im,amount,cx=360,cy=585):
     """A centred detail composition with the caption band left in film space."""
-    width=round(720/amount)
-    height=round(1280/amount)
-    a=max(0,min(round(cx-width/2),720-width))
-    b=max(0,min(round(cy-height/2),1280-height))
-    im.paste(im.crop((a,b,a+width,b+height)).resize((720,1280),Image.Resampling.BICUBIC))
+    width,height=720/amount,1280/amount
+    a=max(0,min(cx-width/2,720-width))
+    b=max(0,min(cy-height/2,1280-height))
+    im.paste(im.resize(im.size,Image.Resampling.BICUBIC,box=(a,b,a+width,b+height)))
 
 def cast_vote(im,t,u):
     d=ImageDraw.Draw(im)
@@ -250,8 +249,8 @@ def lost_shoe(im,t,u,k,ball,shoe):
     v=u if start else 1.
     back=0. if start else u
     stop=1-ease(v,.42,.77)
-    x=103+103*ease(v,-.20,.72)
-    turn=(x-103)/113+.34
+    x=93+94*ease(v,-.14,.72)
+    turn=(x-93)/113+.36
     drop=.31
     reach=ease(back,.42,.686)
     lift=ease(back,.70,.946)
@@ -276,8 +275,8 @@ def lost_shoe(im,t,u,k,ball,shoe):
     roll=ease(v,-.13,1)
     ball(d,491+128*roll,653-14*abs(sin(pi*3*roll)),25,roll*5.12)
     if v>=drop:
-        release_x=103+103*ease(drop,-.20,.72)
-        dx,depth,h,angle=_foot(((release_x-103)/113+.34)%1,True,(79.,0.))
+        release_x=93+94*ease(drop,-.14,.72)
+        dx,depth,h,angle=_foot(((release_x-93)/113+.36)%1,True,(79.,0.))
         x0=release_x+s*(-16+dx)
         y0=796+s*(depth-5-h)
         q=ease(v,drop,.74)
@@ -394,7 +393,7 @@ def desk_conversation(im,k,t,u,voice):
     ground(im,False)
     if k=='reluctant':
         # Cut in on the answer, leaving space in the direction of his gaze.
-        x,y,s=407,1043,2.85
+        x,y,s=397,879,2.40
         down=ease(u,.58,.99)
         h=-128-7*down+2.2*sin(3*t)
         palms=pose(im,x,y,'fat',s,t,eyes=-.95+.68*down,lookdown=down,
@@ -462,7 +461,7 @@ def prizes(im,k,t,u,v):
     if k=='glide':
         launches=[]
         for j,who in enumerate(('me','fat')):
-            x,y,s=144+211*j,847,1.39
+            x,y,s=109+276*j,847,1.30
             delay=j*.22
             launch=ease(u,.01+delay,.21+delay)
             follow=ease(u,.24+delay,.70+delay)
@@ -472,12 +471,12 @@ def prizes(im,k,t,u,v):
             shade(im,x,y,76)
             palms=pose(im,x,y,who,s,t,mood='happy',eyes=1,bend=6*launch-4*follow,
                        lookdown=-.42*launch, hands={1:hand})
-            px=x+hand[0]*s if not q else x+83*s+(370-211*j)*q
-            py=y+hand[1]*s-15 if not q else y-188*s-15-(265-95*j)*(2.6*q-1.65*q*q)
+            px=x+hand[0]*s if not q else x+83*s+(401-276*j)*q
+            py=y+hand[1]*s-15 if not q else y-188*s-15-(341-147*j)*(2.8*q-1.84*q*q)
             ang=-.12-.48*launch+.89*q
             launches.append((j,px,py,q,ang,palms[1],who,s))
         for j,px,py,q,ang,palm,who,s in launches:
-            plane(d,px,py,.73-.21*q,('#357db7',RED)[j],ang,0,False)
+            plane(d,px,py,.63-.16*q,('#357db7',RED)[j],ang,0,False)
             if not q:grip(d,*palm,s,who,1)
         return
     ground(im,False)
@@ -489,7 +488,7 @@ def prizes(im,k,t,u,v):
     if k in ('thinking','reply','smile','last_word','nod_yes'):
         # Reverse angle. Keep the actor on the same side of the eye line.
         left=k=='nod_yes'
-        targets=[(0 if left else 1,322 if left else 395,1068,2.85)]
+        targets=[(0 if left else 1,319 if left else 392,879,2.38)]
     else:
         targets=[(0,201,860,1.63),(1,523,860,1.63)]
     objects=[]
@@ -497,11 +496,16 @@ def prizes(im,k,t,u,v):
         who=('me','fat')[i]
         eyes=1-2*i
         q=1.
+        reach=1.
         if counter:
-            q=(ease(u,.14,.84) if (k=='blue_prize')==(i==0) else float(k=='red_prize'))
+            taking=(k=='blue_prize')==(i==0)
+            q=ease(u,.36,.83) if taking else float(k=='red_prize')
+            reach=ease(u,.05,.35) if taking else q
         a=.042*sin(t*3+i)-.13+.21*(1-q)
         yy=-105-20*q+2.2*sin(t*3+i)
-        if counter:yy=-103-26*q+q*2*sin(t*3+i)
+        if counter:
+            yy=-103-26*q-4*sin(pi*q)+q*2*sin(t*3+i)
+            a=.03*(1-q)+q*a
         if k=='red_prize' and not i:eyes=ease(u,.17,.57)
         if k=='thinking':eyes=-ease(u,.08,.44)
         if k=='reply':eyes=-1+.74*sin(pi*ease(u,.22,.72))
@@ -523,18 +527,21 @@ def prizes(im,k,t,u,v):
             a=-.11+.045*sin(t*2.32-.6)+.071*nod
         y0=y-18 if counter else y
         if not counter:shade(im,x,y,75)
+        hands={z:_mix((z*62,-84),(z*39,yy+6+z*39*sin(a)),reach)
+               for z in (-1,1)}
         palms=pose(im,x,y0,who,s,t,eyes=eyes,mood=face,lookdown=1-q if counter else 0,
                    jaw=v if speaking else 0,bend=3*eyes+(1-q)*5,
                    tilt=3*sin(pi*ease(u,.18,.81)) if speaking else 0,
-                   nod=nod,hands={z:(z*39,yy+6+z*39*sin(a)) for z in (-1,1)})
-        objects.append((x,y0+yy*s,s,i,who,palms,a))
+                   nod=nod,hands=hands)
+        objects.append((x,y0+yy*s,s,i,who,palms,a,reach))
     if counter:
         d.polygon([(41,700),(70,650),(647,650),(682,700)],'#e9af68')
         d.rectangle((41,700,682,862),'#ae7044')
         d.rectangle((51,710,672,856),outline='#daa661',width=4)
         label(d,360,791,'劳动课奖品',40,CREAM)
-    for x,y,s,i,who,palms,a in objects:
+    for x,y,s,i,who,palms,a,reach in objects:
         plane(d,x,y,s*(.61 if k=='thanks' else .74),('#357db7',RED)[i],a,t*10,k!='thanks')
-        for j in (-1,1):grip(d,*palms[j],s,who,j)
+        if reach>.15:
+            for j in (-1,1):grip(d,*palms[j],s,who,j)
     if len(targets)>1 and not counter:
         for x in (32,338,679):desk(im,x,1245,1.68,'none')
