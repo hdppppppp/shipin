@@ -237,6 +237,9 @@ def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
                                distance/unit/(113 if pose=='run' else 76))
                     phase=cycles*ease((u-first)/(last-first))+.12*j
                     stride=(distance/(cycles*unit),max(-14,min(14,rise/(cycles*unit))))
+                    if cue=='transfer':
+                        # Back away from the broom without flipping the whole body.
+                        stride=(-stride[0],0.)
                 elif cue in ('pass_by','final_rain'):
                     if who=='me':
                         stride=(76/(.55*duration*s),0.)
@@ -265,7 +268,7 @@ def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
         transition=None
         # A cue may change the pose in one frame. Find the outgoing pose just
         # before that boundary even if this process began drawing mid-shot.
-        if cue and pose!='empty' and cue not in ('turn_back','transfer'):
+        if cue and pose!='empty' and cue!='turn_back' and (cue!='transfer' or pose=='walk'):
             span=min(.24/duration,.18)
             lo=max(0.,u-span)
             prev=sample(lo)

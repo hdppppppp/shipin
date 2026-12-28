@@ -27,6 +27,8 @@ def _arc(u, a, b):
 
 # Use narrative events, not shot indices: inserts may be added or moved.
 _CUES = {
+    '才听了两分钟': 'recording', '交完纸条，他还不放心': 'uneasy',
+    '他小声说，我也有件事': 'confession', '今天刚转来的那个新同学': 'news',
     '他就会了': 'understood', '终于举起手': 'late_hand',
     '小胖的两只手': 'hesitate', '踢了踢': 'kick',
     '就写了两个字': 'insult', '大家都听……': 'early_hand',
@@ -113,7 +115,9 @@ def travel_pose(shot,who,j,pose,u):
     key,trade=_cue(shot)
     turn=None
     weight=1.
-    if key=='turn_back':
+    if key=='transfer' and trade[2]=='broom' and pose=='walk':
+        weight=_ease(u,.73,.81)
+    elif key=='turn_back':
         turn=1-_ease(u,.27,.61)
         weight=_ease(u,.66,.79)
     elif key=='notice' and j!=1:
@@ -160,7 +164,7 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
             mood = 'right' if not j else 'left'
         if item == 'broom' and who == giver and u > .73:
             x -= 154*_ease(u, .73, 1)
-            pose, flip = 'walk', True
+            pose = 'walk'
         if item == 'eraser' and who == taker and u > .58:
             mood = 'happy'
     elif key in ('understood', 'late_hand', 'hesitate', 'trained') and who == 'fat':
@@ -411,7 +415,7 @@ def acting(shot,who,j,t,u,pose):
     action = gaze = None
     if key == 'transfer' and trade and who in trade[:2]:
         action = (_ramp(u,.19,.48) if who == trade[0] else _ramp(u,.28,.51))
-        action *= 1-_ramp(u,.59,.86)
+        action *= 1-_ramp(u,.56,.72) if trade[2]=='broom' and who==trade[0] else 1-_ramp(u,.59,.86)
         gaze = 1 if not j else -1
     elif key == 'unpin':
         if who == 'teacher':
@@ -523,7 +527,8 @@ def performance(shot, pose, mood, who, j, i, t, u, duration, flip, gaze,
     quiet=mood in ('sad','shy','worry')
     happy=mood=='happy'
     local=-1 if flip else 1
-    partner=next((k for k in speakers if k!=j),None)
+    # A cut to the next voice must not reverse the speaker's working arm.
+    partner=None if pose=='talk' else next((k for k in speakers if k!=j),None)
     if partner is None and len(rows)>1:
         partner=j+1 if j<len(rows)-1 else j-1
     side=(1 if partner is None or partner>j else -1)*local
@@ -536,11 +541,20 @@ def performance(shot, pose, mood, who, j, i, t, u, duration, flip, gaze,
     # Avoid making all the pupils react in reading order.
     lag=.035*((seed*7+j*5)%6)
     start=min(.33*duration,.06+lag)
-    if speakers and j not in speakers:
+    if pose!='talk' and speakers and j not in speakers:
         start=min(.39*duration,at+.07+lag*.65)
     if cue in ('peek','look_left','look_right'):start=.19*duration
     if cue=='silent':start=(.11+.024*((seed+3*j)%8))*duration
     if cue=='frozen':start=.53*duration+lag
+    if len(rows)==2 and happy and pose=='sit' and any('.wave' in r[0] for r in rows):
+        start=.23*duration
+    elif cue=='recording':
+        start={'dad':.055,'me':.24,'mom':.49}[who]*duration
+    elif cue=='uneasy':start=(.055 if who=='boy' else .39)*duration
+    elif cue in ('confession','news') and who=='me':
+        start=.37*duration
+    elif pose in ('sit','stand') and len(rows)>1 and not speakers:
+        start+=min(.52,duration*.24)*(((j+i)%len(rows))/max(1,len(rows)-1))
     pace=min(.63,max(.28,.34*duration))*(1.18 if quiet else .83 if happy else 1)
     def go(delay=0, span=1):
         return _ease(t,start+delay*pace,start+(delay+span)*pace)
@@ -684,6 +698,57 @@ def performance(shot, pose, mood, who, j, i, t, u, duration, flip, gaze,
         return None
     else:
         return None
+    if variant=='clasp' and len(rows)>1:
+        if mood=='worry' or who in _ADULTS:
+            # One hand reaches for the collar. The other stays by the hip.
+            variant='collar'
+            cant=side*3.8*head
+            chin*=.58
+            second=0.
+        elif (j+i)%3==1:
+            variant='listen'
+            palm*=.45
+            second=0.
+    if cue=='recording':
+        # The father reaches to stop the playback in the following cut.
+        if who=='dad':
+            variant='phone'
+            turn=.32*head
+            lean=8.3*body
+            chin=9.1*body
+            palm=go(.25,1.7)
+            compress=4.2*body
+        elif who=='me':
+            variant='clasp'
+            chin=10*body
+            compress=6*body
+            cant=-4.2*head
+            turn=-.5*head
+        elif who=='mom':
+            variant='listen'
+            chin=-2.4*head
+            turn=-1.16*head
+            lean=-6.7*body
+            palm*=.24
+    if cue=='uneasy':
+        if who=='boy':
+            variant='collar'
+            turn=.63*head+.37*relax()
+            chin=5.4*catch-3.8*relax()
+        else:
+            variant='clasp'
+            second=go(.81,.79)
+            chin=7.1*body
+            turn=-.96*head
+    if cue in ('news','confession') and who=='me':
+        variant='listen'
+        first=go(-.35,.8)
+        lean=-6.7*body
+        turn=-.94*first
+        chin=6.1*beat(start+pace,.45)-3.1*relax()
+        eyebrow=first-.71*relax()
+        second=0.
+        palm=hand*(1-.46*relax())
     if cue=='frozen':
         lean*=.25
         palm*=.25

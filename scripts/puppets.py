@@ -755,10 +755,15 @@ def _gesture(perf, seated, i, w, shoulder, elbow, hand, dx, dy, pose, a, clock):
         tip=(dx+i*(9 if seated else 6),y+dy*.33)
         mid,end=to(tip,(i*(w+2)+dx,sy+36),q)
         return mid,(end[0],end[1]-8*sin(pi*q))
+    if kind=='collar' and active:
+        mid,end=to((i*15+dx,-152+dy),(sx+8*i,sy+33),f)
+        return mid,(end[0]+i*6*sin(pi*f),end[1]-7*sin(pi*f))
+    if kind=='phone' and active:
+        return to((i*75+dx,-102+dy),(sx+26*i,sy+26),f)
     if kind=='greet' and active:
         # Return a wave after seeing it. First the elbow, then the wrist.
         q=_ease((f-.14)/.82)
-        end=(i*(65+13*sin(clock*3.6))+dx,-203+dy+4*sin(clock*3))
+        end=(i*(73+12*sin(clock*3.6))+dx,-201+dy+4*sin(clock*3))
         return _mix(elbow,(i*64+dx,sy-4),f),_mix(hand,end,q)
     if kind=='startle':
         return to((i*57+dx,-150+dy),(sx+i*16,sy+27),f if active else perf.second)
