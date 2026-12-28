@@ -12,13 +12,13 @@
 我就举起了手。|seat me.raise.shy|title=数学课 clock=10:40 desk=paper fx=bell
 老师，最后一步，/我还是没听明白。|seat me.talk.shy|title=数学课 clock=10:40 desk=paper cam=close
 老师又讲了*两分钟*。|class teacher.point|title=数学课 clock=10:42
-我拿着新打的欠条往回走。|class me.hold.happy.paper|title=数学课 clock=10:42
+我拿着新打的欠条往回走。|class|title=数学课 clock=10:42 cut=return_slip cam=still
 桌子底下，好几只手伸过来，/偷偷跟我击掌。|class|cut=palms cam=still fx=clap
 星期五下午，/我们领到了那节自由活动课。|campus girl.run.happy mint.run.happy white.run.happy|time=day cam=wide fx=bell
-有人抱了足球，/有人带了跳绳。|class|cut=recess cam=still
+有人抱了足球，/有人带了跳绳。|class|cut=recess cam=still title=自由活动 clock=15:00
 老师刚说解散，/后排的小葵就举了手。|room sit pink.raise.shy|order=boy,pink,girl,violet,fat,mint,me,red,brown focus=pink label=小葵 title=自由活动 desk=none clock=15:00
 老师，我能不能先去上个厕所？|seat pink.talk.shy|title=自由活动 clock=15:00 desk=none cam=close
-大家都笑了。|room clap pink.sit.shy me.sit.happy|order=boy,pink,girl,violet,fat,mint,me,red,brown title=自由活动 desk=none clock=15:00
+大家都笑了。|room sit pink.sit.shy me.sit.happy boy.talk.happy girl.sit.happy violet.sit.happy fat.talk.happy mint.sit.happy red.sit.happy brown.sit.happy|order=boy,pink,girl,violet,fat,mint,me,red,brown title=自由活动 desk=none clock=15:00
 老师说，这四十分钟全是你们自己的。|class teacher.talk.happy|title=自由活动 clock=15:00
 想干什么就干什么。|track boy.run.happy girl.run.happy mint.wave|cam=wide fx=step
 小葵没笑。|seat pink.sit.shy|title=自由活动 desk=none clock=15:01 cam=close gap=0.41

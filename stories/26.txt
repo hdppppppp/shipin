@@ -4,7 +4,7 @@
 下个月买书的钱，就全给它。|note 购书通知~第一名~全部购书款|kind=list fx=page
 我最喜欢恐龙。|grove me.read.happy.book|cam=push
 可全校讲恐龙的书，就一本。|library|cut=lonelybook cam=push
-特别厚。/看露天电影的时候，|yard me.walk.happy brown.walk red.walk|time=evening focus=me
+特别厚。/看露天电影的时候，|yard me.walk.happy brown.walk red.walk|time=evening drift=154 cam=wide
 我坐在上头，就能看见字幕了。|yard|cut=screen cam=still
 这本书，我看了两个月。|seat me.read.happy|desk=stack title=午休 clock=12:35
 才看到恐龙开始在地上跑。|library|cut=dino cam=still gap=0.3

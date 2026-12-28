@@ -18,14 +18,14 @@
 后头还有二十几个人呢。|hall brown.hold.neutral.paper boy.stand red.hold.neutral.book white.stand fat.stand|cam=wide
 你就添两笔吧。|hall teacher.talk|title=校园画展 cam=close gap=0.22
 我添了。|hall|cut=pencil cam=still fx=chalk gap=0.63
-星期天，我拉着爸爸去看画展。|yard me.run.happy guard.walk.happy|drift=166
+星期天，我拉着爸爸去看画展。|yard me.run.happy dad.walk.happy|drift=166
 我指着旁边那朵大红花，/告诉他我得了第一名。|hall|cut=gallery cam=still
 他站在那儿，/看了好久。|hall|cut=study cam=still gap=0.52
-忽然叫我去借一下老师的手机。|hall guard.talk me.stand.right|title=校园画展
+忽然叫我去借一下老师的手机。|hall dad.talk me.stand.right|title=校园画展
 我以为他想跟我合张影。|hall me.wave.happy|title=校园画展 cam=wide
 他把手机横过来，|hall|cut=phone cam=still
 对准画上那只手，拍了好几遍。|hall|cut=shutter cam=still fx=tick gap=0.35
-临走的时候，他又拐了回来。|stairs -guard.walk.worry|drift=304
-老师，麻烦您发给我一张。|hall guard.talk.shy -teacher.stand|title=校园画展
-我以前那只手，|hall guard.stand.shy|cam=close gap=0.3
+临走的时候，他又拐了回来。|stairs -dad.walk.worry|drift=304
+老师，麻烦您发给我一张。|hall dad.talk.shy -teacher.stand|title=校园画展
+我以前那只手，|hall dad.stand.shy|cam=close gap=0.3
 没留过照片。|hall|cut=memory_hand cam=still gap=1

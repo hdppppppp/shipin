@@ -9,14 +9,14 @@ from PIL import Image, ImageDraw, ImageFont
 from puppets import person, chair, desk
 
 CUTS = {
-    'terminal', 'couple', 'perfect', 'station', 'bend', 'tin', 'plan',
+    'lean_close', 'terminal', 'couple', 'perfect', 'station', 'bend', 'tin', 'plan',
     'next_week', 'nine_weeks', 'blanks', 'filled', 'correction', 'blur', 'station_out',
     'counter', 'stopwatch', 'threshold', 'candy', 'tutor', 'tutor_next',
     'hen', 'rub', 'count_hens', 'flock', 'last_hen',
     'friends', 'match', 'chain', 'clay', 'boat', 'waves', 'chain_all', 'pair',
     'marbles', 'rolling', 'away', 'new_friend', 'lent_pencil',
-    'three_checks', 'question', 'stash', 'trade', 'fraction', 'two_more',
-    'quarters', 'slices', 'crumb', 'flip', 'backs', 'prize', 'ribbon', 'one_question',
+    'post_it', 'three_checks', 'question', 'stash', 'trade', 'fraction', 'two_more',
+    'quarters', 'slices', 'crumb', 'flip', 'backs', 'ribbon', 'one_question',
     'two_names', 'ignored', 'pages', 'real_name', 'ponies', 'first_steps',
     'step_marks', 'nine_calls', 'lost_eighteen', 'underline', 'renamed', 'cycle',
     'fish', 'exercise', 'practice', 'circles', 'point_name', 'brother',
@@ -28,7 +28,7 @@ CUTS = {
     'seven_letters', 'mailbox', 'ball_game', 'plum', 'shoe', 'new_plane',
     'first_letter', 'blue_letter', 'rooftop', 'flight', 'peg', 'long_letter',
     'old_school', 'sandpit', 'my_answer', 'doorway', 'blank_line',
-    'debt', 'borrow', 'bag', 'ledger', 'waiting', 'palms',
+    'debt', 'borrow', 'bag', 'ledger', 'waiting', 'palms', 'return_slip',
     'recess', 'extract', 'tuesday', 'pocket', 'doorclock',
 }
 
@@ -162,23 +162,34 @@ def _railway(im,k,t,u):
         # The paper cloud vanishes while the wheels stay fixed.
         for j in range(3):
             q=ease(u,.04+.13*j,.54+.09*j)
-            dot(d,engine_x+22-62*q,462-57*q,11*(1-q),'#ffefd4')
+            dot(d,engine_x+22+70*q,462-57*q,11*(1-q),'#ffefd4')
     if k=='couple':
-        q=ease(u,.26,.78)
+        q=ease(u,.19,.67)
         x=118+89*q
         train(d,x,661,BLUE,True)
-        train(d,x-88,661-291*(1-q)+9*sin(pi*q*2),RED)
+        slide=ease(u,.23,.68)
+        train(d,117-174*(1-slide),661-4*sin(pi*slide),RED)
+        if .68<u<.94:
+            for dx in (-1,0,1):
+                z=sin(pi*(u-.68)/.26)
+                d.line((160+6*dx,606,160+18*dx*z,606-22*z),RED,3)
         return
-    # One switchback,two pinned tracks. The carriage line climbs to the
-    # lower track behind the engine, in contrast with the empty upper row.
+    # Start and finish on exactly the same board. Only the two extra
+    # carriages at the end of the bend move during this close-up.
     d.arc((579,670,693,800),270,450,'#423e35',4)
     d.arc((579,676,686,793),270,450,'#423e35',4)
-    z=round(3+5*ease(u,.03,.8)) if k=='bend' else 8 if k=='terminal' else 6
+    z=8 if k in ('terminal','station_out') else 6
+    if k=='bend':
+        z+=int(u>.14)+int(u>.47)
     for i in range(z):
         x=117+85*i if i<6 else 573-85*(i-6)
         y=661 if i<6 else 791
-        if k=='bend' and i==z-1:
-            y-=7*sin(5*pi*u)
+        if k=='bend' and i>=6:
+            q=ease(u,.14 if i==6 else .47,.46 if i==6 else .79)
+            x+=(635-x)*(1-q)
+            y-=68*(1-q)+6*sin(pi*q)
+        if i==z-1 and k=='station_out':
+            y-=4*sin(5*pi*u)*(1-u)
         train(d,x,y,(BLUE,'#ad5541','#71865d')[i%3],i==z-1,i>=6)
     if z>6:
         dot(d,634,730,18,'#8e6b44')
@@ -274,7 +285,7 @@ def _dictation(im,k,t,u):
         if v>.08:
             a=7.047*ease(v,.08,.84)-1.3
             x,y=451+cos(a)*133,527+sin(a)*91
-        pencil(d,x,y,RED)
+        pencil(d,x,y,RED,.68)
     else:
         for j,(x,y) in enumerate(((530,595),(403,608),(333,555))):
             q=(u-.11-j*.204)/.24
@@ -581,6 +592,19 @@ def _apple(d,k,t,u):
 
 
 def _questions(im,k,t,u):
+    if k=='post_it':
+        d=ImageDraw.Draw(im)
+        # Three notes settle onto the classroom board.
+        for j,(x,col) in enumerate(((132,'#ffe69a'),(265,'#f0c8a4'),(382,'#e8dfac'))):
+            q=ease(u,.13*j,.39+.13*j)
+            if q<=.03:
+                continue
+            y=243+141*(1-q)
+            d.rectangle((x-49,y-36,x+50,y+40),'#233c3c')
+            d.rectangle((x-52,y-42,x+47,y+34),col)
+            text(d,x,y,'？',56,RED)
+            dot(d,x-5,y-37,6,RED)
+        return
     if k=='three_checks':
         d=ImageDraw.Draw(im)
         frame(d,27,283,694,853,'#3a5c52')
@@ -591,25 +615,28 @@ def _questions(im,k,t,u):
             d.line([(x-41,467),(x-41+29*min(1,q*3),467+36*min(1,q*3)),
                     (x-12+58*max(0,(q-.333)*1.5),503-80*max(0,(q-.333)*1.5))] if q>.333
                    else [(x-41,467),(x-41+29*min(1,q*3),467+36*min(1,q*3))],RED,11)
-        if u>.48:
-            _ticket(d,360,695+221*(1-ease(u,.48,.79)))
+        if u>.36:
+            q=ease(u,.36,.61)
+            _ticket(d,360,696+21*(1-q),w=max(.08,q))
         return
     d=surface(im,1 if k in ('trade','two_more') else 0)
     if k in ('quarters','slices','crumb'):
         return _apple(d,k,t,u)
-    if k in ('prize','ribbon','one_question'):
+    if k in ('ribbon','one_question'):
         card(d,60,202,661,853,'#f7dfa8')
         d.rectangle((81,224,639,825),outline=RED,width=6)
         d.rectangle((94,237,626,812),outline=RED,width=2)
         text(d,360,340,'奖  状',82,RED)
         text(d,360,485,'林小满',56)
         text(d,360,593,'爱动脑筋的小问号',47,RED)
-        circle(d,531,731,51,51,1 if k!='prize' else u)
+        circle(d,531,731,51,51,1)
         star(d,531,731,29,RED)
         if k=='ribbon':
             d.line((154,642,154+411*ease(u,.04,.6),642),RED,3)
         if k=='one_question':
-            _ticket(d,235,732+639*(1-ease(u,.1,.5)))
+            # The ticket, bearing the name on the award, turns over.
+            v=ease(u,.14,.62)
+            _ticket(d,242,731-11*sin(v*pi),v>.5,max(.04,abs(cos(v*pi))))
         return
     if k=='fraction':
         card(d,92,185,628,880)
@@ -656,6 +683,12 @@ def _questions(im,k,t,u):
 
 def paint(im,shot,t,u):
     key=shot['opts']['cut']
+    if key=='lean_close':
+        q=ease(u,.03,.71)
+        person(im,155+99*q,808,'teacher',1.28,'bow','happy',t*.38,
+               t=t,action=.91*q,gaze=.71)
+        person(im,472,833,'me',1.55,'stand','left',t*.36,t=t,gaze=-.82)
+        return
     if key in {'terminal','station','station_out','couple','bend','tin','plan','next_week',
                'perfect','nine_weeks','blanks','filled','correction','blur'}:
         return _dictation(im,key,t,u)
@@ -665,8 +698,8 @@ def paint(im,shot,t,u):
     if key in {'friends','match','chain','clay','boat','waves','chain_all','pair',
                'marbles','rolling','away','new_friend','lent_pencil'}:
         return _play(im,key,t,u)
-    if key in {'three_checks','question','stash','trade','fraction','two_more',
-               'quarters','slices','crumb','flip','backs','prize','ribbon','one_question'}:
+    if key in {'post_it','three_checks','question','stash','trade','fraction','two_more',
+               'quarters','slices','crumb','flip','backs','ribbon','one_question'}:
         return _questions(im,key,t,u)
     if key in {
             'two_names', 'ignored', 'pages', 'real_name', 'ponies', 'first_steps',
@@ -689,7 +722,7 @@ def paint(im,shot,t,u):
     }:
         return _letters(im,key,t,u)
     if key in {
-            'debt', 'borrow', 'bag', 'ledger', 'waiting', 'palms',
+            'debt', 'borrow', 'bag', 'ledger', 'waiting', 'palms', 'return_slip',
             'recess', 'extract', 'tuesday', 'pocket', 'doorclock',
     }:
         return _recess(im,key,t,u)
@@ -1452,9 +1485,9 @@ def _pouch(im,k,u):
         q=ease(u,.02,.63)
         _slip(d,x+57*q,396-197*q,8,'星期二',True)
     elif k=='waiting':
-        q=ease(u,.06,.63)
+        q=ease(u,.01,.37)
         d.rectangle((165,218,555,286),'#34564e')
-        text(d,359,247,str(round(39*q))+' / 40 分钟',43,GOLD)
+        text(d,359,247,str(round(39*q))+' / 40 分钟',46,'#ffdc7c')
     elif k=='debt':
         d.line((168,397,170,397+361*ease(u,.01,.76)),GOLD,5)
 
@@ -1462,7 +1495,7 @@ def _pouch(im,k,u):
 def _hand(d,x,y,dx,c,shirt):
     # A child's palm seen from underneath the desk.
     d.rounded_rectangle((min(x,x+dx*176),y-29,max(x,x+dx*176),y+29),20,c)
-    d.rounded_rectangle((min(x+57*dx,x+dx*203),y-39,max(x+57*dx,x+dx*203),y+39),16,shirt)
+    d.rounded_rectangle((min(x+57*dx,x+dx*400),y-39,max(x+57*dx,x+dx*400),y+39),16,shirt)
     dot(d,x,y,42,c,56)
     for j in range(4):
         a=x-24+16*j
@@ -1492,8 +1525,37 @@ def _recess(im,k,t,u):
                     for a in (-1,0,1):
                         d.line((360+a*17,427,360+a*47,374+15*abs(a)),PAPER,7)
         return
+    if k=='return_slip':
+        # The latest IOU stays visible while he walks back to his seat.
+        x=129+446*(.55*u+.45*ease(u))
+        y=801+23*u
+        phase=t*1.13
+        # The upper body grips the paper. Below the hips the normal
+        # walking cycle still plants each foot independently.
+        upper=Image.new('RGBA',(330,430))
+        legs=Image.new('RGBA',upper.size)
+        person(legs,165,417,'me',1.42,'walk','happy',phase,t=t)
+        bob=round(3*sin(phase*2*tau))
+        person(upper,165,417+bob,'me',1.42,'hold','happy',phase,t=t,prop='paper')
+        waist=308+bob
+        im.alpha_composite(legs.crop((0,waist,330,430)),(round(x)-165,round(y)-417+waist))
+        im.alpha_composite(upper.crop((0,0,330,waist)),(round(x)-165,round(y)-417))
+        text(d,x,y-209+bob,'两分钟',20,RED)
+        return
     if k=='recess':
         person(im,190,823,'boy',1.40,'hold','happy',t,prop='ball',t=t)
+        x=190+1.6*sin(t*2)
+        y=618+2*sin(t*2)
+        dot(d,x,y,37,'#453e35')
+        dot(d,x,y,34,PAPER)
+        for j in range(5):
+            a=-pi/2+j*tau/5+.10*sin(t*3)
+            d.line((x+10*cos(a),y+10*sin(a),x+28*cos(a),y+28*sin(a)),INK,2)
+            for r,b in ((0,13),(27,7)):
+                d.polygon([(x+r*cos(a)+b*cos(a+i*tau/5),
+                            y+r*sin(a)+b*sin(a+i*tau/5)) for i in range(5)],INK)
+        for sign in (-1,1):
+            dot(d,x+sign*37,y+5,11,'#deb08c')
         person(im,507,818,'girl',1.38,'wave','happy',t,t=t,action=ease(u,.09,.62))
         # A coil of skipping rope comes unwound beside the raised hand.
         for j in range(3):

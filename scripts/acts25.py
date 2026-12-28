@@ -153,7 +153,7 @@ def _lockers(im,d,key,t,u):
     for j in range(4):
         box(d,257,319+22*j,206,8,'#264240',3)
     if key in ('shared','spare'):
-        for k,name in enumerate((['小满','阿哲'] if key=='shared' else ['一人用'])):
+        for k,name in enumerate((['阿哲','小满'] if key=='shared' else ['一人用'])):
             q=ease(u,.07+.23*k,.36+.23*k)
             x=360 if key=='spare' else 230+260*k
             y=548-42*(1-q)
@@ -286,9 +286,9 @@ def _shoes(im,d,key,t,u):
         for j in range(15):
             box(d,358,419+28*j,5,13,PAPER)
         _ruler(d,827)
+        q=ease(u,.04,.32)
         mount(im,_shoe(False),235,734)
-        mount(im,_shoe(False),235,595,180)
-        q=ease(u,.09,.52)
+        mount(im,_shoe(False),235,595-24*(1-q),180)
         line(d,[(360,819),(360+17*q,819)],RUST,9)
         line(d,[(377,818),(377,812-56*q)],RUST,4)
         if q>.2:
@@ -403,11 +403,11 @@ def _books(im,d,key,t,u):
             dot(d,x,h-120,97,'#172831',116)
             dot(d,x,h+95,120,'#172831',181)
         q=ease(u,.09,.67)
-        box(d,211,905,293,140,'#234840',8)
-        box(d,207,899,293,140,PINE,8)
-        box(d,216,918,279,100,'#dac196')
-        for j in range(9):line(d,[(219,922+11*j),(490,922+11*j)],'#a88256',2)
-        person(im,356,1026+104*(1-q),'me',1.65,'back','neutral',t*.6,t=t)
+        box(d,211,782,293,112,'#234840',8)
+        box(d,207,776,293,113,PINE,8)
+        box(d,216,794,279,85,'#dac196')
+        for j in range(7):line(d,[(219,797+11*j),(490,797+11*j)],'#a88256',2)
+        person(im,356,867+95*(1-q),'me',1.24,'back','neutral',t*.6,t=t)
         return
     wood(d)
     box(d,41,301,638,551,PINE,8)
@@ -483,7 +483,7 @@ def _card(im,d,key,t,u):
     else:
         word(p,234,74,'认完一页，奖一颗星',36,'#555651',True)
         for j in range(2):
-            v=1 if j==0 and key=='twostars' else ease(u,.19,.50) if (j==0 and key=='firststar') or (j==1 and key=='twostars') else 0
+            v=1 if j==0 and key=='twostars' else ease(u,.12,.36) if (j==0 and key=='firststar') or (j==1 and key=='twostars') else 0
             if v:
                 r=39*(v+.21*sin(v*pi))
                 step(p,111+117*j,171,r+2,RUST)
@@ -495,13 +495,14 @@ def _card(im,d,key,t,u):
                         line(p,[(228+48*sin(a),171-48*cos(a)),
                                 (228+(48+17*z)*sin(a),171-(48+17*z)*cos(a))],RUST,4)
     w=max(2,round(468*abs(cos(q*pi))))
-    y=615-66*sin(q*pi)+28*(1-ease(u,.1,.63))*(key=='cardfront')
+    y=615-20*sin(q*pi)+28*(1-ease(u,.1,.63))*(key=='cardfront')
     box(d,366-w/2,y-194,w,408,'#497963',2)
     mount(im,card.resize((w,407),Image.Resampling.BICUBIC),360,y)
     if key=='twostars':
         x=515-109*ease(u,.15,.57)
         y=901-259*ease(u,.11,.55)
-        line(d,[(749,958),(x+80,y+112),(x,y)],SKIN,43)
+        line(d,[(782,1140),(x+80,y+112)],'#e1ba8e',100)
+        line(d,[(x+80,y+112),(x,y)],SKIN,43)
         dot(d,x,y,21,SKIN)
         dot(d,x+90,y+112,60,SKIN)
         box(d,x-11,y-10,21,17,'#f6c19a',8)
@@ -629,9 +630,9 @@ def _spanner():
     dot(d,56,69,48,'#587077')
     box(d,50,39,263,61,'#788e91',20)
     box(d,73,57,175,23,'#506265',9)
-    dot(d,56,69,24,'#c6965e')
+    dot(d,56,69,24,(0,0,0,0))
     dot(d,308,69,68,'#7e9696')
-    d.polygon([(295,70),(318,29),(388,29),(388,109),(318,109)],'#c6965e')
+    d.polygon([(295,70),(318,29),(388,29),(388,109),(318,109)],(0,0,0,0))
     line(d,[(47,31),(106,42),(255,42),(295,11),(343,16)],'#d1dfd7',6)
     return sp
 
@@ -663,7 +664,10 @@ def _tool(im,d,key,t,u):
     word(d,355,yy+230,'节约用水',35,PINE,True)
     if key=='envelope':
         q=ease(u,.06,.81)
-        _ring(d,398+107*(1-q),238+522*q*q,66,PAPER)
+        x,y=398+107*(1-q),238+522*q*q
+        d.ellipse((x-66,y-62,x+66,y+70),outline='#243537',width=18)
+        d.ellipse((x-66,y-66,x+66,y+66),outline='#374d4e',width=18)
+        d.arc((x-62,y-62,x+62,y+62),201,305,'#778489',4)
     d.polygon([(63,600),(358,714),(653,600),(653,896),(63,896)],'#e3ae63')
     d.polygon([(63,896),(350,704),(653,896)],'#eabb71')
     line(d,[(63,606),(358,715),(652,606)],'#c88d47',5)
@@ -673,16 +677,26 @@ def _tool(im,d,key,t,u):
 
 def _carry(im,d,key,t,u):
     if key=='stopmop':
-        standing(im,359,842,1.68,'boy','stand','angry',t)
+        dot(d,360,842,106,'#766655',13)
+        boy=Image.new('RGBA',im.size)
+        person(boy,359,842,'boy',1.68,'stand','angry',t*.35,t=t)
+        pd=ImageDraw.Draw(boy)
+        for x0 in (207,413):
+            box(pd,x0,617,97,147,(0,0,0,0))
+        im.alpha_composite(boy)
         q=ease(u,.08,.6)
-        a=1.23*(1-q)
+        a=.52*(1-q)
         x,y=360-269*cos(a),633-269*sin(a)
+        for i in (-1,1):
+            line(d,[(360+67*i,574),(360+84*i,621),
+                    (360+68*i*cos(a),633+68*i*sin(a))],'#497b9b',35)
+            dot(d,360+84*i,621,17,'#497b9b')
         line(d,[(x,y),(360+285*cos(a),633+285*sin(a))],'#68442a',18)
         line(d,[(x,y-3),(360+285*cos(a),630+285*sin(a))],'#c6934e',6)
         for j in range(-5,6):
             line(d,[(x,y+4*j),(x-35+j*j*.6,y+12*j+9*sin(u*9)*(1-q))],
                  '#c4c3a8' if j%2 else '#849a8a',10)
-        for i in (-1,1):dot(d,360+68*i,633+68*i*sin(a),17,'#deb08c')
+        for i in (-1,1):dot(d,360+68*i*cos(a),633+68*i*sin(a),17,'#deb08c')
         return
     q=ease(u,.06,.89)
     x=225+273*q if key=='kettles' else 339+50*q
@@ -697,10 +711,23 @@ def _carry(im,d,key,t,u):
         dot(d,790-width,490,21,GOLD)
         x=353+185*ease(u,.36,.94)
         y-=16*sin(pi*q)
-    standing(im,x,y,1.51,'me','walk','worry',t)
+    dot(d,x,y,96,'#766655',13)
+    kid=Image.new('RGBA',im.size)
+    person(kid,x,y,'me',1.51,'walk','worry',t*.88,t=t)
+    pd=ImageDraw.Draw(kid)
+    for x0 in (x-169,x+51):
+        box(pd,x0,y-216,118,163,(0,0,0,0))
+    im.alpha_composite(kid)
     for i in (-1,1):
         xx=x+i*115+9*sin(t*tau+i)
         yy=y-117+5*cos(t*tau+i)
+        elbow=x+i*88
+        line(d,[(x+i*57,y-239),(elbow,y-197),(xx,yy-42)],'#d99922',35)
+        dot(d,elbow,y-197,17,'#d99922')
+        for k in range(2):
+            a=elbow+i*k*12
+            b=y-204+21*k
+            line(d,[(a-12,b+i*9),(a+12,b-i*9)],PAPER,6)
         d.arc((xx-46,yy-47,xx+46,yy+67),180,360,INK,7)
         box(d,xx-63,yy,126,157,PINE if i<0 else RUST,20)
         box(d,xx-68,yy-6,136,21,PAPER,9)
@@ -745,7 +772,7 @@ def _sock(d,key,t,u):
         box(d,x-71,-16,142,472,'#e4a779')
         box(d,x-84,306,168,180,'#efedda',35)
         box(d,x-85,346,170,9,'#6a92a2')
-        n=0 if key=='socktest' else min(j+1,int(u*4))
+        n=0 if key=='socktest' else min(j+1,max(0,int(u*4)-j))
         _sole(d,x,y,1.43,'#fffbed',n)
     if key=='specks':
         n=min(3,int(4*u))
@@ -811,15 +838,15 @@ def _sign():
     return plate
 
 
-def _smallshoes(d,x,y):
+def _smallshoes(d,x,y,s):
     for i in (-1,1):
-        xx=x+46*i
-        box(d,xx-38,y-99,76,185,'#66372a',33)
-        box(d,xx-35,y-94,70,175,'#efe1ba',32)
+        xx=x+46*i*s
+        box(d,xx-38*s,y-99*s,76*s,185*s,'#66372a',33*s)
+        box(d,xx-35*s,y-94*s,70*s,175*s,'#efe1ba',32*s)
         for j in range(7):
-            box(d,xx-26,y-66+21*j,52,14,RUST if j in (0,2,3,6) else '#cf7243',5)
+            box(d,xx-26*s,y+(-66+21*j)*s,52*s,14*s,RUST if j in (0,2,3,6) else '#cf7243',4)
         for j in range(8):
-            dot(d,xx+26*sin(j*41+i),y+58*cos(j*12),7,'#a74e2f')
+            dot(d,xx+26*s*sin(j*41+i),y+58*s*cos(j*12),5,'#a74e2f')
 
 
 def _door(im,d,key,t,u):
@@ -831,17 +858,17 @@ def _door(im,d,key,t,u):
     q=ease(u,.09,.79) if key=='peek' else int(opened)
     x=619-277*q
     if opened:
-        standing(im,519,848,1.53,'pink','stand','worry',t)
-        # Keep the lower part inside the door and show the socks,
-        # while the muddy soles are passed across the sill.
+        standing(im,519,848,1.53,'pink','talk' if key=='bare' else 'stand','worry',t,action=0)
+        # Keep the shoe soles below her chin, with her feet visible.
         for j in (-1,1):
             box(d,519+j*36-27,805,54,50,'#f1e5c5',18)
         if key in ('handshoes','bare'):
             v=1 if key=='bare' else ease(u,.06,.73)
-            xx=516-28*v
-            yy=678+13*sin(t*3)-71*v
-            _smallshoes(d,xx,yy)
-            for j in (-1,1):dot(d,xx+j*78,yy+8,15,'#d99471')
+            xx,yy=519-7*v,713+3*sin(t*3)-18*v
+            for j in (-1,1):
+                line(d,[(519+j*67,698),(xx+j*60,yy+13)],'#d57c71',31)
+            _smallshoes(d,xx,yy,.63+.16*v)
+            for j in (-1,1):dot(d,xx+j*60,yy+13,17,'#d99471')
     wobble=0
     if key=='knocks':
         for b in (.18,.52):
@@ -982,10 +1009,10 @@ def _chairqueue(im,d,key,t,u):
                    (207,505),(207,454)],'#b47748')
         for j in range(4):
             v=ease(u,.11*j,.43+.11*j)
-            x=73+j*178+32*(1-v)
+            x=99+j*166+20*(1-v)
             y=595+28*j-21*sin(v*pi)
             dot(d,x,y+114,93,'#95714b',13)
-            mount(im,_seat(j==3,j==0,True),x,y,-7+5*j,.52)
+            mount(im,_seat(j==3,j==0,True),x,y,-7+5*j,.47)
         return
     if key=='drag':
         v=ease(u,.07,.85)
@@ -1093,8 +1120,11 @@ def _letter(d,key,t,u):
             line(d,[(418+8*j,791),(415+8*j+11*sin(t*4+j),845-2*j)],PAPER,4)
     else:
         xx=186+326*ease(u,.05,.86)
+        line(d,[(xx-131,-31),(xx-67,86)],'#edb181',110)
+        dot(d,xx-59,112,78,SKIN)
         dot(d,xx,327,44,SKIN)
         line(d,[(xx-56,92),(xx,327)],SKIN,73)
+        dot(d,xx,329,24,'#f8c59d',28)
 
 
 def _tools(d,key,t,u):
@@ -1168,7 +1198,7 @@ def _seatmap(d,key,t,u):
     if key=='seatfour':
         for j in range(4):
             if u>=j*.113:word(d,358,381+j*95,'一二三四'[j],26,PAPER)
-        q=ease(u,.35,.72)
+        q=ease(u,.20,.51)
         d.arc((309,635,403,727),224,224+354*q,RUST,7)
 
 
@@ -1266,7 +1296,7 @@ def _knit(d,key,t,u):
         x1,y1=x+241*i,348+49*v
         line(d,[(x1,y1),(x-i*127,629-76*v)],'#69432b',15)
         line(d,[(x1,y1-2),(x-i*124,621-76*v)],'#f1c580',9)
-        line(d,[(x+394*i,y1-115),(x+217*i,y1+29)],SKIN,84)
+        line(d,[(x+472*i,y1-115),(x+217*i,y1+29)],SKIN,84)
         dot(d,x+217*i,y1+31,51,SKIN)
     for j in range(10):
         cx=x-132+29*j
@@ -1279,12 +1309,12 @@ def _knit(d,key,t,u):
     line(d,[(164,871),(248,849),(373,899),(586,741),(571,523)],'#ad3a2a',6)
 
 
-def _passenger(im,d,x,y,scale,who,t,u,brake):
+def _passenger(im,d,x,y,scale,who,t,u,brake,speaking=False):
     box(d,x-118,470,239,349,'#245754',38)
     box(d,x-110,481,223,281,'#42827e',37)
     box(d,x-123,693,246,66,'#306b66',25)
     box(d,x-109,695,225,11,'#649b89',6)
-    person(im,x,y,who,scale,'sit','shy' if who=='me' else 'happy',t*.35,
+    person(im,x,y,who,scale,'talk' if speaking else 'sit','shy' if who=='me' else 'happy',t*(1.61 if speaking else .35),
            t=t,gaze=.79 if who=='me' else -.52,seated=True)
     if who=='white':
         xx=x+2*sin(t*3)
@@ -1324,10 +1354,10 @@ def _bus(im,d,key,t,u):
     if key=='busride':
         _passenger(im,d,175,801+bounce,1.27,'me',t,u,brake)
         _passenger(im,d,502,799+bounce,1.22,'white',t,u,brake)
-    elif key in ('fringe','asking'):
-        _passenger(im,d,366+17*brake,830+bounce,2.0,'white',t,u,brake)
+    elif key in ('fringe','replying'):
+        _passenger(im,d,366+17*brake,830+bounce,2.0,'white',t,u,brake,key=='replying')
     else:
-        _passenger(im,d,355,865+bounce,2.1,'me',t,u,brake)
+        _passenger(im,d,355,865+bounce,2.1,'me',t,u,brake,key=='asking')
 
 
 def _thread(im,d,key,t,u):
@@ -1363,7 +1393,7 @@ def _thread(im,d,key,t,u):
         for j in range(7):
             line(d,[(360-39*w/545,628+j*9),(360+39*w/545,630+j*9)],'#db5b46',6)
     if key in ('whitethread','liang'):
-        v=.61*ease(u,.03,.84) if key=='whitethread' else .61+.39*ease(u,.04,.47)
+        v=.61*ease(u,.03,.84) if key=='whitethread' else .61+.39*ease(u,.03,.24)
         # Reveal the existing white embroidery as the bent edge straightens.
         crop=Image.new('RGBA',(234,235))
         p=ImageDraw.Draw(crop)
@@ -1375,6 +1405,7 @@ def _thread(im,d,key,t,u):
             box(d,95,yy,530,26,'#97342c',7)
             box(d,95,yy,530,7,'#db5641',4)
     if key=='turnscarf':
+        line(d,[(left+w+33,458),(778,586)],SKIN,113)
         dot(d,left+w+33,454,94,SKIN,63)
         box(d,left+w-43,439,173,64,SKIN,25)
         box(d,left+w-35,447,56,37,'#f6c9a0',18)
@@ -1557,13 +1588,14 @@ def _gift(im,d,key,t,u):
         kid=Image.new('RGBA',im.size)
         person(kid,x,y,'girl',1.94,'back','neutral',t*.45,t=t)
         p=ImageDraw.Draw(kid)
-        for x0 in (x-152,x+67):
-            box(p,x0,610,85,118,(0,0,0,0))
+        for x0 in (x-158,x+64):
+            box(p,x0,606,94,163,(0,0,0,0))
         im.alpha_composite(kid)
         for i in (-1,1):
             a=x+i*76
             b=x+i*(89-77*q)
-            line(d,[(a,585),(a+i*18,650),(b,694+i*7)],'#338572',31)
+            line(d,[(a,585),(a+i*18,650),(b,694+i*7)],'#338572',39)
+            dot(d,a+i*18,650,19,'#338572')
             dot(d,b,694+i*7,18,'#edaf84')
         return
     x=360+32*sin(pi*u) if key=='againfruit' else 360
@@ -1581,7 +1613,7 @@ def _split(d,key,t,u):
         if q>.01:
             _peel(d,x-152*q,y+89*q,50*q,q*2.6+j)
     if key=='leftovers':
-        v=ease(u,.34,.72)
+        v=ease(u,.08,.39)
         line(d,[(364,226),(364,226+605*v)],PAPER,4)
         if v>.36:
             word(d,196,301,'四年级',40,PAPER,True)
@@ -1692,8 +1724,8 @@ def _manytrees(im,d,key,t,u):
 
 def _treecard(im,d,key,t,u):
     _garden(d,key=='oldtag')
-    box(d,145,-6,451,1113,'#78452c')
-    box(d,174,0,202,1221,'#915732')
+    box(d,145,-6,451,1290,'#78452c')
+    box(d,174,0,202,1284,'#915732')
     for j in range(14):
         x=171+28*j
         line(d,[(x+13*sin(k*.31+j),-16+k*42) for k in range(33)],'#734930' if j%2 else '#a56838',5)
@@ -1713,13 +1745,16 @@ def _treecard(im,d,key,t,u):
         x=47+40*j
         line(p,[(x,176+8*sin(j)),(x+40,174+8*sin(j))],'#b7814c',2)
     q=ease(u,.05,.63) if key=='hangtag' else 1
-    x,y=356+14*sin(t*2.24),606-411*(1-q)
-    line(d,[(x-167,y-82),(374,268-69*(1-q)),(x+147,y-83)],'#d6b97c',9)
+    x,y=356+14*sin(t*2.24),606+218*(1-q)
+    line(d,[(x-167,y-82),(374,268+218*(1-q)),(x+147,y-83)],'#d6b97c',9)
     dot(d,373,264,17,INK)
     mount(im,plate,x,y,4*sin(t*2.26))
     if key=='hangtag':
-        a=723+331*ease(u,.65,.93)
-        line(d,[(754,a),(x+189,y+40+347*ease(u,.65,.93))],SKIN,69)
+        leave=ease(u,.65,.95)
+        a=723+251*leave
+        b=x+180+208*leave
+        line(d,[(770,a),(b,y+31+137*leave)],SKIN,69)
+        dot(d,b,y+31+137*leave,41,SKIN)
 
 
 def _one_tree(im,d,key,t,u):
@@ -1729,7 +1764,9 @@ def _one_tree(im,d,key,t,u):
         for i,who in enumerate(('girl','me','boy')):
             x=129+226*i
             standing(im,x,817,1.12,who,'stand','happy',t+i*.2)
-            _pail(d,x+61,757-56*ease(u,.07+i*.2,.48+i*.2),.83)
+            yy=764-17*ease(u,.07+i*.2,.48+i*.2)
+            _pail(d,x+56,yy,.83)
+            dot(d,x+56,yy-48,12,SKIN)
         return
     if key in ('plant','little','water','storm','brace','taller'):
         v=ease(u,.07,.89)
@@ -1751,12 +1788,16 @@ def _one_tree(im,d,key,t,u):
             standing(im,106,840,.91,'me','reach','happy',t,action=v)
         elif key=='water':
             standing(im,498,816,1.13,'me','reach','happy',t,flip=True,action=v)
-            xx,yy=408-62*v,643-46*v
-            _pail(d,xx,yy,.86)
+            xx,yy=433-53*v,693-36*v
+            can=Image.new('RGBA',(132,165))
+            _pail(ImageDraw.Draw(can),66,63,.86)
+            mount(im,can,xx,yy,36*v)
+            line(d,[(451,654),(xx-1,yy-15)],GOLD,19)
+            dot(d,xx-1,yy-15,13,SKIN)
             for j in range(19):
                 q=(t*1.12+.059*j)%1
-                if u>.19 and u<.93:
-                    dot(d,xx-43-96*q,yy+19+146*q*q,4,'#c9e4dd',6)
+                if u>.22 and u<.93:
+                    dot(d,xx-44-77*q,yy-9+27*v+93*q*q,4,'#c9e4dd',6)
         else:
             standing(im,484,812,1.16 if key!='plant' else 1.49,
                      'me' if key!='plant' else 'boy','bow' if key=='plant' else 'stand','happy',t,

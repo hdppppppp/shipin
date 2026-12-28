@@ -5,7 +5,7 @@
 家里人说话的声音越小，/分数就越高。|class|cut=points cam=still
 第一天，爸爸妈妈都不知道，/我在屋里录音。|home|time=night cut=argument cam=still
 吃完饭，我把录好的声音，/放给他俩听。|home|cut=play time=night cam=still
-才听了两分钟，|home dad.stand.worry me.stand.shy mom.stand.sad|time=night focus=dad
+才听了两分钟，|home dad.stand.worry me.stand.shy mom.stand.sad|time=night cam=wide
 爸爸就伸过手来，按停了。|home|cut=pause cam=still gap=0.46
 妈妈小声问我，|home mom.stand.worry me.stand.left|time=night
 刚才那段，老师也听得见吗？|home mom.talk.worry|time=night cam=close gap=0.38

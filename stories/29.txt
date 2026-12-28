@@ -11,8 +11,8 @@
 就贴在我的椅背上。|class|cut=repairslip cam=still fx=page
 两个月过去了。|campus me.walk -girl.walk|time=rain cam=wide
 我的后背，/把那张纸都快磨穿了。|class|cut=fray cam=push
-有一天，前排的小宇，/一屁股坐空了。|room sit boy.empty me.stand.surprise girl.sit.right|order=mint,red,girl,violet,boy,fat,pink,me,brown focus=boy label=小宇
-胳膊蹭破了一点儿皮。|clinic boy.stand.sad teacher.bow.worry|focus=boy
+有一天，前排的小宇，/一屁股坐空了。|room sit boy.empty me.stand.surprise girl.sit.right|order=mint,red,girl,violet,boy,fat,pink,me,brown focus=boy label=小宇 cam=still
+胳膊蹭破了一点儿皮。|clinic boy.stand.sad -teacher.bow.worry|cam=still
 还没到中午，/伯伯就拎着工具箱来了。|class|cut=toolbox cam=still fx=drop
 我赶紧把椅子拖了过去。|class|cut=drag cam=still
 他低头看了一眼。|class guard.bow.neutral me.stand.happy|clock=11:20
@@ -21,7 +21,7 @@
 就剩*最后一颗*了。|class|cut=onescrew cam=push gap=0.3
 给小宇用掉了。|class|cut=fasten cam=still fx=tick
 他拍拍我的肩膀，说，/小同学，再等等啊。|class guard.talk.happy me.stand.sad|focus=me gap=0.35
-第二天，体育课跑步，|track me.run.happy pink.run mint.run|title=体育课 focus=me cam=follow fx=step
+第二天，体育课跑步，|track me.run.happy pink.run mint.run|title=体育课 drift=134 cam=wide fx=step
 我在跑道上，磕破了膝盖。|track|cut=stumble cam=still
 校医给我贴好纱布，/低头在本子上登记。|clinic me.stand.sad teacher.write|title=医务室
 她问我，在哪儿摔的？|clinic -teacher.talk.worry me.stand.shy|focus=teacher label=校医

@@ -84,6 +84,60 @@ def _wood(d):
             d.line([(x+k*14,q+sin(k*.44+j+i)*1.8) for k in range(12)],'#ae784f',1)
 
 
+_GROWN={'teacher','mom','guard','cook','dad','principal','gran'}
+
+
+@lru_cache(96)
+def _torso(who,s,clock,mood,sides,waist):
+    """A cutout without resting arms. New sleeves attach at the shoulders.
+
+    Keep the actor's face, gaze, breathing, hair and blink. The custom joints
+    own the silhouette down to the hips; otherwise a second pair of hands
+    peeks out when a musician or photographer lifts both arms.
+    """
+    unit=s*(1.22 if who in _GROWN else 1.)
+    x,y=round(unit*96),round(unit*283)
+    piece=Image.new('RGBA',(2*x,y+round(12*unit)))
+    person(piece,x,y,who,s,'stand',mood,t=clock/18)
+    d=ImageDraw.Draw(piece)
+    for i in sides:
+        lo=0 if i<0 else x+31*unit
+        hi=x-31*unit if i<0 else piece.width
+        d.rectangle((lo,y-173*unit,hi,y-75*unit),(0,0,0,0))
+    if waist:d.rectangle((0,y-91*unit,piece.width,piece.height),(0,0,0,0))
+    return piece,x,y
+
+
+def _body(im,x,y,who,s,t,mood='neutral',sides=(-1,1),waist=False):
+    art,a,b=_torso(who,round(s,3),round(t*18),mood,sides,waist)
+    im.alpha_composite(art,(round(x)-a,round(y)-b))
+
+
+def _arm(d,who,s,start,elbow,hand,glove=True):
+    skin,_,top,_=CAST[who]
+    _stroke(d,[start,elbow,hand],skin,17*s)
+    _stroke(d,[start,elbow],top,24*s)
+    if who=='me':
+        x,y=start
+        dx,dy=elbow[0]-x,elbow[1]-y
+        z=8*s/max(1,hypot(dx,dy))
+        for f in (.23,.71):
+            a,b=x+f*dx,y+f*dy
+            _stroke(d,[(a-z*dy,b+z*dx),(a+z*dy,b-z*dx)],'#f6da90',4*s)
+    if glove:_dot(d,*hand,10*s,skin)
+
+
+def _carrier(im,x,y,who,s,t,mood,flip=False):
+    """Keep walking feet in front of the prop, with no swinging hands."""
+    w,h=round(118*s),round(106*s)
+    legs=Image.new('RGBA',(2*w,h+round(10*s)))
+    person(legs,w,h,who,s,'walk',mood,phase=t,t=t,flip=flip)
+    for i in (-1,1):
+        ImageDraw.Draw(legs).rectangle((0 if i<0 else w+32*s,0,w-32*s if i<0 else 2*w,54*s),(0,0,0,0))
+    im.alpha_composite(legs,(round(x)-w,round(y)-h))
+    _body(im,x,y+2*s*sin(2*t*tau),who,s,t,mood,waist=True)
+
+
 # 17. The same print is read three ways: a head count, a missing spade,
 # then the faint reflection in the panes between the two middle pupils.
 def _pot(d,x,y,s,t):
@@ -133,7 +187,7 @@ def _camera(d,x,y,s):
 
 
 def _photographer(im,x,y,s,lift):
-    person(im,x,y,'girl',s,'stand','happy',t=.4)
+    _body(im,x,y,'girl',s,.4,'happy')
     d=ImageDraw.Draw(im)
     d.polygon([(x-32*s,y-91*s),(x+32*s,y-91*s),(x+52*s,y-43*s),(x-50*s,y-43*s)],'#296656')
     for i in (-1,1):
@@ -142,8 +196,8 @@ def _photographer(im,x,y,s,lift):
         d.rectangle((q-12*s,y-43*s,q+12*s,y-38*s),'#ffce38')
         _dot(d,q+i*4*s,y-5*s,16*s,'#ffc943',8*s)
         d.line((q-13*s,y+1,q+13*s,y+1),'#734c32',max(1,round(3*s)))
-        _stroke(d,[(x+i*44*s,y-92*s),(x+i*45*s,y-145*s)],'#328672',21*s)
-        _stroke(d,[(x+i*44*s,y-150*s),(x+i*63*s,y-130*s),(x+i*51*s,y-(137+68*lift)*s)],'#277463',22*s)
+        _arm(d,'girl',s,(x+i*35*s,y-157*s),(x+i*66*s,y-(126+36*lift)*s),
+             (x+i*51*s,y-(137+68*lift)*s),False)
     _camera(d,x,y-(144+68*lift)*s,s)
 
 
@@ -227,9 +281,10 @@ def _garden(im,key,t,u):
         if key=='take_picture':
             _cover(im,(255,244,213),.86*(1-_ease(abs(u-.76),0,.085)))
     elif key=='two_pots':
-        person(im,360,827,'me',1.86,'hold','happy',t=t,prop='book')
+        _body(im,360,827,'me',1.86,t,'happy')
         for i in (-1,1):
             y=664+7*sin(t*3+i)+56*(1-_ease(u,.12+.1*i,.61+.1*i))
+            _arm(d,'me',1.86,(360+i*65,536),(360+i*106,611),(360+i*126,y-29))
             _pot(d,360+i*72,y,1.3,t)
             _dot(d,360+i*126,y-29,18,'#e8ad87')
     elif key=='book_pair':
@@ -248,8 +303,8 @@ def _garden(im,key,t,u):
                     _text(d,a,b,'花',27,RED)
     elif key in ('boots','slide_up','braids','reveal','last_photo'):
         _wood(d)
-        start,end={'boots':(552,552),'slide_up':(552,358),'braids':(358,286),
-                   'reveal':(286,89),'last_photo':(89,0)}[key]
+        start,end={'boots':(552,552),'slide_up':(552,429),'braids':(429,341),
+                   'reveal':(341,231),'last_photo':(231,0)}[key]
         top=round(start+(end-start)*_ease(u,0,.72))
         # The print itself is still. Only the crop under the glass moves.
         d.rounded_rectangle((43,238,677,853),27,'#282731')
@@ -275,7 +330,7 @@ def _garden(im,key,t,u):
                 _place(im,_photo(j),x,481+j*67,.90,j*8-7)
             if key=='album_end':_place(im,_photo(3),360,558+592*(1-_ease(u,.36,.85)),1)
         else:
-            _place(im,_photo(3),360,558)
+            _place(im,_photo(0 if key in ('frame_hold','count_heads','show_spade') else 3),360,558)
             if key=='count_heads':
                 for j,x in enumerate((175,273,448,547)):
                     a=_ease(u,.16*j,.16*j+.19)
@@ -288,7 +343,10 @@ def _garden(im,key,t,u):
                 _finder(d,360,523,110,168,RED)
                 if key=='enlarge':
                     a=_ease(u,0,.78)
-                    _place(im,_reflection(),360,522-265*a,.124+.52*a)
+                    # Track the boots. The lens stays behind the crop until
+                    # the final scroll rather than spoiling the reveal here.
+                    upper=round(552*a)
+                    _place(im,_reflection().crop((0,upper,594,1024)),360,522+34*a,.124+.85*a)
 
 
 # 18. The number travels from chest to chest. Its name doesn't.
@@ -331,15 +389,17 @@ def _relay(im,key,t,u):
     elif key=='bib_me':
         _bib(d,360,609,1.62,2*sin(t*3))
     elif key in ('unpin','repin'):
-        q=_ease(u,.12,.92)
+        q=_ease(u,.19,.9)
         f=q if key=='unpin' else 1-q
         person(im,360,867,'me' if key=='unpin' else 'mint',2.14,'stand','shy' if key=='unpin' else 'happy',t=t)
-        y=608-70*sin(pi*f)
-        x=360+445*f
+        y=600+401*f
+        x=360+32*sin(pi*f)
         _bib(d,x,y,2.15,5*sin(pi*f))
         for i in (-1,1):
             a,b=x+73*i,y-61
-            _stroke(d,[(711 if i>0 else 0,807),(a,b)],'#e1a073',33)
+            _stroke(d,[(360+432*i,985),(a+131*i,b+159),(a,b)],'#dfa67d',49)
+            _stroke(d,[(360+432*i,985),(a+131*i,b+159)],'#f2dfbf',75)
+            _stroke(d,[(a+117*i,b+176),(a+152*i,b+148)],'#885f47',7)
             _dot(d,a,b,23,'#efb690')
             _stroke(d,[(a-8*i,b-11),(a-15*i,b+12)],'#f3ba88',19)
     elif key=='too_big':
@@ -424,13 +484,17 @@ def _relay(im,key,t,u):
     elif key=='medal_up':
         a=_ease(u,.03,.62)
         y=820-25*a
-        person(im,348,y,'me',1.51,'raise','happy',t=t,action=a)
-        # Follow the bent arm in an arc, not a vertical trophy slide.
-        x=427+109*sin(pi*a)+32*a
-        y-=1.51*(92+164*a)
-        _stroke(d,[(411,569),(457+56*sin(pi*a),610-133*a),(x,y)],'#d99922',31)
-        _medal(d,x+12*sin(t*4),y+76,.98)
-        _dot(d,x,y,18,'#efad7b')
+        _dot(d,348,821,72,'#906a49',10)
+        for i in (-1,1):_stroke(d,[(348+i*19,817),(348+i*19,y)],'#a74231',22)
+        _body(im,348,y,'me',1.51,t,'happy',(1,))
+        # Lift from waist to overhead. The elbow leads the wrist.
+        ex=421+65*sin(pi*a)+16*a
+        ey=y-183-129*a
+        x=435+113*sin(pi*a)+53*a
+        yy=y-1.51*(106+165*a)
+        _arm(d,'me',1.51,(399,y-239),(ex,ey),(x,yy))
+        _medal(d,x+8*sin(t*4),yy+76,.98)
+        _dot(d,x,yy,17,'#efad7b')
     elif key=='soda':
         _soda(d,360,608,2.38)
         for j in range(11):
@@ -439,17 +503,17 @@ def _relay(im,key,t,u):
     elif key=='ear':
         a=_ease(u,.09,.62)
         person(im,165,807,'me',1.,'hold','surprise',t=t,prop='bottle',badge=True)
-        person(im,343,810,'mom',1.2,'point','angry',t=t,action=a)
+        _body(im,343,810,'mom',1.2,t,'angry',(1,))
         person(im,533-11*a,828,'mint',1.05,'stand','shy' if a>.61 else 'left',t=t)
         _bib(d,533-11*a,704,1.1)
-        _stroke(d,[(404,576),(427,673-66*a),(414+62*a,679-72*a)],'#447b78',29)
-        _dot(d,414+62*a,679-72*a,16,'#efb284')
+        _arm(d,'mom',1.45,(393,577),(411+34*a,636-26*a),(414+62*a,679-72*a))
     else:
         person(im,228,793,'me',1.31,'hold','shy',t=t,prop='bottle',badge=True,gaze=.7)
         person(im,474,793,'mint',1.11,'stand','shy',t=t,gaze=-.4)
         _bib(d,474,665,1.29,2*sin(t*2))
         _finder(d,360,602,505-42*_ease(u),479,PAPER)
-        _text(d,360,347,'四年二班    第四棒',32,PAPER)
+        d.rounded_rectangle((178,315,542,376),8,TEAL)
+        _text(d,360,345,'四年二班    第四棒',32,PAPER)
 
 
 # 19. Two strokes in a different wax pencil. The press is only an empty
@@ -512,8 +576,8 @@ def _portrait(full):
     _stroke(d,[(222,307),(139,377),(139,256)],'#436580',35)
     _palm(d,138,224,.51,float(full))
     _dot(d,269,228,66,'#edb083',70)
-    d.pieslice((197,152,339,250),180,360,'#39536c')
-    _stroke(d,[(200,198),(348,198)],'#35506b',14)
+    d.pieslice((197,152,339,250),180,360,'#452c2a')
+    d.polygon([(200,200),(245,194),(219,210),(270,194),(308,185),(319,211),(337,198)],'#452c2a')
     for x in (245,291):
         _dot(d,x,222,6,INK)
     d.arc((242,224,294,267),8,172,RED,6)
@@ -542,7 +606,7 @@ def _picture(im,key,t,u):
         if key=='finder':
             _finder(d,221,478,321-156*_ease(u),271-117*_ease(u),RED)
         if s<1:
-            person(im,525,860,'guard',1.13,'back',t=t,gaze=-.4)
+            person(im,525,860,'dad',1.13,'back',t=t,gaze=-.4)
             if key=='gallery':
                 person(im,258,850,'me',.84,'point','happy',t=t,action=_ease(u,.12,.62))
     elif key=='repair':
@@ -558,21 +622,31 @@ def _picture(im,key,t,u):
         _wheel(d,518,658,109)
         _stroke(d,[(145,642),(311,644),(233,470),(145,642),(462,477),(518,658),(311,644),(462,477),(445,401),(506,394)],'#903d34',11)
         _stroke(d,[(194,469),(266,466)],INK,22)
-        d.rectangle((297,690,439,820),'#99683c')
-        person(im,375,841,'guard',1.13,'wave','happy',t=t,flip=True,phase=t*.93,action=_ease(u,.05,.48))
+        d.rectangle((297,694,439,821),'#99683c')
+        d.rectangle((282,684,455,706),'#c98957')
+        _body(im,369,815,'dad',1.2,t,'happy',waist=True)
+        for i in (-1,1):
+            _stroke(d,[(369+19*i,662),(369+57*i,715),(369+68*i,817)],'#344153',40)
+            _stroke(d,[(369+68*i,821),(369+86*i,823)],'#322936',21)
+        a=_ease(u,.05,.43)
+        h=278+17*sin(t*6)*a
+        _arm(d,'dad',1.45,(317,580),(271,633-74*a),(h,684-184*a))
+        _palm(d,h,684-184*a,.31)
+        _arm(d,'dad',1.45,(419,580),(447,641),(408,660))
+        _stroke(d,[(405,653),(401,634)],GOLD,5)
     elif key=='valve':
         _cover(im,(62,55,48),.67)
         _wheel(d,315,913,363)
         y=487-66*_ease(u)
         _stroke(d,[(321,529),(321,557)],INK,20)
-        d.rectangle((311,y-60,333,y+19),'#ebbd68')
-        d.rectangle((306,y-43,339,y-33),'#af7d3e')
-        for j in range(5):
-            d.line((311,y-22+j*6,332,y-25+j*6),'#875132',2)
         for i in (-1,1):
-            _stroke(d,[(765,671+121*i),(462,y+96*i),(359,y+18*i)],'#c38362',83)
-            _stroke(d,[(759,656+113*i),(463,y+92*i),(356,y+18*i)],'#e3a577',74)
-        _dot(d,359,y+13,23,'#f0bf9a',21)
+            _stroke(d,[(765,503+74*i),(516,y+68*i),(368,y+22*i)],'#c38362',72)
+            _stroke(d,[(767,503+72*i),(514,y+66*i),(365,y+24*i)],'#e3a577',65)
+        _dot(d,369,y+16,22,'#f0bf9a',19)
+        d.rectangle((307,y-74,336,y+31),'#ebbd68')
+        d.rectangle((303,y-49,342,y-34),'#af7d3e')
+        for j in range(5):
+            d.line((308,y-22+j*8,334,y-25+j*8),'#875132',3)
     elif key in ('three','pencil'):
         _wood(d)
         _paper(d,67,205,584,656)
@@ -678,12 +752,13 @@ def _audience(im,t,waving=False):
             y=162+269*j
             d.rounded_rectangle((x-78,y,x+80,y+292),32,'#8b413d')
             d.rounded_rectangle((x-69,y+12,x+68,y+287),26,'#a44943')
-    person(im,360,840,'mom',1.61,'wave' if waving else 'stand','happy',phase=t*1.38,t=t)
-    if not waving:
+    if waving:
+        person(im,360,840,'mom',1.61,'wave','happy',phase=t*1.38,t=t)
+    else:
+        _body(im,360,840,'mom',1.61,t,'happy')
         y=543-111*_ease(t,0,.8)
         for i in (-1,1):
-            _stroke(d,[(360+i*88,553),(360+i*96,632),(360+i*73,y+12)],'#447b78',38)
-            _dot(d,360+i*73,y+12,19,'#efb284')
+            _arm(d,'mom',1.96,(360+i*67,527),(360+i*115,y+83),(360+i*73,y+12))
         d.rectangle((313,y-13,402,y+11),'#19242d')
         for i in (-1,1):
             x=360+i*44
@@ -701,12 +776,15 @@ def _concert(im,key,t,u):
             _keys(d,58,486,11,55,q)
             x=84+55*q
             y=601+24*_ease(u,.72,.86)-87*sin(pi*_ease(u,.23,.7))
-            _stroke(d,[(x-96,1138),(x,y+104),(x,y)],'#e6a979',42)
+            _stroke(d,[(x-96,1320),(x,y+104),(x,y)],'#e6a979',42)
+            _stroke(d,[(x-96,1320),(x-32,y+294)],'#efd7b7',107)
             _dot(d,x,y+163,92,'#e6a979',105)
-            for i in (-1,1):
-                _stroke(d,[(x+40*i,y+145),(x+54*i,y+28)],'#efb886',33)
+            for i in (-2,-1,1,2):
+                _stroke(d,[(x+39*i,y+154),(x+43*i,y+27+24*abs(i))],'#efb886',32)
         else:
-            _keys(d,-26,827,19,41,4+(t*4)%10 if key=='keys_open' else 10-8*_ease(u,.35,.72))
+            keys=Image.new('RGBA',(720,205))
+            _keys(ImageDraw.Draw(keys),-26,24,19,41,4+(t*4)%10 if key=='keys_open' else 10-8*_ease(u,.35,.72))
+            im.alpha_composite(keys.resize((720,89),Image.Resampling.LANCZOS),(0,781))
     elif key in ('choir','rearrange'):
         _choir(im,t,u,key=='rearrange')
     elif key in ('vowels','practice','lesson'):
@@ -750,7 +828,7 @@ def _concert(im,key,t,u):
         if key=='projection':
             _cover(im,(30,39,49),1-_ease(u,.14,.5))
         if key in ('duet','on_wall','look_mom','matches') or (key=='remote' and u>.46):
-            _mute(d,563,251)
+            _mute(d,357,214)
         if key not in ('projection','on_wall'):
             person(im,337,865,'me',1.2,'stand','happy',t=t,voice=jaw if key in ('duet','matches','look_mom') else .01)
             person(im,542,866,'pink',.96,'point' if key=='look_mom' else 'stand',
@@ -764,7 +842,7 @@ def _concert(im,key,t,u):
             _mute(d,x,y+49)
             for j in range(4):
                 for i in range(3):_dot(d,x-29+i*29,y+119+j*36,10,'#617678')
-            _stroke(d,[(668,991),(498,y+261),(447,y+119-72*_ease(u,.19,.48))],'#db966b',48)
+            _stroke(d,[(759,1071),(498,y+261),(447,y+119-72*_ease(u,.19,.48))],'#db966b',48)
 
 
 def paint(im,shot,t,u):
@@ -813,15 +891,16 @@ def _piggy(im,x,y,s,t,child):
     d=ImageDraw.Draw(im)
     ph=t*1.46
     bob=sin(2*tau*ph-.82)
-    h=y-153*s+7*s*bob
+    h=y-147*s+7*s*bob
     _dot(d,x,y,103*s,'#96452f',11*s)
-    person(im,x-63*s,h,child,s*.87,'wave','happy',phase=t*.8,t=t)
+    _body(im,x-59*s,h,child,s*.87,t,'happy',waist=True)
+    _arm(d,child,.87*s,(x-88*s,h-134*s),(x-118*s,h-152*s),
+         (x-111*s+13*s*sin(t*4),h-197*s))
     person(im,x,y,'dad',s,'run','happy',phase=ph,t=t)
-    a,b=x-31*s,h-134*s
-    _stroke(d,[(a,b),(a+24*s,b+37*s),(a+63*s,b+76*s)],CAST[child][2],17*s)
-    _dot(d,a+63*s,b+76*s,10*s,CAST[child][0])
-    _stroke(d,[(x-55*s,h-61*s),(x-28*s,h-29*s),(x-21*s,h+9*s)],'#32384a',19*s)
-    _dot(d,x-16*s,h+9*s,13*s,'#7a372c',8*s)
+    a,b=x-43*s,h-134*s
+    _arm(d,child,.87*s,(a,b),(a+2*s,b+47*s),(a+44*s,b+78*s))
+    _stroke(d,[(x-66*s,h-89*s),(x-71*s,h-37*s),(x-26*s,h-11*s)],'#32384a',23*s)
+    _dot(d,x-19*s,h-8*s,14*s,'#7a372c',9*s)
 
 
 @lru_cache(2)
@@ -887,8 +966,9 @@ def _borrow(im,key,t,u):
         d.rectangle((88,34,630,141),TEAL)
         _text(d,359,88,'梧 桐 路 配 送 站',41,PAPER)
         x=234+219*u
-        person(im,x,831,'dad',1.29,'walk','happy',phase=t,t=t)
+        _body(im,x,831,'dad',1.29,t,'happy')
         y=552+8*sin(2*tau*t)
+        for i in (-1,1):_arm(d,'dad',1.57,(x+54*i,581),(x+85*i,653),(x+83*i,y+76))
         _parcel(d,x-85,y,169,132)
         for i in (-1,1):_dot(d,x+83*i,y+76,16,'#e1a479')
     elif key in ('practice_lap','wen_lap','grandma_cam'):
@@ -920,18 +1000,22 @@ def _borrow(im,key,t,u):
         a=_ease(u,.08,.42)
         b=_ease(u,.56,.78)*(1-_ease(u,.79,.97))
         person(im,187,815,'me',1.17,'stand','happy' if u<.44 else 'worry',t=t,gaze=.82)
-        # A low crop creates weight as the bent knee takes the body.
-        person(im,420,801+71*a-16*b,'dad',1.34,'bow','worry' if a>.67 else 'happy',t=t,action=a-.21*b)
-        _stroke(d,[(379,723+63*a),(439+80*a,690+23*a),(433+40*a,813)],'#36425b',49)
+        # Drop the pelvis and let the knee travel while both feet stay down.
+        x,y=421+33*a,818+68*a-15*b
+        _body(im,x,y,'dad',1.34,t,'worry' if a>.67 else 'happy',waist=True)
+        for i in (-1,1):
+            kx,ky=419+i*(43+42*a),744-16*a-13*b
+            _stroke(d,[(x+i*27,y-160),(kx,ky),(418+i*52,812)],'#36425b',45)
+            _stroke(d,[(418+i*52,815),(418+i*69,815)],INK,26)
+            _arm(d,'dad',1.64,(x+i*56,y-255),(x+i*85,y-203),(kx,ky-13))
         if a>.72:
-            _dot(d,512,725-14*b,17,'#dda274')
             for j in range(3):
                 dx,dy=cos(-.85+.45*j),sin(-.85+.45*j)
                 _stroke(d,[(514+38*dx,725+38*dy),(514+64*dx,725+64*dy)],GOLD,6)
     elif key=='call_next':_relay(im,'horn',t,u)
     elif key=='scooter':
         x=185+317*_ease(u)
-        person(im,x-25,767,'guard',1.02,'stand','happy',t=t)
+        _body(im,x-25,767,'guard',1.02,t,'happy',(1,))
         for a in (x-96,x+102):
             _dot(d,a,803,58,INK)
             _dot(d,a,803,42,'#bbbaa2')
@@ -942,8 +1026,7 @@ def _borrow(im,key,t,u):
         _stroke(d,[(x-118,698),(x-40,698)],INK,22)
         _stroke(d,[(x+56,618),(x+118,618)],INK,16)
         _dot(d,x+112,651,18,GOLD)
-        _stroke(d,[(x+19,589),(x+26,636),(x+65,618)],'#466079',22)
-        _dot(d,x+65,618,13,'#d4986e')
+        _arm(d,'guard',1.24,(x+17,571),(x+26,636),(x+65,618))
     else:
         _wood(d)
         for j in (0,1):
@@ -962,14 +1045,14 @@ def _borrow(im,key,t,u):
             if key=='swap_heads':
                 d.rectangle((x+101,y+71,x+235,y+163),'#a3c8c5')
         if key=='swap_heads':
-            a=_ease(u,.08,.62)
+            a=_ease(u,.02,.46)
             for j in (0,1):
                 k=1-2*j
                 x=228+322*j+322*k*a
                 y=425-146*sin(a*pi)*k
                 _place(im,_race_picture(j).crop((101,71,236,164)),x,y,1,11*k*sin(a*pi))
-                if u>.61:
-                    d.rectangle((x-52,y+42,x-52+round(104*_ease(u,.61,.77)),y+51),'#e1c991')
+                if u>.47:
+                    d.rectangle((x-52,y+42,x-52+round(104*_ease(u,.47,.61)),y+51),'#e1c991')
 
 
 # 22. Hands branch out across three balconies. During the silent applause,
@@ -988,7 +1071,7 @@ def _applause(d,x,y,s,t,color,skin,seed,strength):
         h=sin(a)*.38*i
         mid=(x+i*(85+5*cos(a))*s,y-(43+71*strength)*s)
         top=(x+i*(63+12*sin(a))*s,y-(39+151*strength)*s)
-        _stroke(d,[(x+i*44*s,y-94*s),mid],color,25*s)
+        _stroke(d,[(x+i*40*s,y-111*s),mid],color,25*s)
         _stroke(d,[mid,top],color,19*s)
         _hand(d,*top,1.22*s,h,skin)
 
@@ -1007,7 +1090,7 @@ def _balcony(im,t,u,kind):
             a=_ease(u,(2-j)*.22+.019*k,(2-j)*.22+.3+.019*k)
             if kind=='audience_photo':a=1.
             y0=y+60-55*a
-            person(im,x,y0,who,s,'stand','happy',t=t+.17*k)
+            _body(im,x,y0,who,s,t+.17*k,'happy')
             skin,hair,top,_=CAST[who]
             _applause(d,x,y0-66*s,s,t,top,skin,j+k,a)
         d.rectangle((0,y-52,720,y+8),'#8b5044')
@@ -1039,7 +1122,7 @@ def _meter(d,y,seconds,level,on):
 
 def _violin(im,t,u):
     d=ImageDraw.Draw(im)
-    person(im,356,826,'me',1.75,'stand','shut',t=t)
+    _body(im,356,826,'me',1.75,t,'shut')
     y=536+5*sin(t*3.3)
     for i in (0,1):
         x=361+76*i
@@ -1052,8 +1135,8 @@ def _violin(im,t,u):
     f=sin(t*5.1)
     x=319+35*f
     v=y+102-70*f
-    _stroke(d,[(277,568),(214,666),(x,v)],'#d99922',33)
-    _stroke(d,[(417,574),(439,618),(502,y+8)],'#d99922',31)
+    _arm(d,'me',1.75,(296,552),(218,636),(x,v))
+    _arm(d,'me',1.75,(417,553),(442,613),(502,y+8))
     _stroke(d,[(x-4,v+13),(x+145,v-294)],'#5f3630',8)
     d.line((x+7,v+13,x+154,v-286),PAPER,4)
     for a,b in ((x,v),(501,y+4)):_dot(d,a,b,18,'#e9ad7e')
@@ -1092,15 +1175,16 @@ def _audition(im,key,t,u):
             y=845
             d.rounded_rectangle((x-a*.44,463,x+a*.44,876),24,'#a44b40')
             skin,_,top,_=CAST[who]
-            person(im,x,y,who,s,'stand','happy',t=t+.18*j)
+            if key in ('aunts','fingers'):
+                person(im,x,y,who,s,'stand','happy',t=t+.18*j)
+            else:_body(im,x,y,who,s,t+.18*j,'happy')
             if key in ('parents_wave','aunts_wave'):
                 lift=_ease(u,j*.043,.33+j*.043)
                 _applause(d,x,y-97*s,s,t,top,skin,j+1,lift)
             elif key=='uncle':
                 a=_ease(u,.05,.31)
                 for side in (-1,1):
-                    _stroke(d,[(x+side*86,510),(x+side*121,577),(x+side*(81-72*a),571-132*a)],top,40)
-                    _dot(d,x+side*(81-72*a),571-132*a,21,skin)
+                    _arm(d,'dad',2.15,(x+side*73,510),(x+side*119,571),(x+side*(81-72*a),571-132*a))
                 for j in range(3):
                     r=37+(t*145+j*38)%123
                     d.arc((x-r,437-r,x+r,437+r),-37,24,PAPER,4)
@@ -1119,13 +1203,13 @@ def _audition(im,key,t,u):
             _finder(d,361,482,615,729)
             _cover(im,(47,36,47),.7*_ease(u,.66,1))
     elif key=='sign':
-        person(im,358,824,'violet',1.92,'stand','happy',t=t)
+        _body(im,358,824,'violet',1.92,t,'happy')
         # Evoke the rhythm of the performance without captioning a sign.
         for i in (-1,1):
             a=sin(t*3.9+i)
             b=(358+i*(95+35*a),555+24*a)
             c=(358+i*(61+46*cos(t*3.1+i)),496+62*sin(t*3.1+i))
-            _stroke(d,[(358+i*69,526),b,c],'#87608f',36)
+            _arm(d,'violet',1.92,(358+i*65,523),b,c,False)
             _hand(d,*c,1.36,i*.62*a,'#e8ad88')
     elif key=='curtain':
         person(im,246,823-21*abs(sin(t*11)),'me',1.43,'stand','worry',t=t,gaze=.9)
@@ -1287,17 +1371,18 @@ def _bridge(im,key,t,u):
                 x=349+221*_ease(u,.04,.56)
                 d.line((349,681,x,653),RED,6)
     elif key in ('trike','collect'):
-        x=318+97*u
+        x=381
         if key=='trike':
-            person(im,x+112,757,'gran',1.,'walk','happy',phase=t,t=t)
-            _tricycle(d,x-53,793,1.05,u*1.5)
+            person(im,538,815,'gran',1.12,'wave','happy',phase=t,t=t,flip=True)
+            _tricycle(d,282,799,1.02,0.)
         else:
-            _tricycle(d,186,759,.8,0)
+            _tricycle(d,214,761,.8,0)
             x=594-155*_ease(u)
-            person(im,x,839,'girl',1.28,'walk','shy',t=t,flip=True,phase=t)
-            y=585+8*sin(t*11)
-            _parcel(d,x-92,y,188,151)
-            for i in (-1,1):_dot(d,x+87*i,y+68,13,'#f0b58d')
+            _carrier(im,x,839,'girl',1.28,t,'shy',True)
+            y=634+5*sin(t*7)
+            for i in (-1,1):_arm(d,'girl',1.28,(x+44*i,637),(x+70*i,681),(x+87*i,y+54))
+            _parcel(d,x-91,y,182,104)
+            for i in (-1,1):_dot(d,x+87*i,y+54,13,'#f0b58d')
     elif key=='peel':
         _cover(im,(36,34,41),.43)
         _parcel(d,79,431,552,361)
@@ -1309,11 +1394,13 @@ def _bridge(im,key,t,u):
         _dot(d,x+74+238*a,391-136*a,25,'#efb080')
     elif key in ('winner','cup_rain'):
         x=365 if key=='winner' else 251+153*u
-        person(im,x,838,'me',1.47,'stand' if key=='winner' else 'walk','happy' if key=='winner' else 'worry',
-               phase=t,t=t)
-        y=700+8*sin(2*tau*t) if key=='cup_rain' else 702-69*_ease(u)
-        _cup(d,x,y,1.04)
-        for i in (-1,1):_dot(d,x+80*i,y-94,16,'#efad7b')
+        if key=='winner':_body(im,x,838,'me',1.47,t,'happy')
+        else:_carrier(im,x,838,'me',1.47,t,'worry')
+        y=764+5*sin(2*tau*t) if key=='cup_rain' else 790-44*_ease(u)
+        for i in (-1,1):
+            _arm(d,'me',1.47,(x+52*i,605),(x+83*i,677),(x+74*i,y-98))
+        _cup(d,x,y,.91)
+        for i in (-1,1):_dot(d,x+74*i,y-98,16,'#efad7b')
     elif key=='small_bag':
         _wood(d)
         d.rounded_rectangle((180,505,547,834),51,'#7e3f2c')
@@ -1325,9 +1412,13 @@ def _bridge(im,key,t,u):
     elif key in ('pick_box','measure_box','handle'):
         if key=='pick_box':
             _tricycle(d,305,803,1.08,0)
-            person(im,522,823,'girl',1.15,'stand','happy',t=t)
+            _body(im,522,823,'girl',1.15,t,'happy')
             a=_ease(u,.08,.67)
-            _parcel(d,150+265*a,486+55*a-91*sin(pi*a),207,161)
+            x,y=369+114*a,625+31*a-8*sin(pi*a)
+            for i in (-1,1):
+                _arm(d,'girl',1.15,(522+39*i,639),(446+63*i+73*a,686),(x+i*81,y+47))
+            _parcel(d,x-87,y,174,119)
+            for i in (-1,1):_dot(d,x+81*i,y+47,13,'#efb080')
         else:
             y=736
             _cup(d,364,y,1.69)
@@ -1353,7 +1444,8 @@ def _bridge(im,key,t,u):
         _stroke(d,[(x-56,y-153),(x-26,y-186),(x+27,y-186),(x+56,y-153)],'#e8b279',12)
         if key=='seconds':
             _watch(d,358,358,1.23,t,'圆圆')
-            _text(d,357,514,'00:00:%02d'%int(t),26,INK)
+            d.rounded_rectangle((274,478,445,544),7,PAPER)
+            _text(d,357,510,'00:00:%02d'%int(t),29,INK)
 
 
 # 24. Eight slices, six slices, then a comparison of two sentences. The
@@ -1481,9 +1573,10 @@ def _essay(im,key,t,u):
         for j in range(9):
             x=313+j*12
             d.line([(x+4*sin(.62*k+t*3+j),y+(676-y)*k/24) for k in range(25)],'#ffdfa1',7)
+        _stroke(d,[(775,y-58),(646,y-62)],'#efb284',83)
         for i in (-1,1):
             _stroke(d,[(262,y+11*i),(724,y-76+29*i)],'#bd7043',11)
-            _dot(d,624,y-65+23*i,17,'#efb284')
+            _stroke(d,[(662,y-54+23*i),(606,y-65+23*i)],'#efb284',28)
     elif key in ('remove_two','menu','whiteout'):
         _wood(d)
         if key!='remove_two':
@@ -1499,6 +1592,8 @@ def _essay(im,key,t,u):
                 if a>0:
                     _dot(d,x,y,43*a,PAPER,28*a)
                 if 0<a<1:
+                    _stroke(d,[(x+108,y+167),(x+439,y+668)],'#da9868',66)
+                    _stroke(d,[(x+191,y+284),(x+439,y+668)],'#d4982d',96)
                     d.polygon([(x,y),(x+53,y+39),(x+13,y+57)],'#faf5db')
                     _stroke(d,[(x+28,y+46),(x+117,y+182)],'#487199',54)
                     _dot(d,x+108,y+167,41,'#efb284')
@@ -1515,7 +1610,7 @@ def _essay(im,key,t,u):
     elif key in ('blouse','nowhere'):
         for j,who in enumerate(('guard','gran','dad','teacher')):
             person(im,87+178*j,557+65*(j%2),who,.88,'stand','happy',t=t+.1*j)
-        person(im,365,869,'mom',1.22,'stand','shy',t=t)
+        _body(im,365,869,'mom',1.22,t,'shy')
         d.polygon([(310,614),(420,614),(438,739),(290,739)],'#fcf1d4')
         d.polygon([(310,608),(355,617),(331,649)],'#b9bda9')
         d.polygon([(416,608),(369,617),(393,649)],'#b9bda9')
@@ -1535,7 +1630,7 @@ def _essay(im,key,t,u):
             _text(d,353,572,'林小满',38,INK)
         elif key=='missing':
             _printed(d,185,False,False,True)
-            y=499+682*(1-_ease(u,.03,.38))
+            y=499+682*(1-_ease(t,.02,.39))
             _printed(d,y,True,True)
             if u>.35:d.line((303,y+245,398,y+245),RED,5)
         else:

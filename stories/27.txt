@@ -3,7 +3,7 @@
 每层楼都有一个热水箱。|stairs me.hold.neutral.bottle girl.walk -boy.walk|cam=wide
 每个月最后一个星期，/烧水的叔叔就来抄水表。|hall guard.write me.hold.neutral.bottle|focus=guard label=烧水房
 哪层楼接的水多，/下个月就给哪层楼多烧几箱。|hall|cut=meter cam=still fx=tick
-我们在三楼。|campus me.walk mint.wave.happy|lights=study cam=wide
+我们在三楼。|campus me.walk mint.wave.happy|lights=early cam=wide
 上学期，三楼的水龙头拧不紧。|hall|cut=leak cam=still
 晚上，整条走廊空荡荡的。|hall|time=night cam=pull
 就听它在那儿，滴答，滴答。|hall|cut=drops cam=still time=night gap=0.45
@@ -23,7 +23,7 @@
 老师说，明天都把家里，/最大的水壶带来。|class teacher.point|title=记得带壶 speak=teacher
 一连五天，我回家都是这样。|crossing|cut=kettles time=evening cam=still
 两只手提着壶，/拿脑袋顶开楼道门。|hall|cut=doorhead cam=still
-星期五放学，/我听见二楼的班长在喊。|stairs -me.walk boy.wave.worry|time=evening focus=boy label=二楼班长
+星期五放学，/我听见二楼的班长在喊。|stairs -me.walk boy.wave.worry|time=evening focus=boy label=二楼班长 cam=still
 谁家还有*空桶*？|stairs boy.talk.worry|time=evening cam=close gap=0.3
 我一下就急了。/明天早上就要抄表了。|hall me.stand.worry|time=evening cam=close
 我摸了摸书包。|seat me.sit.shy|time=evening clock=17:45 desk=bag

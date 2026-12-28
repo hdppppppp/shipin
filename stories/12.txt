@@ -1,7 +1,7 @@
 问号券
 我们班的问号，/得拿三个对勾来换。|class|cut=three_checks cam=still fx=chalk
 每次上完新课，/黑板上都要空出一块地方。|class teacher.point.happy|title=提问角
-专门给大家贴问题。|class girl.hold.happy.paper boy.wave mint.hold.neutral.paper|title=提问角 cam=wide
+专门给大家贴问题。|class girl.back boy.back mint.back|title=提问角 cut=post_it cam=still fx=page
 问一次，/就得交一张*问号券*。|class|cut=question cam=still fx=page
 上台做对三道题，/就能挣一张。|room raise me.raise.happy|title=口算题 focus=me
 我的券攒了一大把，/都夹在数学书后头。|class|cut=stash cam=pull
@@ -22,12 +22,13 @@
 我把剩下的券全塞给了他。|class me.stand mint.stand.shy|pass=me:mint:paper title=分数 fx=page
 那堂课，苹果越切越小。|class|cut=slices cam=still fx=tick
 到最后，就剩一小堆碎渣。|class|cut=crumb cam=pull gap=0.42
-一下课，好几个人围了上来。|hall girl.walk red.stand mint.stand -boy.walk -pink.run|focus=mint fx=bell
+一下课，好几个人围了上来。|hall girl.walk red.stand mint.stand -boy.walk -pink.run|cam=wide drift=32 fx=bell
 小新，明天还贴不贴？|hall girl.talk.shy mint.stand.left|focus=girl
 原来，他们也有好些地方没听懂。|grove pink.stand.shy mint.hold.neutral.paper boy.shrug red.stand|cam=wide
 小新把用过的券，翻了个面。|class|cut=flip cam=still fx=page
 背面都印着*我的名字*。|class|cut=backs cam=pull gap=0.57
 月底，我抱了张奖状回家。|crossing me.hold.happy.paper|time=evening focus=me cam=pull
-爸爸把上面的字念了两遍。|class|cut=prize cam=still
+爸爸把上面的字念了两遍。|home dad.read.neutral.paper me.stand.happy|time=evening focus=dad
 爱动脑筋的小问号。|class|cut=ribbon cam=push
-小满，你一天到晚，/哪儿来那么多问题呀？|class|cut=one_question cam=pull gap=0.83
+小满，你一天到晚，|home dad.talk.happy me.stand.shy|time=evening focus=me
+哪儿来那么多问题呀？|class|cut=one_question cam=pull gap=0.83

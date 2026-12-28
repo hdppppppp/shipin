@@ -9,7 +9,7 @@
 我妈一见我就问，/今天火车开到哪儿啦？|shop mom.talk.happy me.stand.shy|time=evening
 我没敢告诉她。|crossing me.walk.sad|time=evening focus=me cam=follow
 我那儿还只有个车头。|hall|cut=station cam=pull gap=0.4
-同桌阿木的火车，/已经拐了个弯。|hall|cut=bend cam=still
+同桌阿木的火车，/已经拐了个弯。|hall|cut=bend cam=still fx=ding
 我去跟他讨教。|seat me.talk boy.sit.right|focus=boy label=阿木 desk=paper
 他把铅笔盒打开了。|class|cut=tin fx=page cam=still
 盖子里头贴着张小纸条。|class|cut=plan cam=push
@@ -19,13 +19,13 @@
 阿木说，那得看你，/想把火车开到哪儿。|seat boy.talk.happy|desk=paper gap=0.35
 他掰着指头帮我算了算。|grove me.stand.right -boy.nod|time=evening cam=wide
 离放寒假，/还剩*九个星期*。|class|cut=nine_weeks cam=pull fx=tick
-第二回听写，/我特意留了九个空。|class|cut=blanks cam=still fx=chalk
+下一回听写，/我特意留了九个空。|class|cut=blanks cam=still fx=chalk
 放学的时候，老师把我叫住了。|hall me.walk.left -teacher.wave.worry|time=evening
 小满，你把这九个词再写一遍。|office teacher.talk.worry me.stand.shy|title=办公室 time=evening
 我顺手就写出来了。|class|cut=filled cam=still fx=chalk
 老师笑了。/她拿起红笔，|office teacher.nod.happy|title=办公室 time=evening
 把九十一改成了*一百*。|class|cut=correction cam=push gap=0.46
-她凑到我耳朵跟前说，|office teacher.bow me.stand.left|title=办公室 focus=me time=evening
+她凑到我耳朵跟前说，|office|title=办公室 cut=lean_close time=evening cam=push
 这回给你补上了。/回家别跟妈妈说啊。|office teacher.talk.happy|time=evening title=办公室
 我低头盯着那个红圈，/眼泪啪嗒啪嗒地往下掉。|class|cut=blur cam=still fx=drop gap=0.45
 老师赶紧又补了一句，|office teacher.stand.worry me.cry.sad|title=办公室 time=evening

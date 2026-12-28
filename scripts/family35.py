@@ -121,7 +121,7 @@ def _screen(im,key,t,u):
             f.rounded_rectangle((198,433,424,496),20,'#f4edcd')
             _label(f,311,464,'已有 40 人回复',25,RED)
         elif u>.49:
-            _message(panel,414,round(405+105*(1-_ease(u,.49,.77))),'dad','收到')
+            _message(panel,414,round(405+105*(1-_ease(u,.43,.68))),'dad','收到')
     elif key in ('half_sent','first'):
         _label(f,217,58,'星期四   16:20',23,'#7b7d73')
         f.rounded_rectangle((18,110,411,216),13,'#fff2d5')
@@ -154,21 +154,26 @@ def _screen(im,key,t,u):
         _label(f,217,216+shift,'请同学们穿白衬衫',37)
         k=shift
         if key in ('whose','got_it'):
-            _message(panel,414,364+k,'dad','收到')
+            _message(panel,414,364+k,'dad','' if key=='whose' else '收到')
             if key=='whose':
-                a=1-_ease(u,.37,.82)
-                if a>0:
-                    f.rectangle((176,354,342,453),'#dde3d6')
-                    f.rounded_rectangle((186,364,334,439),11,'#92c494')
-                    _label(f,260,400,'收到'[:int((1-a)*3)],38)
+                # Let the audience see Dad's smile before hearing the reply.
+                for j in range(3):
+                    _dot(f,236+24*j,400+4*sin(t*5-j),5,SEA)
             else:
                 f.line((196,452,196+132*_ease(u,.1,.42),452),RED,4)
         elif key in ('scroll','what','when'):
             f.rounded_rectangle((178,362+k,417,450+k),12,'#d5dbcf')
     im.alpha_composite(panel,(142,268))
     down=(key=='button' and .39<u<.68) or (key=='half_sent' and u>.68)
-    d.rounded_rectangle((252,789,467,852),15,'#327769' if not down else '#214b4a')
-    _label(d,359,821,'收到',35,PAPER)
+    if key in ('scroll','when','what','whose','got_it'):
+        d.rounded_rectangle((165,792,558,846),10,'#eef0db')
+        d.line((196,808,196,832),SEA,3)
+        _dot(d,521,819,15,'#c4d2c0')
+        d.line((512,819,530,819),SEA,3)
+        d.line((521,810,521,828),SEA,3)
+    else:
+        d.rounded_rectangle((252,789,467,852),15,'#327769' if not down else '#214b4a')
+        _label(d,359,821,'收到',35,PAPER)
     if key in ('flower_icon','button','half_sent','scroll'):
         a=_ease(u,.04,.51)
         b=_ease(u,.61,.93)
@@ -330,11 +335,13 @@ def _classroom(im,key,t,u):
         person(im,208,821,'teacher',1.21,'give','happy',t=t,action=_ease(u,.03,.42))
         person(im,486,821,'dad',1.21,'reach','shy',t=t,flip=True,action=_ease(u,.08,.44))
         x=245+111*_ease(u,.03,.42)+98*_ease(u,.51,.9)
-        y=617-17*sin(pi*u)
+        y=657-9*sin(pi*u)
         d.rectangle((x-104,y-65,x+104,y+63),'#f4d791')
         d.rectangle((x-99,y-60,x+99,y+58),outline=RED,width=3)
         _label(d,x,y-12,'奖  状',34,RED)
         _label(d,x,y+31,'模 范 家 长',18)
+        for i in (-1,1):
+            _dot(d,x+i*97,y-37,13,'#dfa57c')
     elif key in ('drawer','charge'):
         _desk(d)
         if key=='drawer':
@@ -356,10 +363,10 @@ def _classroom(im,key,t,u):
             _shade(im,.25,(44,39,60))
     elif key=='teach':
         person(im,216,844,'dad',1.37,'point','happy',t=t,action=_ease(u,.12,.53))
-        person(im,474,844,'gran',1.23,'hold','shy',t=t,prop='book')
-        _phone(d,460,627,.89)
-        _dot(d,412,648,16,'#e5b48b')
-        _dot(d,510,649,16,'#e5b48b')
+        person(im,474,844,'gran',1.23,'hold','shy',t=t,prop='bottle')
+        _phone(d,461,651,.66)
+        _dot(d,423,661,16,'#e5b48b')
+        _dot(d,498,661,16,'#e5b48b')
     elif key=='parents':
         d.rectangle((0,0,720,1280),'#6e4536')
         for j in range(3):
@@ -625,8 +632,32 @@ def _artbook(im,key,t,u):
         _stroke(d,[(481,607),(495,642),(a+17,b-16)],'#437b73',28)
         _dot(d,a+17,b-16,16,'#eab07d')
     elif key=='laundry':
-        _shade(im,.13,(255,239,195))
+        # High, windward balcony. Do not leave the apartment lobby behind
+        # the garments. Distant rooftops and branches move in parallax.
+        d.rectangle((0,0,720,1280),'#d7b888')
+        d.rectangle((65,141,663,862),'#b4d6d5')
+        _dot(d,545,243,48,'#f9d575')
+        for j in range(2):
+            x=179+192*j+23* u
+            y=229+42*j
+            for a,b,r in ((-42,0,25),(-14,-9,32),(18,-2,29),(47,6,19)):
+                _dot(d,x+a,y+b,r,'#f9ebcb')
+            d.rectangle((x-61,y+7,x+62,y+18),'#f9ebcb')
+        for j in range(5):
+            x=70+118*j
+            y=634+48*sin(j*4)
+            d.rectangle((x,y,x+118,864),('#8eaba6','#98b8b6')[j%2])
+            d.rectangle((x,y,x+118,y+10),'#709894')
+            for k in range(3):
+                for m in range(3):
+                    d.rectangle((x+19+33*k,y+31+39*m,x+35+33*k,y+55+39*m),'#6e8c89')
+        for i in (-1,1):
+            x=360+294*i
+            d.rectangle((x-46,111,x+47,815),'#e4c698')
+        d.rectangle((101,179,613,848),outline='#b7875d',width=4)
         d.rectangle((62,144,664,881),outline='#935c39',width=19)
+        d.rectangle((34,858,690,929),'#946043')
+        d.rectangle((34,859,690,884),'#e9cf9d')
         for x in range(93,654,94):
             d.line((x,566,x,855),'#4b7977',14)
         d.line((68,569,659,569),'#396963',21)

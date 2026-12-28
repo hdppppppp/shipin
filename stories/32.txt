@@ -2,11 +2,11 @@
 我们学校有十棵树。/每一棵，都有一个*同学的名字*。|grove|cut=ten cam=still fx=bell
 每年植树节，谁把树苗种进土里，|grove|cut=plant cam=still
 谁就能把自己的名字，/挂在那棵树上。|grove|cut=hangtag cam=still
-老师说，等你们毕业了，/随时可以回来看自己的树。|grove teacher.talk.happy girl.stand.left me.stand.happy|focus=teacher
+老师说，等你们毕业了，/随时可以回来看自己的树。|grove teacher.talk.happy girl.stand.left me.stand.happy|cam=wide
 我的小名，就叫小树。|grove me.wave.happy|focus=me label=小树
 我特别想，在树上再挂一个小树。|seat me.write.happy|desk=paper title=植树节 fx=chalk
 可那年，一共就来了十棵树苗。|yard|cut=saplings cam=still
-老师说，先让六年级的哥哥姐姐种吧。|yard teacher.point.happy red.stand.happy brown.stand.left|focus=red label=六年级
+老师说，先让六年级的哥哥姐姐种吧。|yard teacher.point.happy red.stand.happy brown.stand.left|focus=red label=六年级 cam=still
 他们明年就不在这儿了。|yard me.stand.sad boy.stand.left|cam=pull
 我们一年级的，/每人领一个小水桶。|grove|cut=tinybucket cam=still
 我分到那棵，长得特别慢。|grove|cut=little cam=still

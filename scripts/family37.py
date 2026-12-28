@@ -300,10 +300,20 @@ def _cork(im,k,t,u):
     if k=='nail':
         # A child's finger measures the tiny box without obscuring his face.
         q=_ease(u,.05,.39)-_ease(u,.63,.89)
-        x=round(521+235*(1-q))
+        x=round(521+281*(1-q))
         y=round(341+332*(1-q))
-        d.rounded_rectangle((x-55,y-22,x+57,y+507),47,'#ba7958')
-        d.rounded_rectangle((x-49,y-26,x+53,y+499),44,SKIN)
+        # A tucked hand enters from the right, leaving the photograph clear.
+        _line(d,[(x+95,y+363),(x+313,y+473)],'#cf8d3c',184)
+        _line(d,[(x+153,y+393),(x+179,y+406)],GOLD,188)
+        d.rounded_rectangle((x-54,y+212,x+207,y+426),81,'#ba7958')
+        d.rounded_rectangle((x-47,y+209,x+210,y+418),78,SKIN)
+        d.rounded_rectangle((x-55,y-22,x+57,y+291),47,'#ba7958')
+        d.rounded_rectangle((x-49,y-26,x+53,y+300),44,SKIN)
+        for j in range(2):
+            a=x+47+73*j
+            b=y+171+39*j
+            d.rounded_rectangle((a,b,a+84,b+129),40,'#d48d63')
+            d.rounded_rectangle((a+4,b,a+84,b+124),39,SKIN)
         d.rounded_rectangle((x-33,y-4,x+37,y+70),28,'#f6c4a3')
         d.arc((x-37,y+98,x+32,y+126),12,157,'#d48d63',3)
 
@@ -458,6 +468,9 @@ def _bottles(im,k,t,u):
     d.polygon([(13,591),(702,591),(756,873),(-27,873)],'#be8b5f')
     d.rectangle((0,863,720,894),'#814a31')
     d.rectangle((0,863,720,872),'#e5b97c')
+    # Finish the group drops early so both counts remain readable.
+    if k in ('morning','draw','extra'):
+        u=min(1.,u/.64)
     amounts={'parents':((0,1),(0,0)), 'child':((1,1),(0,1)), 'morning':((0,3),(0,0)),
              'draw':((3,3),(0,3)), 'extra':((3,15),(3,3)), 'one_trip':((15,15),(3,4)),
              'thirty_one':((31,31),(30,31)), 'close_lids':((31,31),(31,31))}

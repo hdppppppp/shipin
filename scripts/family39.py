@@ -74,7 +74,9 @@ def _wood(d,night=False):
 def _hand(d,x,y,angle=0,side=1):
     """Finger extended from the lower right or left."""
     dx=side*(81+angle)
-    line(d,[(x+side*247,y+453),(x+dx,y+167)],'#e1a074',149)
+    line(d,[(x+side*441,y+811),(x+dx,y+167)],'#e1a074',149)
+    line(d,[(x+side*441,y+811),(x+side*172,y+328)],'#cf943c',164)
+    line(d,[(x+side*158,y+301),(x+side*177,y+338)],'#edc36e',157)
     dot(d,x+dx,y+156,75,SKIN,91)
     line(d,[(x+dx*.71,y+143),(x,y)],SKIN,44)
     dot(d,x,y,22,SKIN)
@@ -165,7 +167,11 @@ def _notice(im,d,key,t,u):
             if z<1:dot(d,a-118+74*z,b-88*j+24*z,21*(1-z),'#f0debd')
         _stamp_handle(d,a,b)
         dot(d,a+36,b-119,40,SKIN,48)
-        line(d,[(a+36,b-119),(a+253,b-340)],SKIN,74)
+        line(d,[(a+36,b-119),(826,b-449)],SKIN,81)
+        line(d,[(a+204,b-211),(826,b-449)],'#447b78',111)
+        line(d,[(a+188,b-204),(a+214,b-219)],'#efdfb3',101)
+        dot(d,a+21,b-101,28,SKIN)
+        dot(d,a+14,b-98,12,'#f8c097',15)
     if night:
         for sign in (-1,1):
             xx=x+sign*275
@@ -207,7 +213,7 @@ def _drawer(d,t,u):
     box(d,254,302+456*q,205,32,'#e5b165',12)
     if u>.25:
         z=ease(u,.25,.46)
-        line(d,[(762,y-248),(x+206-184*z,y-125)],SKIN,80)
+        line(d,[(826,y-248),(x+206-184*z,y-125)],SKIN,80)
         dot(d,x+206-184*z,y-125,44,SKIN,42)
 
 
@@ -405,7 +411,9 @@ def _mobile(d,key,t,u):
         for i in (-1,1):
             shift=54*(1-ease(u,.06,.35))
             xx=x+i*(182+shift)
-            line(d,[(xx,y+116),(xx+104*i,1080)],SKIN,76)
+            line(d,[(xx,y+116),(xx+191*i,1380)],SKIN,79)
+            line(d,[(xx+71*i,912),(xx+191*i,1380)],'#d99c35',97)
+            line(d,[(xx+71*i,912),(xx+78*i,940)],PAPER,92)
             dot(d,xx,y+87,41,SKIN,64)
             dot(d,xx-9*i,y+58,21,'#f8c392',38)
     elif key=='hour':
@@ -454,6 +462,7 @@ def _house(im,d,key,t,u):
         dot(d,451+angle,750,17,RED)
         for j in range(3):
             box(d,440+angle,788+42*j,76,21,'#6a6156',5)
+        line(d,[(512,889),(764,1378)],'#446382',132)
         dot(d,519,903,71,SKIN)
         line(d,[(535,897),(451+angle,766-17*sin(pi*ease(u,.09,.46)))],SKIN,42)
         dot(d,451+angle,766-17*sin(pi*ease(u,.09,.46)),22,SKIN)
@@ -477,17 +486,19 @@ def _house(im,d,key,t,u):
     # The same two adults, now seated apart. At foreground the phone
     # starts at zero again and the two lines of family life go on.
     for j,who in enumerate(('mom','dad')):
-        x=209+j*298
-        person(im,x,668,who,1.02,'read' if j else 'sit','neutral',t*.48,
+        x=153+j*302
+        person(im,x,623,who,1.02,'read' if j else 'sit','neutral',t*.48,
                prop='paper' if j else None,t=t,seated=True)
-    box(d,0,719,720,561,'#835338')
-    box(d,0,718,720,9,'#dfae70')
-    person(im,173,877,'me',1.15,'back','neutral',t*.2,t=t)
-    q=ease(u,.04,.42)
-    _phone(d,467,747,.53,t,max(0,round((u-.31)*6)),.05,'record' if u>.29 else 'ready')
+    box(d,0,670,720,610,'#835338')
+    box(d,0,665,720,9,'#dfae70')
+    box(d,173,704,186,153,PAPER,4)
+    for k in range(5):box(d,191,735+21*k,148,2,'#aab9a0')
+    # A near, over-the-shoulder view puts the child in front of his desk.
+    person(im,71,1313,'me',2.69,'back','neutral',t*.2,t=t)
+    _phone(d,468,763,.46,t,max(0,round((u-.31)*6)),.05,'record' if u>.29 else 'ready')
     if u<.69:
         z=ease(u,.05,.31)-ease(u,.32,.69)
-        _hand(d,469+230*(1-z),839+197*(1-z))
+        _hand(d,469+320*(1-z),845+303*(1-z))
 
 
 def _electricity(im,d,t,u):
@@ -501,7 +512,7 @@ def _electricity(im,d,t,u):
         word(p,262,193,'应缴　 186.50 元',34,INK,True)
         word(p,261,275,'本周五前缴清',32,RED,True)
     else:
-        _sign(p,58,133,'周五我来交',79,ease(u,.49,.97),BLUE)
+        _sign(p,58,133,'周五我来交',79,ease(u,.42,.77),BLUE)
     w=max(1,round(521*abs(cos(pi*q))))
     y=558-72*sin(q*pi)
     box(d,371-w/2,y-182,w,390,'#71472f',4)

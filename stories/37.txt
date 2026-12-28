@@ -6,7 +6,7 @@
 老师会把照片洗出来，/贴在教室后面。|hall|cut=on_wall cam=wide
 我妈妈在外地，/住在一个小男孩家里。|blocks mom.walk white.walk.happy|time=evening cam=wide
 她每天给他做饭，|kitchen mom.stand white.hold.happy.bread|cut=soup
-接他放学。|crossing mom.walk white.run.happy|time=evening focus=white cam=follow
+接他放学。|crossing mom.walk white.run.happy|time=evening cam=still drift=105
 晚上，还得把他哄睡着了，|bedroom|time=night cut=bedtime cam=still
 才有空跟我打电话。|bedroom|time=night cut=late_call cam=still fx=ding
 头一回交照片，老师说，|office teacher.hold.neutral.paper me.stand.left|title=办公室

@@ -7,14 +7,14 @@
 老师把家里的体重秤带来了。|class teacher.point.happy me.hold.neutral.bag fat.hold.neutral.bag|title=分柜子
 谁的*书包最沉*，柜子就归谁。|class|cut=weigh cam=still fx=tick
 头一年，是阿哲。|yard boy.hold.shy.bag me.wave.happy|focus=boy label=阿哲
-阿哲走路有点儿不方便。|grove boy.walk me.walk.happy|drift=85 focus=boy cam=follow
+阿哲走路有点儿不方便。|grove boy.walk me.walk.happy|drift=85 focus=boy cam=still
 他得带一双换着穿的矫正鞋。|hall|cut=pair cam=push
 光那双鞋，就有三斤重。|class teacher.nod.happy boy.stand.shy|title=阿哲
 第二年开学，/我起了个大早。|campus me.walk.happy|lights=early cam=wide
 趁爸爸还没醒，/我往书包里塞了两本大字典。|class|cut=dicts cam=still fx=page
-我背到三楼，歇了四回。|stairs me.hold.worry.bag|cam=push
-结果，连前十名都没挤进去。|notice boy.read.neutral.paper me.stand.surprise girl.point.happy|focus=me title=书包排名
-轮到小东了。|class fat.hold.happy.bag teacher.stand.left|focus=fat label=小东
+我背到三楼，歇了四回。|stairs me.hold.worry.bag|cam=push title=三楼
+结果，连前十名都没挤进去。|notice boy.read.neutral.paper me.stand.surprise -girl.point.happy|focus=me title=书包排名 cam=still
+轮到小东了。|class fat.hold.happy.bag teacher.stand.left|focus=fat label=小东 cam=still
 他书包底下的线，忽然开了。|class|cut=tear cam=still
 咣当，掉出来*一块砖*。|class|cut=dropbrick cam=still fx=drop gap=0.32
 老师把砖拿走了。|class teacher.point.angry fat.stand.shy|title=分柜子
