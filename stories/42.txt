@@ -1,0 +1,47 @@
+一人一半
+我们学校有一个规矩。|class|cut=opening_desks cam=still fx=bell
+劳动课，两个人一组。|class me.wave.happy -fat.wave.happy|title=劳动课 cam=pull
+不管谁干得多，谁干得少，/挣来的星星，都得*一人一半*。|class|cut=halves cam=still
+老师说，这样才有集体精神。|class teacher.talk.happy me.stand -fat.nod|title=劳动课 focus=teacher
+擦干净一张课桌，/就能得一颗星星。|class|cut=one_clean cam=still
+攒够十颗，/能换一架泡沫飞机。|class|cut=shop cam=still fx=ding
+我看上了最上头那架蓝的。|class|cut=wish cam=push
+跟我一组的，叫小胖。|class me.stand.happy -fat.stand.shy|focus=fat label=小胖 title=劳动课
+头一个星期，/小胖的手指头受伤了。|class|cut=bandage cam=still
+我说，没事儿，你帮我数着。|class me.talk.happy -fat.stand.shy|title=劳动课 focus=me
+那天我一个人，/擦了*二十张*课桌。|class|cut=work_first cam=still
+老师给我俩，/一人发了十颗星星。|class|cut=earn_first cam=still fx=ding
+小胖捧着飞机，/一连跟我说了三声谢谢。|class|cut=thanks cam=still
+我也特高兴。|track|cut=glide cam=still gap=0.2
+第二个星期，/小胖的手已经好了。|class|cut=healed cam=still
+我擦桌子的时候，/他坐在旁边看漫画。|class|cut=reading cam=still
+我说，你怎么不来帮忙呀？|class me.talk.worry -fat.read.neutral.book|focus=me title=劳动课
+他说，上星期，/你一个人不就擦完了吗？|class me.stand.sad -fat.talk.happy|focus=fat title=劳动课 gap=0.25
+快下课了，/他才过来擦了两张。|class|cut=work_two cam=still
+那天，我擦了十八张，/他擦了两张。|class|cut=earn_two cam=still
+分到手的星星，/还是*一人十颗*。|class|cut=split_two cam=still fx=ding
+第三个星期，/我也带了本漫画书。|class|cut=my_book cam=still fx=page
+小胖看着我。/我看着小胖。|class|cut=stare cam=still gap=0.32
+我俩坐了整整一节课。|class|cut=clock_turn cam=still fx=tick
+一张桌子也没擦。|class|cut=untouched cam=still
+老师问，今天怎么一颗星都没挣着？|class teacher.talk.worry me.stand.shy -fat.stand|title=劳动课 focus=teacher
+小胖说，因为小满没干活。|class teacher.stand me.stand.surprise -fat.point.neutral|title=劳动课 focus=fat speak=fat
+我说，小胖也没干呀。|class me.point.worry -fat.stand.shy|title=劳动课 focus=me speak=me gap=0.28
+这学期最后一节劳动课，/老师拿来两架新飞机。|class|cut=big_pair cam=still
+翅膀比原来长了一倍，/前头还带个小螺旋桨。|class|cut=propeller cam=still
+我没忍住，/又拿起了抹布。|class|cut=pick_cloth cam=still
+小胖呢，/又翻开了他的漫画书。|class|cut=again cam=still fx=page
+擦到第十八张，/我的胳膊都抬不起来了。|class|cut=tired cam=still
+我把抹布递给小胖。|class|cut=offer cam=still
+就剩两张了。/你擦完，咱俩都能换飞机了。|class|cut=plead cam=still
+小胖摇了摇头。|class|cut=shake cam=still
+我又*不想要*飞机。|class -fat.talk.neutral|title=劳动课 cam=close gap=0.42
+我只好自己，/把最后两张也擦了。|class|cut=last_two cam=still
+领奖的时候，/我拿了一架蓝色的。|class|cut=blue_prize cam=still
+小胖拿了一架*红色的*。|class|cut=red_prize cam=still gap=0.35
+我说，你不是说你不想要飞机吗？|class|cut=question cam=still
+小胖看了看我。|class|cut=thinking cam=still
+我要是说我想要，/你是不是就让我擦那两张桌子了？|class|cut=reply cam=still gap=0.28
+我点了点头。|class|cut=nod_yes cam=still
+他笑了。|class|cut=smile cam=still
+所以我才说，/我*不想要*呀。|class|cut=last_word cam=still gap=1.42
