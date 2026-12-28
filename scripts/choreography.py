@@ -132,6 +132,8 @@ def travel_pose(shot,who,j,pose,u):
     elif key in ('mother','door','guard','stop','surround'):
         end={'mother':.43,'door':.45,'guard':.46,'stop':.22,'surround':.35}[key]
         weight=1-_ease(u,end-.13,end)
+    elif key=='crowd':
+        weight=_ease(u,.06,.18)*(1-_ease(u,.62,.74))
     elif key=='exit':
         weight=_ease(u,.32,.45)
     elif key=='move_left' and who=='girl':
@@ -290,7 +292,7 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
     elif key == 'sweep':
         x = 240+170*_ease(u,.08,.9)
     elif key == 'crowd':
-        x = 360+(j-2)*(186-75*_ease(u,.06,.78))
+        x = 360+(j-2)*(145-34*_ease(u,.06,.78))
         if who == 'boy':
             mood = 'happy' if u < .42 else 'surprise' if u < .72 else 'worry'
         else:
@@ -325,7 +327,7 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
     elif key == 'dash':
         if who == 'boy':
             prop = 'satchel'
-            x = 60+367*_ease(u,.11,.86)
+            x = 115+312*_ease(u,.11,.86)
             y = 799
         else:
             x = 615
@@ -340,7 +342,7 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
             mood = 'left' if u < .3 else 'right' if u < .55 else 'sad'
         else:
             s = 1.25
-            x = 360+(j-1)*(285-99*_ease(u,.12,.64))
+            x = 360+(j-1)*(261-75*_ease(u,.02,.35))
             y = 787
             if u < .35:
                 pose, phase = 'walk', t*1.5

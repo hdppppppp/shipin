@@ -136,6 +136,10 @@ def tableau(im,shot,i,t,u,voice,duration,pulse):
     else:
         n=len(cast)
         span=[0,0,290,432,505,556][n]
+        # Reserve space for the outer runner's stride before the camera moves.
+        if n>=3 and 'focus' in opts and opts.get('cam')!='wide' and _cue(shot)[0]!='left_out' and any(
+                actor(spec)[1] in ('run','walk') for spec in cast):
+            span=min(span,378 if n==3 else 442 if n==4 else 524)
         s=[1,1.74,1.4,1.09,.906,.807][n]
         if p=='seat':s=[1,1.87,1.46,1.14][n]
         if i==0:s=min(1.09,s)
@@ -176,6 +180,10 @@ def tableau(im,shot,i,t,u,voice,duration,pulse):
             # Acceleration, cruise, ease into the cut. Stagger group entrances.
             fast=pose=='run'
             drift=float(opts.get('drift',(350 if fast else 186) if len(rows)==1 else 226 if fast else 102))
+            if len(rows)>=3 and 'focus' in opts and p!='room' and opts.get('cam')!='wide':
+                margin=(94 if fast else 76)*s
+                room=max(0,2*(min(x,720-x)-margin))
+                drift=math.copysign(min(abs(drift),room),drift)
             travel=.64*u+.36*ease(u)
             # Advance the feet by the same ease curve as the root. A cycle
             # covers two full steps, measured in local puppet coordinates.
@@ -205,7 +213,10 @@ def tableau(im,shot,i,t,u,voice,duration,pulse):
             elif cue=='move_left' and who=='girl':path=(140,0,.21,.83)
             elif cue=='office':path=(216,-123,.01,.7)
             elif cue=='approach':path=(253,0,.05,.82)
-            elif cue=='dash' and who=='boy':path=(367,0,.11,.86)
+            elif cue=='dash' and who=='boy':path=(312,0,.11,.86)
+            elif cue=='left_out' and j:path=(367,0,.01,1)
+            elif cue=='crowd' and j!=2:path=(34*abs(j-2),0,.06,.78)
+            elif cue=='surround' and j!=1:path=(75,0,.02,.35)
             elif cue=='free':path=(534,0,.01,1)
             elif cue=='slow':path=(180,44,0,1)
             elif cue=='ignore' and who=='boy':path=(245,0,.08,.96)
@@ -316,8 +327,14 @@ def frame(episode,title,i,shot,timing,k,fps,last):
         metaphors(im,shot,t,u)
     if 'cut' in o:
         paint(im,episode,{**shot, 'voice':timing['voice'][k]},t,u)
-    if int(episode)>=41 and p!='note' and len(a)>=3 and target:
-        zoom,tx,ty,target=1.018+.031*v,360,590,None
+    # A focus label in an ensemble must not push a listener out of frame.
+    # Keep the nine-seat classroom's intentional POV and the solo tracking shot.
+    if p not in ('note','room') and target and len(a)>=2 and cam=='follow':
+        pan=-1 if next((c.startswith('-') for c in a if actor(c)[0]==o.get('focus')),False) else 1
+        zoom,tx,ty,target=1.046,360+pan*310*(2*v-1),590,None
+    elif p not in ('note','room') and target and len(a)>=3:
+        push=.5 if cam=='still' else 1-v if cam=='pull' else v
+        zoom,tx,ty,target=1.018+.031*push,360,590,None
     raw=np.asarray(im)
     # The camera can travel toward a pupil but never outside the physical set.
     mat=cv2.getRotationMatrix2D((float(tx),float(ty)),roll,zoom)
