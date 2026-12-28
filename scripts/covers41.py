@@ -20,15 +20,16 @@ def paint(im,n):
             y=232+21*j
             ballot(d,x,y,.311,1 if j==2 else 0,False)
             d.line((x-44,y-20,x+44,y-20),GREEN,5)
-        dot(d,399,311,16,'#e5ab83')
+        d.line((455,305,433,286),'#e5ab83',width=20)
+        dot(d,440,289,14,'#e5ab83',16)
         ball(d,132,539,48,.24)
     elif n==42:
         dot(d,357,578,326,'#bb8957',17)
         wipe(im,206,571,1.78,'me',.35,.49,'worry')
         reader(im,526,566,'fat',.2,0,RED,-.32,True)
         for x in (205,526):
-            for j in (-1,0,1):
-                star(d,x+j*49,497,23,GOLD)
+            for j in range(10):
+                star(d,x+(j%5-2)*41,445+(j//5)*40,19,GOLD)
         plane(d,401,117,.87,BLUE,-.34,1.2)
     else:
         raise ValueError(n)
