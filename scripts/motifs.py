@@ -37,25 +37,41 @@ def _palm(index, flip, scale):
 
 
 def _hands(im, t, u, all_up):
-    # First the negative space around the one pupil. On the open day even
-    # this small gap is taken away. Exactly four rows of ten close the frame.
+    # Show all forty pupils from above their desks. Give each shoulder
+    # its own arm instead of sliding foreground sleeves over the classroom.
+    if all_up:
+        from puppets import person,desk
+        roster=('boy','red','girl','brown','violet','mint','pink','me')
+        d=ImageDraw.Draw(im)
+        d.rectangle((0,252,720,1280),'#d5b892')
+        for row in range(5):
+            floor=416+row*124
+            d.line((0,floor-5,720,floor-5),'#bf9c78',3)
+            for col in range(8):
+                j=row*8+col
+                who='fat' if j==19 else roster[(col+3*row)%8]
+                x=60+col*85+(row%2)*5
+                s=.455+row*.012
+                start=.016+.079*row+.025*col+.013*(j*7%5)
+                a=ease(u,start,start+.31)
+                person(im,x,floor,who,s,'raise','happy',t*.48+j*.38,
+                       t=t+.49*j,seated=True,action=a)
+                desk(im,x,floor,s,'paper')
+        return
     for row in range(4):
         for col in range(10):
             j=row*10+col
-            if not all_up and col in (3,4,5,6):
+            if col in (3,4,5,6):
                 continue
             scale=(.74,.82,.90,.98)[row]
-            delay=.025+.095*row+.039*(col if row%2==0 else 9-col)
-            if not all_up:
-                delay=.035+.057*row+.052*(col if col<5 else 9-col)
+            delay=.035+.057*row+.052*(col if col<5 else 9-col)
             f=ease(u,delay,delay+.24)
             if f==0:
                 continue
             hand=_palm((7*j+row*3)%6,bool(col%2),scale)
             x=40+71*col+6*sin(j*4.9)+4*sin(t*2.4+j)
-            if not all_up:
-                x+=(53+11*row)*(1 if col<5 else -1)
-            top=(232 if all_up else 308)+row*133+8*cos(j*4.55)
+            x+=(53+11*row)*(1 if col<5 else -1)
+            top=308+row*133+8*cos(j*4.55)
             y=1180-(1180-top)*f-9*sin(f*pi)+3*sin(t*3+j*.5)
             im.alpha_composite(hand,(round(x-hand.width/2),round(y)))
 
@@ -184,8 +200,6 @@ def motifs(im,shot,t,u):
     text=shot["text"].replace("*","").replace("/","")
     if "还放在桌子上" in text and "小胖" in text:
         _hands(im,t,u,False)
-    elif "四十个人，四十只手" in text:
-        _hands(im,t,u,True)
     elif "前面的同学一坐直" in text:
         _blink(im,t,u)
     elif "我就坐在风扇底下" in text:

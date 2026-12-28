@@ -709,30 +709,26 @@ def _carry(im,d,key,t,u):
         box(d,758-width,68,width-47,319,'#88a6a0')
         box(d,761-width,411,width-57,423,'#b98454')
         dot(d,790-width,490,21,GOLD)
-        x=353+185*ease(u,.36,.94)
-        y-=16*sin(pi*q)
+        x=353+182*ease(u,.36,.94)
+        y-=5*sin(pi*q)
     dot(d,x,y,96,'#766655',13)
-    kid=Image.new('RGBA',im.size)
-    person(kid,x,y,'me',1.51,'walk','worry',t*.88,t=t)
-    pd=ImageDraw.Draw(kid)
-    for x0 in (x-169,x+51):
-        box(pd,x0,y-216,118,163,(0,0,0,0))
-    im.alpha_composite(kid)
+    from stage41 import pose,grip
+    s=1.51
+    hit=ease(u,.11,.36)*(1-ease(u,.46,.79)) if key=='doorhead' else 0
+    dist=x-(353 if key=='doorhead' else 225)
+    phase=dist/(s*63.)
+    amp=ease(q,0,.09)*(1-ease(q,.92,1)) if key=='kettles' else ease(u,.35,.53)*(1-ease(u,.87,.99))
+    hands={i:(i*75+4*amp*sin(phase*tau-.72+i*.3),-105+2*amp*cos(phase*tau*2-.55)) for i in (-1,1)}
+    palms=pose(im,x,y,'me',s,t,eyes=.88,mood='worry',bend=10*hit,tilt=6*hit,
+               step=phase,stride=(63.,0.),weight=amp,hands=hands,closed=hit>.91)
     for i in (-1,1):
-        xx=x+i*115+9*sin(t*tau+i)
-        yy=y-117+5*cos(t*tau+i)
-        elbow=x+i*88
-        line(d,[(x+i*57,y-239),(elbow,y-197),(xx,yy-42)],'#d99922',35)
-        dot(d,elbow,y-197,17,'#d99922')
-        for k in range(2):
-            a=elbow+i*k*12
-            b=y-204+21*k
-            line(d,[(a-12,b+i*9),(a+12,b-i*9)],PAPER,6)
+        xx,hy=palms[i]
+        yy=hy+47
         d.arc((xx-46,yy-47,xx+46,yy+67),180,360,INK,7)
         box(d,xx-63,yy,126,157,PINE if i<0 else RUST,20)
         box(d,xx-68,yy-6,136,21,PAPER,9)
         box(d,xx-46,yy+33,16,86,'#e5b473',7)
-        dot(d,xx,yy-42,17,SKIN)
+        grip(d,xx,hy,s,'me',i)
 
 
 # 28. Follow traces on pale tiles. The same mud-red spots survive
@@ -1168,16 +1164,50 @@ def _run(d,t,u):
     for j in range(6):
         y=49+j*275
         line(d,[(0,y),(720,y-126)],'#f1dfb7',9)
-    q=ease(u,.03,.57)
-    x=142+343*q
-    y=482+340*q*q
-    line(d,[(-80,y-190),(x-74,y-94),(x,y)],'#344354',117)
-    line(d,[(x-23,y-51),(x,y)],PAPER,95)
-    box(d,x-60,y-37,195,90,'#853f2e',25)
-    box(d,x-59,y+31,193,21,PAPER,8)
-    for j in range(13):
-        z=ease(u,.44,.85)
-        if z>0:dot(d,477+z*211*sin(j*4),848-(34+j*10)*sin(pi*z),7*(1-z),'#de9a61')
+    # Profile of the leading knee. The shin folds under the thigh before
+    # impact. The ankle remains behind the contact point throughout.
+    q=ease(u,.04,.52)
+    rebound=sin(pi*ease(u,.52,.63))
+    x=282+134*q
+    y=427+305*q*q-13*rebound
+    dot(d,343,806,213,'#914739',16)
+    hip=(x-235+115*q,y-380+52*q)
+    heel=(x-236*q-37,y+243-292*q)
+    hx,hy=heel
+    line(d,[hip,(x,y)],'#212e42',154)
+    line(d,[hip,(x,y)],'#3e536d',138)
+    line(d,[(hip[0]-97,hip[1]-222),hip],'#344560',168)
+    dot(d,*hip,84,'#344560')
+    line(d,[heel,(x,y)],'#24344b',137)
+    line(d,[heel,(x,y)],'#32455e',121)
+    dot(d,x,y,74,'#23354a')
+    dot(d,x,y-4,69,'#435975')
+    d.arc((x-61,y-66,x+61,y+55),302,418,'#7085a1',5)
+    line(d,[(hx+6,hy),(hx-36,hy-16)],PAPER,83)
+    box(d,hx-99,hy-74,83,161,'#933b2b',28)
+    box(d,hx-111,hy-70,20,156,PAPER,9)
+    z=ease(u,.5,.74)
+    if 0<z<1:
+        for j in range(9):
+            dot(d,x+z*146*sin(4*j),798-(29+j*11)*sin(pi*z),7*(1-z),'#f3b568')
+    if u>.52:
+        line(d,[(x+19,y+31),(x+37,y+14),(x+32,y+28),(x+46,y+21)],'#db9874',6)
+    reach=ease(u,.49,.87)
+    palm=(x+193-149*reach,y-448+442*reach)
+    elbow=(x+102-21*reach,y-613+391*reach)
+    line(d,[(hip[0]+51,hip[1]-337),elbow],'#d99827',126)
+    dot(d,*elbow,62,'#d99827')
+    line(d,[elbow,palm],'#e5a370',90)
+    ex,ey=elbow
+    for h in (-55,-17):line(d,[(ex-60,ey+h),(ex+57,ey+h+13)],PAPER,17)
+    a,b=palm
+    dot(d,a,b,61,SKIN,46)
+    for j in range(4):
+        top=b-39+j*23
+        xx=a-67-11*sin(j)
+        line(d,[(a+13,top),(xx,top+7)],SKIN,23)
+        dot(d,xx,top+7,11,SKIN)
+        if j<3:line(d,[(xx,top+19),(a-24,top+16)],'#c48057',2)
 
 
 def _seatmap(d,key,t,u):
@@ -1559,12 +1589,35 @@ def _gift(im,d,key,t,u):
         box(d,0,160,720,17,'#ca9158')
         return
     if key=='sendfruit':
-        q=ease(u,.18,.78)
-        standing(im,181,818,1.41,'me','give','happy',t,action=ease(u,.04,.4))
-        standing(im,544,809,1.11,'girl','reach','happy',t,flip=True,action=ease(u,.27,.66))
-        x,y=302+129*q,676-24*sin(pi*q)
-        _crate(d,x,y,.68,True)
-        for s in (-1,1):dot(d,x+s*128,y-19,14,SKIN)
+        from stage41 import pose,grip,shade
+        # Two overlapping holds. The outer palms brace the ends, and
+        # the inside hands support the lower edge until the weight transfers.
+        approach=ease(u,.05,.42)
+        take=ease(u,.20,.48)
+        leave=ease(u,.53,.81)
+        settle=ease(u,.56,.93)
+        x=240+123*approach+112*settle
+        y=666+30*approach+13*settle-10*sin(pi*approach)+4*sin(pi*settle)
+        lx=208+65*approach-58*settle
+        rx=507-53*approach+34*settle
+        visible=[]
+        for side,px,py,s,who,hold in [(-1,lx,835,1.44,'me',1-leave),(1,rx,838,1.29,'girl',take)]:
+            shade(im,px,py,55*s)
+            hands={}
+            for sign in (-1,1):
+                end=sign==side
+                spread=(1-approach) if side<0 else settle
+                hx=x+side*(90 if end else 38-98*spread)
+                hy=y+(0 if end else 22)
+                hands[sign]=(sign*49*(1-hold)+(hx-px)/s*hold,-87*(1-hold)+(hy-py)/s*hold)
+            palms=pose(im,px,py,who,s,t,mood='happy',eyes=-side*.81,lookdown=.54*hold,
+                       bend=-side*(3*hold+2*sin(pi*hold)),hands=hands,
+                       step=-side*(approach-settle)*.76,stride=(56.,0.),
+                       weight=sin(pi*approach)+sin(pi*settle))
+            for sign,(hx,hy) in palms.items():
+                if hold>.03:visible.append((hx,hy,s,who,sign))
+        _crate(d,x,y,.485,True)
+        for hand in visible:grip(d,*hand)
         return
     if key=='photo':
         box(d,0,0,720,1280,'#795231')

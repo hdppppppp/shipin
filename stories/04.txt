@@ -24,10 +24,10 @@
 她说，妈妈每天早上，/都给我做一大桌好吃的。|seat girl.talk.happy|clock=12:10 desk=none
 我到晚上都不饿。|seat girl.sit.happy me.sit|desk=none clock=12:10
 有天吃到一半，/我想起水壶忘在教室了。|canteen me.stand.surprise fat.hold.neutral.bottle|focus=me
-我推开门，/看见小雨蹲在垃圾桶旁边。|hall me.walk|title=午休时间 fx=step
+我推开门，/看见小雨蹲在垃圾桶旁边。|class me.walk|bin=right clock=12:20 fx=step cam=still
 我早上扔掉的*半个馒头*，/就在她手里。|class girl.hold.shy.bread|bin=right clock=12:20 gap=0.35
 她掰下一小块，/放进嘴里。|class girl.hold.shut.bread|focus=girl bin=right clock=12:20
-她抬头看见了我，/赶紧把手藏到背后。|class me.stand.surprise girl.back|bin=right clock=12:20 beat=hide
+她抬头看见了我，/赶紧把手藏到背后。|class me.stand.surprise girl.stand|bin=right clock=12:20 beat=hide
 我轻轻把门带上了。|hall -me.walk.sad|title=午休时间 gap=0.6
 放暑假那天，/校长宣布了一个好消息。|stage principal.hold.happy.mic|title=散学典礼
 经过一个学期的努力，/咱们学校需要帮助的孩子，|stage teacher.stand.happy principal.hold.happy.mic|title=散学典礼 focus=principal speak=principal

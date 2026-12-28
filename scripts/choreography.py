@@ -959,13 +959,6 @@ def accents(im,shot,t,u):
             if 0<f<1:
                 r=10+55*f
                 d.arc((151-r,635-r,151+r,635+r),325,397,'#fff2cd',3)
-    elif key=='crumbs':
-        for j in range(5):
-            f=_ramp(u,.23+.06*j,.62+.06*j)
-            if f>0:
-                x=310+(19+27*j)*f
-                y=591+216*f*f-29*f
-                d.polygon([(x,y),(x+6,y-1),(x+2,y+6)],'#f4d998')
     elif key=='heat':
         for i in range(3):
             f=(t*.72+.2*i)%1

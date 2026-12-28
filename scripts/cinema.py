@@ -123,6 +123,19 @@ def waste(im,right):
 
 def tableau(im,shot,i,t,u,voice,duration,pulse,accents=()):
     p,opts,cast=shot['place'],shot['opts'],shot['actors']
+    if '四十只手' in shot['text']:
+        from motifs import _hands
+        _hands(im,t,u,True)
+        return None
+    if '我扶着终点那根杆子' in shot['text']:
+        from retakes import finish_line
+        finish_line(im,t,u,voice)
+        return None
+    if p=='class' and 'bin' in opts and ('半个馒头' in shot['text'] or
+            '掰下一小块' in shot['text'] or opts.get('beat')=='hide' or '蹲在垃圾桶' in shot['text']):
+        from retakes import lunch
+        waste(im,True)
+        return lunch(im,shot['text'],t,u)
     rows=[]
     if p=='room':
         general=cast[0] if cast else 'sit'

@@ -48,13 +48,14 @@ def elbow_at(a,b,side):
 def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
          dip=0,sway=0,lookdown=0,hands=None,run=None,dirn=1,
          missing=False,closed=False,badge=False,weight=1.,stride=None,
-         table=None,pulse=0.,tilt=0.):
+         table=None,pulse=0.,tilt=0.,step=None,behind=False):
     skin,hair,top,style=CAST[who]
     w=46 if who=='fat' else 36
     seed=sum((j+1)*ord(c) for j,c in enumerate(who))%113
     phase=tau*(t/(2.65+(seed%7)*.13)+seed/113)
     v=sin(phase)
     p=_Cut(145,324,s)
+    walking=step is not None
     gait=run is not None
     a=tau*run if gait else phase
     shift=sin(phase*.5-.72)
@@ -65,10 +66,15 @@ def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
         bx+=weight*(-dirn*5.5*sin(a-.12)-bx)
         by+=weight*(7.1*cos(2*a-1.7)-4-by)
         b+=weight*(dirn*(7.2+2.1*sin(a-.52))-b)
+    if walking:
+        a=tau*step
+        by+=weight*(2.5*cos(2*a-.53)-1.6)
+        bx+=weight*2.4*sin(a-.27)
+        b+=weight*1.6*sin(a-.66)
     b+=bend+2.4*pulse
     bx+=sway
     by+=dip+2.2*pulse
-    _steps(p,who,a,gait,gait,bx,by,stride or (dirn*79.,0.),weight,
+    _steps(p,who,a,gait or walking,gait,bx,by,stride or (dirn*79.,0.),weight,
            sock=-1 if missing else 0,crouch=dip,direction=dirn)
     p.joint(0,-92,bx,by,b)
     if who=='teacher':
@@ -90,7 +96,7 @@ def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
     palms={}
     sub=(x-round(x),y-round(y))
     # Forearms working on the tabletop belong above its edge. Draw each once.
-    front=_Cut(145,210,s) if table else p
+    front=_Cut(145,280,s) if table or behind else p
     for side in (-1,1):
         sx,sy=shoulders[side]
         elbow=(sx+side*(5+1.6*v),sy+29)
@@ -118,6 +124,7 @@ def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
           1 if closed else blink,jaw,lookdown)
     p.joint()
     for hand in palms.values():_hand(front,*hand,skin)
+    if behind:_stamp(im,x,y,front.finish(sub=sub))
     _stamp(im,x,y,p.finish(sub=sub))
     if table:
         table()
