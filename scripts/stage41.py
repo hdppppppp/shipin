@@ -4,7 +4,7 @@ Hand positions, sleeves, and carried objects use the very same coordinates.
 from math import sin, cos, hypot, pi, tau, sqrt
 from PIL import Image, ImageDraw
 from puppets import (CAST, _Cut, _stamp, _tone, _steps, _uniform, _face, _limb,
-                     _hand, _mix, _star, desk, chair, person)
+                     _hand, _mix, _star, _swing_arm, _foot, desk, chair, person)
 from acts09 import ease, dot, star
 from acts17 import _stroke as line, _text as label
 
@@ -47,55 +47,38 @@ def elbow_at(a,b,side):
 
 def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
          dip=0,sway=0,lookdown=0,hands=None,run=None,dirn=1,
-         missing=False,closed=False,badge=False):
+         missing=False,closed=False,badge=False,weight=1.,stride=None,
+         table=None,pulse=0.,tilt=0.):
     skin,hair,top,style=CAST[who]
     w=46 if who=='fat' else 36
-    seed=sum(map(ord,who))%31*.31
-    phase=t*2.51+seed
+    seed=sum((j+1)*ord(c) for j,c in enumerate(who))%113
+    phase=tau*(t/(2.65+(seed%7)*.13)+seed/113)
     v=sin(phase)
     p=_Cut(145,324,s)
-    b=bend+1.2*v
-    bx=sway+1.6*v
-    by=1.25*cos(phase)+dip
-    if run is not None:
-        a=tau*run
-        by-=5+6*cos(2*a)
-        b+=dirn*(7+1.2*sin(a))
-        # Alternating support: the shoe moves back at the ground speed of
-        # the runner. During the flight phase, the knee goes up first.
-        for i in (-1,1):
-            r=(run+(.5 if i>0 else 0))%1
-            f=max(0,(r-.41)/.59)
-            h=sin(f*pi)
-            toe=dirn*(1-2*r/.41 if not f else 2*ease(f)-1)
-            hip=(i*13+bx,-90+by)
-            heel=(i*14+27*toe,-9-32*h)
-            knee=(i*16+14*toe+dirn*(5+18*h),-51-21*h+by*.45)
-            p.line([hip,knee,heel],INK if i<0 else '#374763',20,True)
-            p.line([(heel[0],heel[1]-10),heel],CREAM,16,True)
-            p.joint(*heel,angle=dirn*25*sin(f*tau))
-            col='#aa4933' if who=='me' else '#39292a'
-            if missing and i<0:col=CREAM
-            p.rect(heel[0]-12,heel[1]-5,heel[0]+14,heel[1]+7,col,4)
-            p.rect(heel[0]-12,heel[1]+5,heel[0]+14,heel[1]+8,CREAM)
-            p.joint()
-    elif dip>9:
-        for i in (-1,1):
-            hip=(i*15+bx,-90+by)
-            foot=(i*21,-8)
-            knee=(i*(18+.29*dip),-51+dip*.49)
-            p.line([hip,knee,foot],INK,20,True)
-            p.rect(i*21-12,-13,i*21+14,-2,'#a94331' if who=='me' else '#362827',3)
-            p.rect(i*21-12,-4,i*21+14,0,CREAM)
-    else:
-        _steps(p,who,phase,False,False,bx,by)
-        if missing:
-            p.rect(-29,-15,-1,-1,CREAM,4)
+    gait=run is not None
+    a=tau*run if gait else phase
+    shift=sin(phase*.5-.72)
+    b=1.65*sin(phase-.3)+.74*shift
+    bx=2.2*v+1.05*shift
+    by=2.2*cos(phase-.45)
+    if gait:
+        bx+=weight*(-dirn*5.5*sin(a-.12)-bx)
+        by+=weight*(7.1*cos(2*a-1.7)-4-by)
+        b+=weight*(dirn*(7.2+2.1*sin(a-.52))-b)
+    b+=bend+2.4*pulse
+    bx+=sway
+    by+=dip+2.2*pulse
+    _steps(p,who,a,gait,gait,bx,by,stride or (dirn*79.,0.),weight,
+           sock=-1 if missing else 0,crouch=dip,direction=dirn)
     p.joint(0,-92,bx,by,b)
     if who=='teacher':
-        p.poly([(-32,-122),(32,-122),(49,-57),(-49,-57)],'#455765')
+        hem=1.2*sin(phase-1.1)
+        p.poly([(-32,-122),(32,-122),(49+hem,-57),(-49+hem,-57)],'#455765')
+        for side in (-1,1):
+            p.poly([(side*17,-96),(side*27+hem,-57),(side*17+hem,-57)],'#384a58')
     p.rect(-w,-173,w,-85,_tone(top,-19),9)
     p.rect(-w,-175,w-2,-89,top,8)
+    p.rect(-w+2,-97,w-3,-92,_tone(top,6))
     p.rect(-13,-184,13,-164,_tone(skin,-17),5)
     _uniform(p,who,top,'stand')
     if badge:
@@ -105,28 +88,40 @@ def pose(im,x,y,who,s,t,*,mood='neutral',eyes=0,jaw=0,bend=0,nod=0,
     shoulders={i:p.world(i*(w+1),-158) for i in (-1,1)}
     p.joint()
     palms={}
+    sub=(x-round(x),y-round(y))
+    # Forearms working on the tabletop belong above its edge. Draw each once.
+    front=_Cut(145,210,s) if table else p
     for side in (-1,1):
         sx,sy=shoulders[side]
+        elbow=(sx+side*(5+1.6*v),sy+29)
+        end=(sx+side*(7+2.7*v),sy+72+2*sin(phase-.4))
+        if gait:
+            mid,tip=_swing_arm(sx*dirn,sy,side*dirn,a,True)
+            elbow=_mix(elbow,(dirn*mid[0],mid[1]),weight)
+            end=_mix(end,(dirn*tip[0],tip[1]),weight)
         if hands and side in hands:
-            end=hands[side]
-            elbow=elbow_at((sx,sy),end,side)
-        elif run is not None:
-            swing=side*dirn*cos(tau*run)
-            elbow=(sx+side*14+18*swing,sy+31)
-            end=(elbow[0]+side*8+24*swing,sy+10+21*dirn*swing)
-        else:
-            elbow=(sx+side*6,sy+32)
-            end=(sx+side*(7+v*1.6),sy+70+v*1.87)
-        _limb(p,(sx,sy),elbow,end,top,skin,'#ffe4a4' if who=='me' else None)
+            end=_mix(end,hands[side],1-weight if gait else 1)
+            elbow=_mix(elbow,elbow_at((sx,sy),end,side),1-weight if gait else 1)
+        _limb(front,(sx,sy),elbow,end,top,skin,'#ffe4a4' if who=='me' else None)
         palms[side]=end
-    blink=1-ease(abs((phase+.1) % tau-pi),.08,.31)
-    p.joint(0,-174,neck[0],neck[1]+174+nod*9+lookdown*2.8,
-            .69*b+eyes*4+nod*5+1.7*sin(phase-.91)+jaw*1.7)
-    _face(p,who,skin,hair,style,mood,'stand',phase,eyes,
+    blink=1-ease(abs((phase+.33)%tau-pi),.055,.245)
+    angle=.5*b+4.8*eyes+5*nod+2.1*sin(phase-.78)+tilt
+    drop=nod*10+lookdown*3.2+pulse*2.4
+    if gait:
+        angle+=weight*dirn*2.4*sin(a-.85)
+        drop+=weight*2*sin(2*a-1.33)
+    else:
+        angle+=1.6*sin(1.43*phase-1.2)
+        drop+=1.75*sin(1.65*phase-.85)
+    p.joint(0,-174,neck[0],neck[1]+174+drop,angle)
+    _face(p,who,skin,hair,style,mood,'run' if gait else 'stand',a,eyes,
           1 if closed else blink,jaw,lookdown)
     p.joint()
-    for a in palms.values():_hand(p,*a,skin)
-    _stamp(im,x,y,p.finish())
+    for hand in palms.values():_hand(front,*hand,skin)
+    _stamp(im,x,y,p.finish(sub=sub))
+    if table:
+        table()
+        _stamp(im,x,y,front.finish(sub=sub))
     return {i:(x+hx*s,y+hy*s) for i,(hx,hy) in palms.items()}
 
 
@@ -137,14 +132,15 @@ def grip(d,x,y,s,who,side):
     dot(d,x-7*s*side,y-6*s,5*s,skin)
 
 
-def walk(im,x,y,who,s,t,phase,mood='happy',direction=1,prop=None):
-    bob=4*cos(phase*tau*2)
+def walk(im,x,y,who,s,t,phase,mood='happy',direction=1,prop=None,stride=79.):
+    bob=4-6*cos(phase*tau*2-1.7)
     shade(im,x,y,s*53)
     if prop is None:
-        pose(im,x,y,who,s,t,run=phase,dirn=direction,eyes=.75*direction,mood=mood)
+        person(im,x,y,who,s,'run',mood,phase,direction<0,t=t,gaze=.75*direction,
+               stride=(stride,0.))
         return
     d=ImageDraw.Draw(im)
-    palms=pose(im,x,y,who,s,t,run=phase,dirn=direction,mood=mood,
+    palms=pose(im,x,y,who,s,t,run=phase,dirn=direction,mood=mood,stride=(stride*direction,0.),
                hands={-1:(-22,-131-bob),1:(34,-130-bob)},eyes=.71*direction)
     prop(d,x+6*s,y-(137+bob)*s,32*s,.07*sin(phase*tau))
     for i in (-1,1):grip(d,*palms[i],s,who,i)
@@ -157,12 +153,15 @@ def sit_pair(im,t,u,up):
         s=1.76
         h=ease(u,.12+.17*i,.64+.18*i)
         if not up:h=1-h
-        y=929-h*69
+        y=856
+        lower=36*(1-h)
         shade(im,x,867,147)
         chair(im,x+5,855,s)
         pose(im,x,y,who,s,t,mood='happy' if up else 'worry',eyes=.92 if up else -.8,
-             bend=9*sin(pi*h),hands={-1:(-49,-115-37*(1-h)),1:(40,-114-37*(1-h))})
+             dip=lower,bend=8*sin(pi*h),nod=.52*sin(pi*h),
+             hands={-1:(-46,-114),1:(40,-114)})
         desk(im,x,856,s,'paper')
+        for side,hx in ((-1,-46),(1,40)):grip(d,x+s*hx,y-114*s,s,who,side)
     if up:
         for j in range(3):
             x=601+20*j
@@ -214,7 +213,7 @@ def cast_vote(im,t,u):
         person(im,144+470*j,638,who,.92,'hold','neutral',t*.39,j==1,prop='paper',t=t,gaze=1-j*2)
     shade(im,304,918,202)
     q=ease(u,.11,.51)
-    release=ease(u,.46,.62)
+    release=ease(u,.51,.69)
     withdraw=ease(u,.58,.89)
     x=404+6*q
     y=504-12*sin(q*pi)+52*q
@@ -227,10 +226,12 @@ def cast_vote(im,t,u):
     d.rounded_rectangle((255,617,490,635),6,fill=INK)
     y+=91*release
     if y<626:
-        d.rectangle((x-70,y,x+70,min(626,y+170)),CREAM)
-        if y<564:label(d,x-22,y+43,'选票',27,TEAL)
-        if y<501:
-            for j in (-1,1):d.rectangle((x+24*j-10,y+99,x+24*j+10,y+119),outline=TEAL,width=3)
+        paper=Image.new('RGBA',(140,169),CREAM)
+        ink=ImageDraw.Draw(paper)
+        label(ink,56,36,'选票',27,TEAL)
+        for j in (-1,1):
+            ink.rectangle((60+24*j,78,80+24*j,98),outline=TEAL,width=3)
+        im.alpha_composite(paper.crop((0,0,140,max(1,round(626-y)))),(round(x-70),round(y)))
     grip(d,*palms[1],2.12,'me',1)
     d.rectangle((148,666,594,892),'#ab3e2e')
     d.rectangle((158,675,583,882),outline='#e79f58',width=5)
@@ -244,43 +245,50 @@ def lost_shoe(im,t,u,k,ball,shoe):
             x=340+i*(233+17*j)
             d.line((x,990+j*46,x+57,998+j*46),'#709564',5)
     s=1.43
-    if k=='shoe_off':
-        f=ease(u,.15,.59)
-        x=120+242*ease(u,0,.83)
-        shade(im,x,796,77)
-        if u<.62:
-            pose(im,x,796,'me',s,t,run=(x-117)/189,mood='surprise' if u>.28 else 'happy',
-                 missing=u>.23,eyes=1)
-        else:
-            pose(im,x,796,'me',s,t,missing=True,mood='surprise',eyes=.8,lookdown=1,
-                 bend=8*ease(u,.6,.85),hands={1:(71,-127),-1:(-63,-132)})
-        if u>.23:
-            q=ease(u,.23,.76)
-            xs=161+283*q
-            dot(d,xs,799,29,'#56744c',6)
-            shoe(d,xs,795-115*sin(pi*q)-11*abs(sin(3*pi*q)),.62)
-        x=429+115*u
-        pose(im,x,669,'boy',1.13,t,run=x/147,eyes=.91)
-        ball(d,562+63*u,640-17*abs(sin(t*4)),25,u*4)
-    else:
-        x=550-266*ease(u,0,.52)
-        y=696+104*ease(u,0,.52)
-        shade(im,x,y,79)
-        ball(d,600+27*ease(u,0,.62),630,25,.5*u)
-        q=ease(u,.48,.70)
-        lift=ease(u,.69,.96)
-        reach=q-lift
-        if u<.47:
-            pose(im,x,y,'boy',s,t,run=(550-x)/187,dirn=-1,eyes=-1,mood='worry')
-        else:
-            pose(im,x,y,'boy',s,t,mood='happy' if lift>.34 else 'neutral',eyes=-.84,
-                 dip=49*reach,bend=-37*reach,nod=reach,lookdown=reach,
-                 hands={-1:(-51-15*reach,-119+103*reach),1:(57,-89+31*reach)})
-        sx,sy=284-66*s+15*s*lift,800-16*s+19-103*s*lift
-        shoe(d,sx,sy,.65)
-        if u>.69:grip(d,sx,sy-20,s,'boy',-1)
-        pose(im,92,825,'me',1.19,t,mood='happy' if lift>.25 else 'worry',eyes=1,missing=True,
-             hands={1:(51+31*lift,-102-34*lift)})
+    # Keep the same goal, ball, two children and loose shoe across the cut.
+    start=k=='shoe_off'
+    v=u if start else 1.
+    back=0. if start else u
+    stop=1-ease(v,.42,.77)
+    x=103+103*ease(v,-.20,.72)
+    turn=(x-103)/113+.34
+    drop=.31
+    reach=ease(back,.42,.686)
+    lift=ease(back,.70,.946)
+    shade(im,x,796,77)
+    pose(im,x,796,'me',s,t,run=turn,weight=stop,mood='happy' if v<.26 or lift>.34 else 'surprise',
+         missing=v>=drop,eyes=.94,lookdown=ease(v,.25,.76)*(1-lift),
+         bend=6*ease(v,.36,.77)-3*lift,hands={1:(65+9*lift,-117-14*lift),-1:(-55,-123)})
+    step=ease(back,.04,.54)
+    x=396+157*ease(v,-.21,1)-145*step
+    y=673+123*step
+    z=1.13+.30*step
+    weight=1-ease(v,.68,1) if start else ease(back,.01,.15)*(1-ease(back,.38,.55))
+    phase=(x-396)/89.27 if start else 145*step/105
+    shade(im,x,y,55*z)
+    crouch=reach-lift
+    palms=pose(im,x,y,'boy',z,t,run=phase,weight=weight,
+             stride=(79.,0.) if start else (-105/z,123*105/(145*z)),
+             dirn=1 if start else -1,eyes=.9-1.82*ease(v,.68,.96),
+             mood='happy' if lift>.34 else 'worry' if v>.65 else 'neutral',
+             dip=46*crouch,bend=-33*crouch,nod=crouch,lookdown=reach-.6*lift,
+             hands={-1:(-48-18*crouch-17*lift,-110+94*crouch-15*lift),1:(52,-90+28*crouch)})
+    roll=ease(v,-.13,1)
+    ball(d,491+128*roll,653-14*abs(sin(pi*3*roll)),25,roll*5.12)
+    if v>=drop:
+        release_x=103+103*ease(drop,-.20,.72)
+        dx,depth,h,angle=_foot(((release_x-103)/113+.34)%1,True,(79.,0.))
+        x0=release_x+s*(-16+dx)
+        y0=796+s*(depth-5-h)
+        q=ease(v,drop,.74)
+        sx,sy=(x0+(408-66*s-x0)*q,y0+(796-y0)*q-83*sin(pi*q))
+        if back>=.69:
+            sx=palms[-1][0]
+            sy=palms[-1][1]+16*s
+        dot(d,sx,799,24,'#56744c',5)
+        size=.44+.16*q
+        shoe(d,sx,sy,size,angle*pi/180*(1-q)+.66*sin(2*pi*q))
+        if back>=.66:grip(d,*palms[-1],s,'boy',-1)
 
 
 def counting_hand(im,t,u,voice):
@@ -311,27 +319,24 @@ def worn_table(im,who,x,s,t,q,mood='neutral',tired=0,words=0):
     y=859
     d=ImageDraw.Draw(im)
     shade(im,x,y,s*83)
-    progress=1-abs(2*q-1)
-    hx=-42+94*progress
-    hy=-114+3*sin(tau*q)
-    lean=.18*hx +tired*6
-    hands={1:(hx,hy),-1:(-64,-117)}
-    pose(im,x,y,who,s,t,mood=mood,eyes=hx/60,lookdown=1,bend=lean,
-         nod=.28+.26*sin(pi*q)+tired*.4,closed=tired>.77,jaw=words,hands=hands)
-    desk(im,x,y,s,'none')
-    for j in range(17):
-        a=-56+(37*j)%125
-        if a>min(1,2*q)*104-33:
-            dot(d,x+s*a,y+(-118+(j*19)%13)*s,2.15*s,'#855239',1.35*s)
-    # Sleeve, wrist, cloth and fingers occlude the desk in that order.
-    tx,ty=x+s*hx,y+s*hy
-    ex=x+s*(45+hx*.25)
-    ey=y-137*s
-    line(d,[(ex,ey),(tx,ty)],CAST[who][0],15*s)
+    progress=.5-.5*cos(tau*q)
+    hx=-28+81*progress
+    hy=-113+2.7*sin(tau*q)
+    lean=.135*hx+tired*6
+    hands={1:(hx,hy),-1:(-67,-114)}
+    def tabletop():
+        desk(im,x,y,s,'none')
+        for j in range(17):
+            a=-53+(37*j)%121
+            if q<.5 and a>hx+20:
+                dot(d,x+s*a,y+(-118+(j*19)%13)*s,2.15*s,'#855239',1.35*s)
+    palms=pose(im,x,y,who,s,t,mood=mood,eyes=hx/60,lookdown=1,bend=lean,
+         sway=hx*.21,nod=.28+.26*sin(pi*q)+tired*.4,closed=tired>.77,
+         jaw=words,hands=hands,table=tabletop)
+    tx,ty=palms[1]
     from acts41 import cloth
-    cloth(d,tx,ty+6*s,.57*s)
-    grip(d,tx,ty-1,s,who,1)
-    grip(d,x-64*s,y-117*s,s,who,-1)
+    cloth(d,tx,ty+4*s,.54*s)
+    grip(d,tx,ty,s,who,1)
     if tired:
         for j in range(2):
             p=(t*.86+.39*j)%1
@@ -352,10 +357,9 @@ def cleaning_round(im,t,u,key,voice):
             x=324
             hand=(75-62*q+17*lift,-134+20*q-33*lift)
             palms=pose(im,x,860,'me',s,t,mood='worry',eyes=.61,lookdown=q,bend=4*q,
-                       hands={1:hand,-1:(-52,-114)})
-            desk(im,x,860,s,'none')
+                       hands={1:hand,-1:(-52,-114)},table=lambda:desk(im,x,860,s,'none'))
             a,b=palms[1]
-            cloth(d,x+13*s+17*s*lift,860-114*s-33*s*lift,1.12,lift>.56)
+            cloth(d,x+13*s+17*s*lift,860-114*s-33*s*lift,1.12,ease(lift,.03,.92))
             grip(d,a,b,s,'me',1)
             grip(d,x-52*s,860-114*s,s,'me',-1)
         else:
@@ -372,47 +376,57 @@ def cleaning_round(im,t,u,key,voice):
     f=min(len(stages)-.0001,u*len(stages))
     index=int(f)
     a=f-index
-    # Match cuts across different desks instead of moving the puppet sideways.
-    x=315+84*(index%2)
+    # Keep the wrist and the pupil continuous when the desk number changes.
+    x=360
     for j in range(4):
-        desk(im,75+192*j,527,.83,'book' if j==index else 'none')
-    shade(im,x,870,144)
-    worn_table(im,who,x,1.97,t,ease(a,.01,.87),'worry' if key=='last_two' else 'neutral')
+        desk(im,75+192*j,527,.83,'book' if j==2 else 'none')
+    worn_table(im,who,x,1.97,t,a,'worry' if key=='last_two' else 'neutral')
     panel(d,142,191,436,98)
     label(d,360,240,('小胖' if who=='fat' else '小满')+'   第 '+str(stages[index])+' 张',42,TEAL)
-    if a>.54:
-        star(d,x+174,640-79*ease(a,.53,.97),38*ease(a,.54,.76),GOLD)
+    if a>.46:
+        flash=ease(a,.46,.66)*(1-ease(a,.83,1))
+        if flash>0:star(d,x+174,640-79*ease(a,.46,.97),38*flash,GOLD)
 
 
 def desk_conversation(im,k,t,u,voice):
     from acts41 import comic, cloth
     d=ImageDraw.Draw(im)
     ground(im,False)
-    if k in ('offer','plead','shake','reluctant'):
+    if k=='reluctant':
+        # Cut in on the answer, leaving space in the direction of his gaze.
+        x,y,s=407,1043,2.85
+        down=ease(u,.58,.99)
+        h=-128-7*down+2.2*sin(3*t)
+        palms=pose(im,x,y,'fat',s,t,eyes=-.95+.68*down,lookdown=down,
+                   jaw=voice,bend=-3+3*down,tilt=4*sin(pi*ease(u,.14,.76)),
+                   hands={i:(i*35,h) for i in (-1,1)})
+        comic(d,x,y+s*h,s*.76,RED,ease(u,.61,.96))
+        for i in (-1,1):grip(d,*palms[i],s,'fat',i)
+        return
+    if k in ('offer','plead','shake'):
         q=ease(u,.1,.85) if k=='offer' else 1
-        hand=(47+42*q,-100-40*q-12*sin(pi*q))
+        hand=(47+42*q,-100-40*q-12*sin(pi*q)+2*sin(3*t))
         palms=pose(im,190,862,'me',1.75,t,mood='worry',eyes=.93,
                    hands={1:hand},bend=5*q,jaw=voice if k=='plead' else 0)
         px,py=palms[1]
         cloth(d,px+8,py+15,1.08,True)
         grip(d,px,py,1.75,'me',1)
         turn=sin(4*pi*ease(u,.02,.94)) if k=='shake' else 0
-        pose(im,525,860,'fat',1.70,t,eyes=-.78+turn*.83,mood='neutral',
-             bend=turn*5,jaw=voice if k=='reluctant' else 0,lookdown=1-ease(u,.03,.4),
+        pose(im,525,860,'fat',1.70,t,eyes=-.6+turn*.58,mood='neutral',
+             bend=turn*2,tilt=turn*6,lookdown=(1-ease(u,.1,.64)) if k=='offer' else 0,
              hands={-1:(-33,-129),1:(33,-129)})
         comic(d,525,635,1.27,RED,0)
         for side in (-1,1):grip(d,525+side*57,634,1.7,'fat',side)
-        if k=='reluctant':to_camera(im,1.45,516,585)
         return
     two=k in ('stare','my_book','clock_turn')
     if not two:
         q=ease(u,0,.91)
         if k in ('reading','again'):
-            worn_table(im,'me',201,1.67,t,(1-cos(2*pi*q*1.4))*.5,'worry')
+            worn_table(im,'me',201,1.67,t,(1.8*q)%1,'worry')
         else:
             pose(im,194,851,'me',1.66,t,mood='worry' if k=='ask_help' else 'sad',eyes=.97,
-                 hands={1:(51,-116),-1:(-52,-116)},jaw=voice if k=='ask_help' else 0)
-            desk(im,194,852,1.66,'none')
+                 hands={1:(51,-116),-1:(-52,-116)},jaw=voice if k=='ask_help' else 0,
+                 table=lambda:desk(im,194,852,1.66,'none'))
             cloth(d,271,671,1.04)
             grip(d,279,659,1.66,'me',1)
     for side,who in enumerate(('me','fat')):
@@ -420,9 +434,11 @@ def desk_conversation(im,k,t,u,voice):
         x=203+312*side
         y=856
         s=1.61
-        a=ease(u,.03+.15*side,.46+.16*side)
+        # The red-book reader looks up first, the narrator reacts.
+        delay=.27*(1-side) if k=='stare' else .14*side
+        a=ease(u,.06+delay,.41+delay)
         glance=k in ('stare','ask_help','dismiss')
-        g=0 if not glance else (-a if side else a)
+        g=.22*sin(4*t+side) if not glance else (-a if side else a)
         if k=='dismiss':g=-.95
         h=28*(1-a) if k=='my_book' and side==0 else 0
         yy=-145+g*g*13+h
@@ -444,13 +460,25 @@ def prizes(im,k,t,u,v):
     from acts41 import plane
     d=ImageDraw.Draw(im)
     if k=='glide':
+        launches=[]
         for j,who in enumerate(('me','fat')):
-            person(im,138+195*j,844,who,1.29,'wave','happy',t,t=t,gaze=1)
-        for j in range(2):
-            q=ease(u,.03+j*.23,.88+j*.1)
-            x=211+189*j+q*(469-153*j)
-            y=554-238*sin(q*2.21)+j*69
-            plane(d,x,y,.73-.19*q,('#357db7',RED)[j],-.83*cos(q*2.21),t*12,False)
+            x,y,s=144+211*j,847,1.39
+            delay=j*.22
+            launch=ease(u,.01+delay,.21+delay)
+            follow=ease(u,.24+delay,.70+delay)
+            q=min(1,max(0,(u-.21-delay)/(.79-delay)))
+            # The glider leaves a rising hand. Its tangent levels out near the top.
+            hand=(45+38*launch-25*follow,-125-63*launch+77*follow)
+            shade(im,x,y,76)
+            palms=pose(im,x,y,who,s,t,mood='happy',eyes=1,bend=6*launch-4*follow,
+                       lookdown=-.42*launch, hands={1:hand})
+            px=x+hand[0]*s if not q else x+83*s+(370-211*j)*q
+            py=y+hand[1]*s-15 if not q else y-188*s-15-(265-95*j)*(2.6*q-1.65*q*q)
+            ang=-.12-.48*launch+.89*q
+            launches.append((j,px,py,q,ang,palms[1],who,s))
+        for j,px,py,q,ang,palm,who,s in launches:
+            plane(d,px,py,.73-.21*q,('#357db7',RED)[j],ang,0,False)
+            if not q:grip(d,*palm,s,who,1)
         return
     ground(im,False)
     counter=k in ('blue_prize','red_prize')
@@ -461,7 +489,7 @@ def prizes(im,k,t,u,v):
     if k in ('thinking','reply','smile','last_word','nod_yes'):
         # Reverse angle. Keep the actor on the same side of the eye line.
         left=k=='nod_yes'
-        targets=[(0 if left else 1,315 if left else 403,1081,2.96)]
+        targets=[(0 if left else 1,322 if left else 395,1068,2.85)]
     else:
         targets=[(0,201,860,1.63),(1,523,860,1.63)]
     objects=[]
@@ -474,9 +502,10 @@ def prizes(im,k,t,u,v):
         a=.042*sin(t*3+i)-.13+.21*(1-q)
         yy=-105-20*q+2.2*sin(t*3+i)
         if counter:yy=-103-26*q+q*2*sin(t*3+i)
-        if k in ('thinking','reply','smile','last_word','nod_yes'):yy=-102+3*sin(t*2.3)
         if k=='red_prize' and not i:eyes=ease(u,.17,.57)
-        if k=='thinking':eyes=-ease(u,.16,.7)
+        if k=='thinking':eyes=-ease(u,.08,.44)
+        if k=='reply':eyes=-1+.74*sin(pi*ease(u,.22,.72))
+        if k=='last_word':eyes=-1+.35*ease(u,.45,.88)
         if k=='smile':eyes=-1
         speaking=(k=='question' and not i) or (k in ('last_word','reply') and i)
         face='neutral'
@@ -485,11 +514,19 @@ def prizes(im,k,t,u,v):
         if k=='blue_prize' and not i or k=='red_prize' and i:face='happy'
         nod=sin(pi*ease(u,.06,.9)) if k=='nod_yes' else 0
         if k=='thanks' and i:nod=sin(u*3*pi)**2
+        if k=='thinking':nod=.6*(1-ease(u,.21,.74))
+        if k=='last_word':nod=.52*sin(pi*ease(u,.21,.82))
+        if k=='reply':nod=.48*sin(pi*ease(u,.44,.82))
+        if k=='smile':nod=.5*sin(pi*ease(u,.11,.86))
+        if len(targets)==1:
+            yy=-114+2.3*sin(t*2.3)+4*nod-8*ease(u,.38,.89)*(k=='last_word')
+            a=-.11+.045*sin(t*2.32-.6)+.071*nod
         y0=y-18 if counter else y
         if not counter:shade(im,x,y,75)
         palms=pose(im,x,y0,who,s,t,eyes=eyes,mood=face,lookdown=1-q if counter else 0,
                    jaw=v if speaking else 0,bend=3*eyes+(1-q)*5,
-                   nod=nod,hands={z:(z*39,yy+10+z*39*sin(a)) for z in (-1,1)})
+                   tilt=3*sin(pi*ease(u,.18,.81)) if speaking else 0,
+                   nod=nod,hands={z:(z*39,yy+6+z*39*sin(a)) for z in (-1,1)})
         objects.append((x,y0+yy*s,s,i,who,palms,a))
     if counter:
         d.polygon([(41,700),(70,650),(647,650),(682,700)],'#e9af68')
@@ -499,11 +536,5 @@ def prizes(im,k,t,u,v):
     for x,y,s,i,who,palms,a in objects:
         plane(d,x,y,s*(.61 if k=='thanks' else .74),('#357db7',RED)[i],a,t*10,k!='thanks')
         for j in (-1,1):grip(d,*palms[j],s,who,j)
-    if len(targets)==1:
-        # A shoulder in the foreground leads the eye to the other speaker.
-        xx=735 if left else -20
-        dot(d,xx,840,112,CAST['fat' if left else 'me'][2],151)
-        dot(d,xx,614,95,CAST['fat' if left else 'me'][0],103)
-        dot(d,xx,555,112,'#402726',87)
-    elif not counter:
+    if len(targets)>1 and not counter:
         for x in (32,338,679):desk(im,x,1245,1.68,'none')

@@ -4,7 +4,7 @@
 老师说，谁当班长，/老师可不能替你们做决定。|class teacher.talk.happy|title=选班长 speak=teacher clock=09:35
 我早就想好了。/我要选阿远。|seat me.talk.happy -boy.sit.shy|title=选班长 desk=none focus=boy label=阿远 clock=09:35
 上回踢球，我把鞋跑掉了。|track|cut=shoe_off cam=still
-他都快进球了，/还跑回来给我捡鞋。|track|cut=shoe_back cam=push
+他都快进球了，/还跑回来给我捡鞋。|track|cut=shoe_back cam=still
 可选票发到我手里，|class teacher.hold.neutral.paper -me.reach.happy|pass=teacher:me:paper title=选班长 clock=09:36
 我翻到背面，又翻了回来。|class|cut=turn_paper fx=page cam=still title=选班长 clock=09:35
 上头就印了*一个名字*。|class|cut=one_name cam=push title=选班长 clock=09:35

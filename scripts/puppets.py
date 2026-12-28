@@ -636,7 +636,8 @@ def _foot(cycle,run,stride):
     return stride[0]*progress,stride[1]*progress,lift,pitch
 
 
-def _steps(p,who,ph,walking,run,dx,dy,stride=(43.,0.),weight=1.):
+def _steps(p,who,ph,walking,run,dx,dy,stride=(43.,0.),weight=1.,*,
+           sock=0,crouch=0.,direction=1):
     for i in (-1,1):
         offset=16 if who=='fat' else 13
         cycle=(ph/TAU+(.5 if i>0 else 0))%1
@@ -646,17 +647,33 @@ def _steps(p,who,ph,walking,run,dx,dy,stride=(43.,0.),weight=1.):
         if walking:depth+=i*min(5.,abs(stride[0])*.065)*weight
         hip=(i*offset+dx,-91+dy)
         shoe=(i*(offset+3)+step,-8-lift+depth)
-        knee=(hip[0]+(shoe[0]-hip[0])*.49+lift*.63+i*(2.7+lift*.1),
+        knee=(hip[0]+(shoe[0]-hip[0])*.49+direction*lift*.63+i*(2.7+lift*.1+.37*crouch),
               -48+(dy+depth)*.5-lift*.60)
         # End the trouser cuff at the ankle, above the shoe's sole.
         ankle=(shoe[0],shoe[1]-9)
         p.line([hip,knee,ankle],NAVY if i==1 else '#2c3850',21,True)
         p.line([knee,ankle],'#33445d' if i==1 else '#2c394e',19,True)
         p.line([(shoe[0],shoe[1]-13),(shoe[0],shoe[1]-2)],'#f5e6c7',16)
-        p.joint(*shoe,0,-abs(tilt)*.1,tilt)
+        p.joint(*shoe,0,-abs(tilt)*.1,direction*tilt)
+        if i==sock:
+            p.rect(shoe[0]-10,shoe[1]-4,shoe[0]+12,shoe[1]+7,'#f5e6c7',5)
+            p.joint()
+            continue
         p.rect(shoe[0]-11,shoe[1]-4,shoe[0]+13,shoe[1]+7,'#a74231' if who=='me' else '#302832',3)
         p.rect(shoe[0]-11,shoe[1]+5,shoe[0]+13,shoe[1]+7,'#f3dfbb' if who=='me' else '#1f2029')
         p.joint()
+
+
+def _swing_arm(sx,sy,i,ph,running):
+    swing=i*cos(ph-.18)
+    upper=.16*i+(.67 if running else .39)*swing
+    lower=.12*i+(.69 if running else .48)*i*cos(ph-.56)+(1.32 if running else .29)
+    # The near palm rises as the opposite shoulder recedes.
+    lower+=.08*sin(2*ph-.3)
+    mid=(sx+34*sin(upper),sy+34*cos(upper))
+    depth=.5+.5*i*cos(ph-.38)
+    tip=(mid[0]+(31 if running else 35)*sin(lower),mid[1]+37*cos(lower)-6*depth)
+    return mid,tip
 
 
 def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,pulse,dx,dy,lean,weight,clock):
@@ -676,14 +693,7 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,pulse,dx,dy,lean,weight,c
             # Arms oppose the stepping leg. Forearm trails the shoulder,
             # with the elbow kept flexed through the running backswing.
             running=pose=='run'
-            swing=i*cos(ph-.18)
-            upper=.16*i+(.67 if running else .39)*swing
-            lower=.12*i+(.69 if running else .48)*i*cos(ph-.56)+(1.32 if running else .29)
-            # The near palm rises as the opposite shoulder recedes.
-            lower+=.08*sin(2*ph-.3)
-            mid=(sx+34*sin(upper),sy+34*cos(upper))
-            depth=.5+.5*i*cos(ph-.38)
-            tip=(mid[0]+(31 if running else 35)*sin(lower),mid[1]+37*cos(lower)-6*depth)
+            mid,tip=_swing_arm(sx,sy,i,ph,running)
             elbow=_mix(elbow,mid,weight)
             hand=_mix(hand,tip,weight)
         if pose=='run' and prop=='shelter':

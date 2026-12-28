@@ -37,8 +37,8 @@
 小胖摇了摇头。|class|cut=shake cam=still title=劳动课
 我又*不想要*飞机。|class|cut=reluctant gap=0.42 title=劳动课
 我只好自己，/把最后两张也擦了。|class|cut=last_two cam=push title=劳动课
-领奖的时候，/我拿了一架蓝色的。|class|cut=blue_prize cam=push title=劳动课
-小胖拿了一架*红色的*。|class|cut=red_prize cam=push gap=0.35 title=劳动课
+领奖的时候，/我挑了那架蓝飞机。|class|cut=blue_prize cam=still gap=0.22 title=劳动课
+小胖一伸手，/就把那架*红飞机*抱走了。|class|cut=red_prize cam=still gap=0.35 title=劳动课
 我说，你不是说你不想要飞机吗？|class|cut=question cam=push title=劳动课
 小胖看了看我。|class|cut=thinking cam=push title=劳动课
 我要是说我想要，/你是不是就让我擦那两张桌子了？|class|cut=reply cam=push gap=0.28 title=劳动课

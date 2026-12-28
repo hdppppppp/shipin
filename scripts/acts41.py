@@ -47,9 +47,9 @@ def ball(d,x,y,r,a=0):
     d.polygon([(x+.37*r*cos(a+j*tau/5),y+.37*r*sin(a+j*tau/5)) for j in range(5)],INK)
 
 
-def shoe(d,x,y,s=1):
+def shoe(d,x,y,s=1,angle=0):
     def coord(p,q):
-        return (x+s*p,y+s*q)
+        return x+s*(p*cos(angle)-q*sin(angle)),y+s*(p*sin(angle)+q*cos(angle))
     d.polygon([coord(-37,-32),coord(-11,-23),coord(1,-34),coord(18,-19),
                coord(40,-11),coord(40,0),coord(-40,0)],RED)
     line(d,[coord(-38,0),coord(40,0)],PAPER,6*s)
@@ -73,9 +73,13 @@ def field(im,k,t,u):
     if k in ('shoe_off','shoe_back'):
         stage.lost_shoe(im,t,u,k,ball,shoe)
     elif k=='window':
-        stage.walk(im,151+228*u,682,'red',.94,t,(151+228*u)/124)
-        stage.walk(im,541-154*u,742,'white',.98,t,154*u/129,direction=-1)
-        ball(d,216+241*u,697-77*abs(sin(pi*2*u)),29,7*u)
+        # The two runners close in without crossing silhouettes. The pass
+        # lands on the receiving side and rebounds in the other direction.
+        stage.walk(im,158+138*u,682,'red',.94,t,(158+138*u)/74.26)
+        stage.walk(im,548-94*u,742,'white',.98,t,94*u/77.42,direction=-1)
+        q=ease(u,0,.74)
+        back=ease(u,.74,1)
+        ball(d,203+219*q-76*back,663+57*q-71*sin(pi*q)-43*sin(pi*back),26,8*q-2*back)
         for x in (16,627):
             d.rectangle((x,0,x+66,908),'#794735')
             d.rectangle((x+19,0,x+48,890),'#bf8958')
@@ -85,7 +89,7 @@ def field(im,k,t,u):
         for j,who in enumerate(('girl','white','red')):
             x=197+166*j+198*(u-.5)
             y=676+63*j
-            stage.walk(im,x,y,who,1.15,t,x/151,prop=ball if j==1 else None)
+            stage.walk(im,x,y,who,1.15,t,x/90.85,prop=ball if j==1 else None)
 
 
 
@@ -241,8 +245,8 @@ def election(im,k,t,u,v):
                 dot(d,x,z,34,CAST['mint'][0],44)
     elif k=='under_arm':
         x=112+246*u
-        stage.walk(im,x,793,'boy',1.39,t,x/183,'worry',prop=ball)
-        stage.walk(im,x+235,847,'me',1.50,t,(x+216)/198,'worry')
+        stage.walk(im,x,793,'boy',1.39,t,x/109.81,'worry',prop=ball)
+        stage.walk(im,x+235,847,'me',1.50,t,(x+216)/118.5,'worry')
     elif k=='office_ball':
         asking='能不能' in v[0]
         for x,y,w,s in ((137,840,'me',1.50),(329,798,'boy',1.26),(565,858,'teacher',1.94)):
@@ -266,10 +270,27 @@ def election(im,k,t,u,v):
         for j in range(7):
             d.line((88,456+52*j,521,456+52*j),'#cda67f',2)
         text(d,235,483,'班长　小杰',40,GREEN)
-        q=ease(u,.05,.57)
-        x,y=184+81*q,573+24*q
-        pencil(d,x,y,INK,1.25)
-        line(d,[(868,1173),(x+134+375*ease(u,.5,1),y+98+311*ease(u,.5,1))],CAST['teacher'][0],83)
+        from acts33 import pencil as laid_pencil
+        q=ease(u,.04,.58)
+        release=ease(u,.53,.72)
+        away=ease(u,.64,.99)
+        x,y=170+78*q,559+73*q-25*sin(pi*q)
+        angle=.78-.49*q
+        ax,ay=cos(angle),sin(angle)
+        hx,hy=x+134*ax+439*away,y+134*ay+266*away-44*sin(pi*away)
+        skin=CAST['teacher'][0]
+        wrist=(hx+88,hy+81)
+        sleeve=(hx+187,hy+178)
+        line(d,[(914,1268),sleeve],CAST['teacher'][2],135)
+        line(d,[sleeve,wrist,(hx+22,hy+25)],skin,85)
+        line(d,[(sleeve[0]+46,sleeve[1]-39),(sleeve[0]-42,sleeve[1]+40)],PAPER,22)
+        dot(d,hx+35,hy+20,60,skin,54)
+        for i in range(3):
+            line(d,[(hx+54+i*11,hy+8+i*17),(hx+15+i*14,hy-13+i*17+28*release)],'#c18362',29)
+            line(d,[(hx+54+i*11,hy+8+i*17),(hx+15+i*14,hy-13+i*17+28*release)],skin,25)
+        laid_pencil(d,x,y,268*ax,268*ay,25,INK)
+        line(d,[(hx+22,hy+47),(hx-18,hy+7+24*release)],'#c18362',39)
+        line(d,[(hx+22,hy+47),(hx-18,hy+7+24*release)],skin,34)
     elif k=='three_fingers':
         stage.counting_hand(im,t,u,v[1])
 
@@ -305,7 +326,7 @@ def plane(d,x,y,s,c,tilt=0,turn=.45,big=True):
 
 
 def cloth(d,x,y,s=1,hanging=False):
-    a=46 if hanging else 0
+    a=46*float(hanging)
     def p(q,r):return x+s*q,y+s*r
     d.polygon([p(-37,-9),p(28,-15),p(45,16+a),p(11,11+a),p(-9,18+a),p(-51,11+a)],'#235257')
     d.polygon([p(-39,-15),p(31,-19),p(41,10+a),p(13,6+a),p(-11,13+a),p(-51,6+a)],'#39897c')
@@ -411,31 +432,46 @@ def reader(im,x,y,who,t,u,c,gaze=0,flip=False):
 
 def close_hand(im,k,t,u):
     d=surface(im,3)
-    x=343
-    y=610-49*ease(u,.16,.67)
+    # Two matching inserts. A fan of jointed fingers opens from the same cuff.
+    q=ease(u,.08,.68)
+    x=353-12*q+5*sin(2*t)
+    y=638-70*q
     skin=CAST['fat'][0]
-    line(d,[(x,1325),(x,y)],skin,125)
-    line(d,[(x,1368),(x,836)],CAST['fat'][2],180)
-    line(d,[(x-80,845),(x+80,845)],PAPER,18)
+    edge='#b97552'
+    wrist=(x+13,y+112)
+    line(d,[(432,1355),wrist],skin,128)
+    line(d,[(432,1355),(x+25,y+215)],CAST['fat'][2],174)
+    line(d,[(x-55,y+211),(x+104,y+194)],PAPER,17)
+    lengths=(155,179,157,120)
     for i in range(4):
         j=i-1.5
-        a=(45+10*ease(u,.19,.55))*j
-        h=190-19*abs(j+.5)-18*i+10*sin(t*4+i)
-        line(d,[(x+40*j,y),(x+a,y-h)],'#b36950',45)
-        line(d,[(x+40*j,y),(x+a,y-h)],skin,41)
-        if i==0 and k=='bandage':
-            xx=x+a
-            for z in range(4):
-                yy=y-h+10+12*z
-                line(d,[(xx-18,yy),(xx+16,yy-6)],'#e1c5a0',16)
-                line(d,[(xx-18,yy-3),(xx+16,yy-9)],'#fff5d9',13)
-    line(d,[(x-62,y+35),(x-127,y-46)],skin,59)
-    dot(d,x,y,97,skin,94)
+        spread=ease(u,.11+.045*i,.55+.06*i)
+        ang=j*(.064+.145*spread)
+        h=lengths[i]
+        base=(x+40*j,y-39+7*abs(j))
+        mid=(base[0]+.53*h*sin(ang),base[1]-.53*h*cos(ang))
+        a=ang+.16*(1-spread)+.032*sin(4*t+i)
+        tip=(mid[0]+.47*h*sin(a),mid[1]-.47*h*cos(a))
+        line(d,[base,mid,tip],edge,44)
+        line(d,[base,mid,tip],skin,39)
+        if i==0:
+            index=tip
+            if k=='bandage':
+                for z in range(4):
+                    xx=tip[0]-sin(a)*(z*13+11)
+                    yy=tip[1]+cos(a)*(z*13+11)
+                    p=(xx-21*cos(a),yy-21*sin(a)+4)
+                    r=(xx+21*cos(a),yy+21*sin(a)-4)
+                    line(d,[p,r],'#d3b486',17)
+                    line(d,[p,r],'#fff3d5',12)
+    line(d,[(x-38,y+67),(x-105,y+3),(x-127-15*q,y-48)],skin,57)
+    dot(d,x,y+19,94,skin,105)
+    line(d,[(x-91,y+6),(x-48,y+41),(x-38,y+68)],'#d49672',5)
     if k=='healed':
         for j in range(3):
-            q=ease(u,.1,.65)
             a=3.28+j*.59
-            line(d,[(261+r*cos(a),y-174+r*sin(a)) for r in (46,47+q*31)],PAPER,7)
+            r=ease(u,.24,.65)*(1-ease(u,.84,1))
+            if r>0:line(d,[(index[0]+v*cos(a),index[1]+v*sin(a)) for v in (38,38+r*39)],PAPER,7)
 
 
 def shelf(im,k,t,u):
@@ -485,8 +521,8 @@ def cleaning(im,k,t,u,voice):
                 for a in range(8):
                     dot(d,x+(a*23)%97-46,y-111*s+3*sin(a*9),1.85*s,'#805237',1.1*s)
         if k=='opening_desks':
-            stage.walk(im,103+174*u,863,'me',1.27,t,1.06*u)
-            stage.walk(im,365+182*u,883,'fat',1.26,t,1.11*u+.27)
+            stage.walk(im,103+174*u,863,'me',1.27,t,174*u/(79*1.27))
+            stage.walk(im,365+182*u,883,'fat',1.26,t,182*u/(79*1.26)+.27)
         else:
             stage.to_camera(im,1.06+.13*ease(u),360,620)
     elif k in ('work_first','work_two','last_two','one_clean','pick_cloth','tired'):
