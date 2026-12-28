@@ -1,6 +1,6 @@
 合影最左边
 我们学校有一个规矩。|grove|cut=album_start cam=still fx=page
-社团活动，/得在合影里*露了脸*，才算你来过。|grove|cut=frame_hold cam=still gap=0.28
+社团活动，/合影里能*认出你*，才算你来过。|grove|cut=frame_hold cam=still gap=0.28
 学期末，教务处的老师，/把照片一张张摊开。|office teacher.read.neutral.book|title=社团办公室
 认出你一回，/就给你盖一枚章。|grove|cut=count_heads cam=still fx=tick
 这学期，园艺社一共活动了二十回。|notice boy.read.happy.paper me.wave.happy girl.nod|title=社团招新

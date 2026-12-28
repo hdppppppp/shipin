@@ -23,7 +23,7 @@
 吃完晚饭，马上就开始录。|bedroom|time=night cut=early cam=still
 写完作业，再练字。|bedroom|time=night cut=practice cam=still
 练完字，削铅笔。|bedroom|time=night cut=sharpener cam=still
-铅笔都削完了，/我就检查水彩笔。|bedroom|time=night cut=markers cam=still
+铅笔全都尖尖的了，/我就检查水彩笔。|bedroom|time=night cut=markers cam=still
 每一支，我都把盖子打开，/再盖回去。|bedroom|time=night cut=caps cam=still gap=0.33
 星期五，我们家拿了*第一名*。|stage teacher.clap.happy me.hold.happy.paper girl.clap.happy|title=家庭音量评比 fx=clap
 老师发完奖状，说，|class teacher.stand.happy me.hold.happy.paper|title=家庭音量评比

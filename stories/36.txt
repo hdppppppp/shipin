@@ -1,7 +1,7 @@
 儿童画
 我们学校有一个规矩。|home|cut=summer cam=still fx=chalk
 每年的儿童画展，/人人都得交一幅画。|hall boy.hold.happy.paper violet.walk.happy me.read.neutral.paper|title=儿童画展 drift=160
-家长哪怕帮着画了一笔，/也得拿回家重画。|class teacher.stand me.stand.shy|pass=teacher:me:paper
+家长哪怕帮着画了一笔，/也要拿回家再画一遍。|class teacher.stand me.stand.shy|pass=teacher:me:paper
 为了画得像我，/妈妈练了整整一个暑假。|home mom.read.worry.paper me.stand.shy|time=night cam=still
 第一年，我画了我家的阳台。|home|cut=balcony cam=still
 那天风特别大，/我最喜欢的那件蓝背心，|blocks|cut=laundry cam=still

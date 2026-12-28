@@ -1,6 +1,6 @@
 干净的鞋底
 我们学校有一个规矩。|hall|cut=socktest cam=still fx=bell
-每周轮一个班打扫厕所，/得多少分，全看一双*白袜子*。|class me.hold.happy.mop boy.hold.neutral.mop teacher.point|title=本周值日
+每周轮一个班打扫厕所，/能拿几分，全看一双*白袜子*。|class me.hold.happy.mop boy.hold.neutral.mop teacher.point|title=本周值日
 每天放学前，大队长穿着它，|hall red.walk.happy|focus=red label=大队长
 绕洗手池走一圈。|hall|cut=sockwalk cam=still
 袜底多一个黑点，/值日的班就扣一分。|hall|cut=specks cam=still fx=tick

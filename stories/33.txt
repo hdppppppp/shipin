@@ -2,7 +2,7 @@
 我们学校有一个规矩。|class|cut=divide cam=still fx=bell title=家长会 clock=14:03
 开家长会，谁的家长没来，|hall|cut=entry cam=still
 谁就得坐到大人中间，/替家长记笔记。|class|cut=alone cam=push
-以前每回开会，/我都得削好两支铅笔。|class|cut=pencils cam=still fx=page
+以前每回开会，/我都会带上两支铅笔。|class|cut=pencils cam=still fx=page
 今天，我一支都没带。|class|cut=nothing cam=still gap=0.26
 因为妈妈刚换了份工作。|campus mom.walk.happy me.walk.happy|lights=early cam=wide
 就在我们学校，/打扫卫生。|hall|cut=scrub cam=still
