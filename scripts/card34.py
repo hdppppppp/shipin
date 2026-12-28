@@ -192,11 +192,11 @@ def _memory(im, k, t, u):
     d = ImageDraw.Draw(im)
     if k == 'holding':
         # Small enough to take her extended hand at almost exactly hip height.
-        a = go(u, 0, .51)
-        b = go(u, .40, .86)
+        a = go(u, 0, .40)
+        b = go(u, .35, .66)
         x, y = 260, 810
         place(im, x, y, 1.31, 'gran', t, 'stand', 'happy')
-        if u < .43:
+        if u < .36:
             place(im, 622-195*a, y, .98, 'me', t, 'walk', 'happy', True)
         else:
             place(im, 427, y, .98, 'me', t, 'reach', 'happy', True, a=b)
@@ -215,7 +215,7 @@ def _memory(im, k, t, u):
         _line(d, [(x+7, y+101), (x, y)], SKIN, 32)
         for i in range(3):
             _line(d, [(x+26+i*21, y+138), (x+24+i*19, y+65+8*i)], SKIN, 28)
-        _line(d, [(x+29, y+260), (x+23, y+178)], CAST['me'][2], 105)
+        _line(d, [(x+65, y+698), (x+23, y+178)], CAST['me'][2], 105)
         _line(d, [(x-22, y+168), (x+64, y+164)], '#ffe3a0', 17)
     else:
         # Fit a seated torso on the low stool, with both feet free to swing.
@@ -345,7 +345,7 @@ def _hand(d, x, y, slope=0):
     from acts33 import block
     block(d, x-46, y-30+slope, 71, 49, '#f8c79d', 20)
     _line(d, [(x-81, y-16), (x-76, y+17)], '#d98f6a', 3)
-    _line(d, [(x-229, y+229), (x-311, y+412)], CAST['me'][2], 156)
+    _line(d, [(x-229, y+229), (x-531, y+903)], CAST['me'][2], 156)
     _line(d, [(x-287, y+184), (x-163, y+241)], '#ffe1a0', 29)
 
 
@@ -382,9 +382,9 @@ def _keepsake(im, k, t, u):
         block(d, x+49, y-75, 40, 35, '#f7c69f', 14)
     else:
         # Only this shot ever accesses the signed version.
-        a = go(u, .02, .29)
+        a = go(t, .02, .51)
         _lay(im, _card('signed'), 360, 482, 1.11)
-        _hand(d, 430-290*a, 731+91*a, -7)
+        _hand(d, 434-306*a, 731+84*a, -7)
 
 
 def paint(im, shot, t, u):

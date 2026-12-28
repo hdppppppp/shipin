@@ -45,6 +45,7 @@ CAST = {
     'mom':     ('#efb284','#46272b','#447b78','lowbun'),
     'dad':     ('#dda274','#342627','#476680','part'),
     'uncle':   ('#d39a70','#35282c','#605a52','crop'),
+    'aunt':    ('#eeb28a','#443039','#9c5942','lowbun'),
     'nan':     ('#e6ae87','#786f69','#777a5a','bob'),
     'gran':    ('#e5b48b','#928583','#9a5961','lowbun'),
     'guard':   ('#d4986e','#322629','#466079','cap'),
@@ -517,6 +518,11 @@ def _uniform(p,who,top,pose):
         p.rect(12,-146,29,-142,'#809aab',2)
         for y in (-150,-126,-102):
             p.dot(-3,y,2,'#d9d1bd')
+    elif who=='aunt':
+        p.poly([(-18,-171),(0,-143),(18,-171)],'#f6dfb7')
+        p.line([(0,-143),(0,-88)],'#744432',2)
+        for y in (-136,-115,-97):p.dot(5,y,2.5,'#f2c58a')
+        _flower(p,-19,-128,8)
     elif who=='gran':
         p.line([(-13,-172),(0,-159),(17,-174)],'#edc388',6)
         p.line([(0,-158),(13,-142),(13,-89)],'#663841',3)
@@ -724,7 +730,7 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
 @lru_cache(maxsize=220)
 def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     skin,hair,top,cut=CAST.get(who,CAST['boy'])
-    if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan'):s*=1.22
+    if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan','aunt'):s*=1.22
     half=153 if pose in ('umbrella','raise','wave','give','reach') else 135
     p=_Cut(half,369 if pose=='umbrella' else 324,s)
     ph=TAU*frame/48
@@ -780,10 +786,10 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     if pose=='raincoat':
         p.rect(-52,-276,52,-148,'#c88f27',46)
         p.rect(-50,-274,50,-164,'#ffd44e',45)
-    if who in ('teacher','mom','gran','nan') or pose=='raincoat':
-        skirt={'teacher':'#455765','mom':'#77483e','gran':'#544157','nan':'#574038'}.get(who,top)
+    if who in ('teacher','mom','gran','nan','aunt') or pose=='raincoat':
+        skirt={'teacher':'#455765','mom':'#77483e','gran':'#544157','nan':'#574038','aunt':'#563c43'}.get(who,top)
         p.poly([(-32,-122),(32,-122),(49,-57),(-49,-57)],skirt)
-        if who in ('teacher','mom','gran','nan'):
+        if who in ('teacher','mom','gran','nan','aunt'):
             for i in (-1,1):
                 p.poly([(i*17,-96),(i*27,-57),(i*17,-57)],_tone(skirt,-13))
     p.rect(-w,-173,w,-85,_tone(top,-19),9)

@@ -207,7 +207,7 @@ def tableau(im,shot,i,t,u,voice):
                 gaze=math.copysign(.86,speakers[0]-j)*ease((t-.08*(seed%4))/.22)
         x,y=round(x),round(y)
         if opts.get('focus')==who:
-            dy=354 if pose=='umbrella' else 342 if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan') else 285
+            dy=354 if pose=='umbrella' else 342 if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan','aunt') else 285
             focus=(x,y-round(s*dy*.6),y-round(s*dy))
         # Translucent contact shadow stays anchored during movement.
         w,h=int((86 if seating else 66)*s),int(10*s)

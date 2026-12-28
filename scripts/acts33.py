@@ -122,7 +122,7 @@ def paint(im,shot,t,u):
     if k=='divide':
         im.paste(background('hall',title='三年级').crop((360,0,720,1280)),(360,0))
         for x in (338,354,367):
-            block(d,x,0,16,1180,'#8a5c40' if x!=354 else '#dfbf8e')
+            block(d,x,0,16,1280,'#8a5c40' if x!=354 else '#dfbf8e')
         block(d,338,247,45,18,'#754b3e')
         x=186-18*go(u)
         chair(im,x,818,1.41)
@@ -132,20 +132,21 @@ def paint(im,shot,t,u):
         wash(d,539,839,123,t)
         place(im,552+25*sin(t*2),817,1.14,'mom',t,'hold','shut',True,'mop')
     elif k in ('alone','seat','rising','sink'):
-        im.paste(background('class',title='家长会',clock=(14,16)))
-        for j,who in enumerate(('gran','uncle','nan','guard','dad','boy','pink','me')):
-            r,c=divmod(j,3)
-            x=(179,356,525)[c] if r<2 else (93,551)[c]
-            y=492+174*r
-            s=.68+.16*r
+        clock={'seat':(13,56),'alone':(14,3),'rising':(14,16),'sink':(14,16)}[k]
+        im.paste(background('class',title='家长会',clock=clock))
+        for j,who in enumerate(('gran','uncle','nan','aunt','dad','me')):
+            r,c=divmod(j,2)
+            x=360+(2*c-1)*(107+34*r)
+            y=471+190*r
+            s=.69+.16*r
             chair(im,x,y,s)
             if who=='me':
                 if k!='seat':
                     lift=go(u,.15,.72) if k=='rising' else 1-go(u,.04,.58) if k=='sink' else 0
-                    person(im,x+9*lift,y-33*lift,who,1.02,'sit' if not lift else 'stand',
+                    person(im,x+7*lift,y-40*lift,who,1.04,'sit' if not lift else 'stand',
                            'happy' if k=='rising' else 'sad' if k=='sink' else 'left',t*.7,t=t,seated=True,gaze=-.82)
             else:
-                person(im,x,y,who,.63+.12*r,'sit','neutral',t*.35+j*.14,t=t+.39*j,seated=True)
+                person(im,x,y,who,.64+.13*r,'sit','neutral',t*.35+j*.14,t=t+.39*j,seated=True)
             desk(im,x,y,s,'none' if k=='seat' and who=='me' else 'paper')
             if who=='me':
                 bloom(d,x+55,y-112,12)
@@ -176,7 +177,7 @@ def paint(im,shot,t,u):
         for a in (407,620):block(d,124,a,474,3,'#c9ae88')
         if k=='pencils':
             for j,col in enumerate((VERM,TEAL)):
-                v=go(u,.06+j*.20,.42+j*.20)
+                v=go(u,.03+j*.14,.31+j*.14)
                 pencil(d,144+18*j,474+86*j-700*(1-v),412-15*j,-4-13*j,29,col)
         else:
             # A single eraser slides across the empty tin.
@@ -198,8 +199,8 @@ def paint(im,shot,t,u):
             place(im,401,855,1.53,'mom',t,'wave','happy',True,a=go(u,0,.41) if k=='gloves' else .05)
             if k=='gloves':
                 for j in range(2):
-                    x=480+18*j+3*sin(t*5)
-                    y=672+12*j
+                    x=455+12*j+3*sin(t*5)
+                    y=687+12*j
                     block(d,x,y,36,61,'#e7ae52',12)
                     for q in range(4):block(d,x+q*9,y+46,8,20+6*(q%2),'#e7ae52',4)
         w=420*(1-go(u,.05,.68)) if k=='close_door' else 241*go(u,.08,.84) if k=='ajar' else 241.
@@ -257,14 +258,21 @@ def paint(im,shot,t,u):
                 r=(v-.4)*93
                 d.ellipse((x-r,y-r*.17,x+r,y+r*.17),outline='#d5e1cf',width=2)
     elif k=='pat':
-        chair(im,504,810,1.64)
-        place(im,281,840,1.51,'me',t,'give','happy',a=go(u,.04,.33),voice=0)
-        desk(im,181,866,1.13,'paper')
+        chair(im,489,810,1.30)
+        pat=go(u,.08,.30)-.21*go(u,.34,.46)+.21*go(u,.47,.55)-.19*go(u,.57,.69)+.19*go(u,.69,.77)
+        place(im,295,828,1.60,'me',t,'give','happy',a=pat,voice=0)
+        desk(im,192,872,1.36,'paper')
+        for i in (-1,1):
+            x=207 if i==1 else 129
+            block(d,x,697,78,37,'#b98562',2)
+            block(d,x,693,77,37,PAPER,2)
+            for r in range(3):block(d,x+8,701+8*r,58-5*r,2,'#7c9597')
+        block(d,204,695,3,34,'#d0ac83',1)
         for i in range(3):
-            f=(t*1.55)%1
-            x=448+39*i
-            y=620-58*f
-            if f<.7:d.line([(x,y),(x+10*(i-1),y-22)],'#edbf54',6)
+            f=((u-.30)/.23)%1
+            x=441+31*i
+            y=574-49*f
+            if .28<u<.91 and f<.65:d.line([(x,y),(x+10*(i-1),y-22)],'#edbf54',6)
     elif k=='late_clock':
         block(d,102,277,516,524,'#dbbb91',12)
         capclock(d,360,533,224,t,4,15)
@@ -285,13 +293,25 @@ def paint(im,shot,t,u):
             r=37+2*j%7
             d.line([(x+2*j,y-6),(x+3*j,y+6),(x+5*j,y+7+r*headmask)],'#e6d8b4' if j%2 else '#c3ac8a',5)
         block(d,x-16,y-10,32,14,'#b7543c',5)
-        g=go(u,.07,.34)*(1-go(u,.68,.87))
-        d.line([(-41,623),(x-91,544+88*(1-g)),(x+38,498+72*(1-g))],'#689591',58,joint='curve')
-        dot(d,x+38,496+72*(1-g),24,SKIN,17)
-        g=go(u,.31,.71)
-        hx=x+19+305*(1-g)
-        d.line([(761,771),(hx+83,636-7*g),(hx+5,608-12*g)],'#e1a844',49,joint='curve')
-        dot(d,hx,608-12*g,25,SKIN,19)
+        # The large hand lifts the shaft and releases it after the child grips it.
+        release=go(u,.74,.96)
+        ax=x+39-495*release
+        ay=y-204+82*release
+        d.line([(-72,601),(ax-121,ay+82),(ax-22,ay+8)],'#467a77',68,joint='curve')
+        d.line([(ax-57,ay+29),(ax-28,ay+8)],'#87ada0',64)
+        dot(d,ax-13,ay,33,'#efb284',24)
+        for j in range(3):
+            block(d,ax-6,ay-24+16*j,26,14,'#e49b71',7)
+            block(d,ax-6,ay-25+16*j,25,12,'#f0b383',6)
+        grasp=go(u,.34,.68)
+        hx=x+18+360*(1-grasp)
+        hy=y-90+110*(1-grasp)
+        d.line([(777,764),(hx+106,hy+47),(hx+20,hy+7)],'#d7972c',55,joint='curve')
+        d.line([(hx+54,hy+24),(hx+37,hy+16)],'#ffe39e',52)
+        dot(d,hx+8,hy,27,SKIN,19)
+        for j in range(3):
+            block(d,hx-16,hy-19+13*j,21,11,'#d78f62',5)
+            block(d,hx-15,hy-20+13*j,20,10,'#f5b689',5)
     elif k=='two_rows':
         im.paste(background('class','evening',title='家长会',clock=(16,18)))
         for x in (192,492):

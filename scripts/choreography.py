@@ -80,7 +80,7 @@ _TRADES = {
     '要他每天交一块钱': 'boy:fat:money',
     '妈妈给我买了一把伞': 'mom:me:folded',
 }
-_ADULTS = {'mom', 'teacher', 'cook', 'guard', 'principal', 'dad', 'gran', 'uncle', 'nan'}
+_ADULTS = {'mom', 'teacher', 'cook', 'guard', 'principal', 'dad', 'gran', 'uncle', 'nan', 'aunt'}
 
 
 @lru_cache(maxsize=512)

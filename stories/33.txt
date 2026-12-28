@@ -1,5 +1,5 @@
 家长席
-家长会上，/我妈离我只有一堵墙。|class|cut=divide cam=still fx=bell
+家长会上，/我妈离我只有一堵墙。|class|cut=divide cam=still fx=bell title=家长会 clock=14:03
 可我得坐在她的位置上，/替她开会。|class|cut=alone cam=push
 我们学校有个规定，/开家长会的时候，|hall me.stand girl.talk.happy boy.walk pink.stand.shy|title=家长会 cam=wide
 大人进教室，/孩子在走廊上等。|hall|cut=entry cam=still
@@ -26,9 +26,9 @@
 水洒了一地。|hall|cut=spill cam=still fx=drop gap=0.33
 散会了。家长们领着孩子，/一个个走了。|crossing dad.walk boy.walk.happy gran.walk girl.walk|cam=wide time=evening
 妈妈终于到了。|class mom.walk.worry me.stand.happy|time=evening title=家长会 clock=16:15 focus=mom
-我把笔记本摊开，/拍了拍旁边的小凳子。|class|cut=pat cam=still time=evening
-妈，你坐，我讲给你听。|class me.talk.happy|time=evening cam=close
+我把笔记本摊开，/拍了拍旁边的小凳子。|class|cut=pat cam=still time=evening title=家长会 clock=16:15
+妈，你坐，我讲给你听。|class me.talk.happy|time=evening cam=close title=家长会 clock=16:15
 她抬头看了看走廊上的钟，|hall|cut=late_clock cam=still time=evening fx=tick
-从桶里抽了把小拖把，/递给我。|class|cut=small_mop time=evening cam=still
-她说，你念吧，/妈妈听着呢。|class mom.talk.happy|cam=close time=evening gap=0.45
+从桶里抽了把小拖把，/递给我。|class|cut=small_mop time=evening cam=still title=家长会 clock=16:15
+她说，你念吧，/妈妈听着呢。|class mom.talk.happy|cam=close time=evening gap=0.45 title=家长会 clock=16:15
 咱俩，/一人拖*一排*。|class|cut=two_rows cam=pull time=evening gap=1.32
