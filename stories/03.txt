@@ -27,7 +27,7 @@
 我坐到了最后一排。|room sit me.sit.surprise|side=reverse order=brown,me,pink,mint,fat,violet,girl,boy,red focus=me label=我 cam=pull
 我才发现，/那盏灯真的坏了。|seat me.sit.sad|side=dim desk=paper cam=close
 黑板也真的反光。|class teacher.point|side=dim title=数学课
-前面的同学一坐直，/我就什么也看不见了。|room write me.sit.sad fat.sit|side=dim order=brown,me,pink,mint,fat,violet,girl,boy,red desk=paper focus=me
+前面的同学一坐直，/小数点就被挡住了。|room write me.sit.sad fat.sit|side=dim order=brown,me,pink,mint,fat,violet,girl,boy,red desk=paper focus=me
 我把三点九，/抄成了*三十九*。|note ３９＋０．１|kind=list fx=page gap=0.35
 一个月后，/阿远考了第六名。|class boy.hold.happy.paper|side=reverse title=月考成绩 fx=ding
 我考了*第二十三名*。|note 第四次月考~第二十三名|kind=exam fx=page

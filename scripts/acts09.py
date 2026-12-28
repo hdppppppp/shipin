@@ -1060,9 +1060,10 @@ def _reader(im,k,t,u):
     if k in ('reading','delighted','listen','laugh','why_sea','nestle'):
         d=_home(im,t,True)
         _grandfather(d,487,399,t,k in ('laugh','why_sea'),k=='laugh')
-        child_x=224+(101*ease(u,.12,.81) if k=='nestle' else 0)
+        scoot=(ease(u,.13,.41)+ease(u,.49,.79)) if k=='nestle' else 0
+        child_x=224+49*scoot
         child_pose='talk' if k=='delighted' else 'read' if k in ('reading','listen') else 'sit'
-        person(im,child_x,725,'me',1.22,child_pose,
+        person(im,child_x,725-8*sin(pi*scoot)**2,'me',1.22,child_pose,
                'happy' if k in ('reading','delighted','listen') else 'right',
                t*1.91 if child_pose=='talk' else t*.42,t=t,seated=True,
                prop='book' if child_pose=='read' else None,gaze=.77 if child_pose!='read' else .13)

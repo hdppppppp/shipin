@@ -166,7 +166,7 @@ def board(im,k,t,u):
     for i,num in enumerate([12,18,26][:n]):
         y=472+i*102
         label(d,156,y,'第'+'一二三'[i]+'次',36,PAPER)
-        q=1 if i<n-1 or k=='pause_board' else ease(u,.02,.60)
+        q=1 if i<n-1 or k=='pause_board' else ease(u,.02,.33 if k=='count_two' else .60)
         d.rectangle((239,y-12,239+num*10*q,y+12),GOLD if i==2 else '#9cd8bc')
         label(d,573,y,str(round(num*q))+' 票',42,GOLD if i==2 else PAPER)
     for yy in range(419,740,16):d.line((449,yy,449,yy+8),'#f9d297',3)
@@ -174,7 +174,7 @@ def board(im,k,t,u):
         # A chalk mark shows the shortfall, then the margin over twenty.
         a=239+num*10
         b=449
-        finish=ease(u,.57,.94)
+        finish=ease(u,.33,.72) if k=='count_two' else ease(u,.57,.94)
         x=a+(b-a)*finish
         if finish>0:
             colour=GOLD if n==3 else '#f8cc95'
@@ -435,7 +435,7 @@ def comic(d,x,y,s,c,turn=0):
             d.line([p(i*11,20+6*j),p(i*37,15+6*j)],PAPER,max(1,round(2*s)))
     if 0<turn<1:
         a=51*cos(pi*turn)
-        d.polygon([p(0,-26),p(a,-37-35*sin(pi*turn)),p(a,24),p(0,34)],'#ffe8af')
+        d.polygon([p(0,-26),p(a,-37-13*sin(pi*turn)),p(a,24),p(0,34)],'#ffe8af')
 
 
 def reader(im,x,y,who,t,u,c,gaze=0,flip=False):

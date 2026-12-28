@@ -395,7 +395,7 @@ def desk_conversation(im,k,t,u,voice):
         # Cut in on the answer, leaving space in the direction of his gaze.
         x,y,s=397,879,2.40
         down=ease(u,.58,.99)
-        h=-128-7*down+2.2*sin(3*t)
+        h=-119-4*down+2.2*sin(3*t)
         palms=pose(im,x,y,'fat',s,t,eyes=-.95+.68*down,lookdown=down,
                    jaw=voice,bend=-3+3*down,tilt=4*sin(pi*ease(u,.14,.76)),
                    hands={i:(i*35,h) for i in (-1,1)})
@@ -404,11 +404,15 @@ def desk_conversation(im,k,t,u,voice):
         return
     if k in ('offer','plead','shake'):
         q=ease(u,.1,.85) if k=='offer' else 1
-        hand=(47+42*q,-100-40*q-12*sin(pi*q)+2*sin(3*t))
+        hand=(51+34*q,-95-42*q-13*sin(pi*q)+1.7*sin(3*t))
         palms=pose(im,190,862,'me',1.75,t,mood='worry',eyes=.93,
                    hands={1:hand},bend=5*q,jaw=voice if k=='plead' else 0)
         px,py=palms[1]
-        cloth(d,px+8,py+15,1.08,True)
+        # Pin the left folded corner to the thumb. The fabric hangs
+        # to the right of the wrist, with a delayed swing at the hem.
+        sway=6*sin(pi*ease(u,.23,.98)) if k=='offer' else 0
+        cloth(d,px+30+sway,py+17,.91,True)
+        d.line((px+11,py+5,px+17+sway,py+42),'#23685d',4)
         grip(d,px,py,1.75,'me',1)
         turn=sin(4*pi*ease(u,.02,.94)) if k=='shake' else 0
         pose(im,525,860,'fat',1.70,t,eyes=-.6+turn*.58,mood='neutral',

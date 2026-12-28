@@ -26,6 +26,6 @@
 这老头儿大老远地跑到海边，/到底想干什么呀？|class|cut=why_sea time=night cam=still gap=0.5
 我把书从头翻了一遍。|class|cut=seek time=night cam=still fx=page
 翻到中间，有两页纸，/一道红圈也没有。|class|cut=unread time=night cam=still gap=0.46
-我往爷爷身边挪了挪。|class|cut=nestle time=night cam=still
-爷爷，你等我一下。|class|cut=quiet_sea time=night cam=still gap=0.38
+我往爷爷身边又靠近了一点。|class|cut=nestle time=night cam=still gap=0.42
+爷爷，你先等我一下，好吗？|class|cut=quiet_sea time=night cam=still gap=0.38
 这两页，我*还没看过*。|class|cut=two_pages time=night cam=pull gap=0.8
