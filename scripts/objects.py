@@ -467,16 +467,26 @@ def _handwrite(im, signature, t):
     l = round(x - OX)
     if i:
         im.alpha_composite(ink.crop((0, 0, l, H)), (OX, OY))
+    # Reserve time for the return arc between strokes. The tip travels
+    # back across the character while the visible ink stays put.
+    def smooth(v):
+        v=max(0,min(1,v))
+        return v*v*(3-2*v)
+    split=.5
+    span=.34
     # Reveal an upper stroke group, then a lower group.
     for part in range(2):
-        fill = min(1.0, max(0.0, f*2-part))
+        fill = smooth((f-split*part)/span)
         right = round(x + fill * size - OX)
         a = round(y - OY) + (-size if part == 0 else 0)
         b = round(y - OY) + (0 if part == 0 else size)
         if l < right:
             im.alpha_composite(ink.crop((l, a, right, b)), (l+OX, a+OY))
-    tipx = x + (f*2 % 1)*size
-    tipy = y + (-0.22 if f < 0.5 else 0.22)*size + 5*sin(tau*4*f)
+    part=int(f>=split)
+    k=f-part*split
+    lift=smooth((k-span)/(split-span))
+    tipx=x+size*(smooth(k/span)-(1-part)*lift)
+    tipy=y+size*((2*part-1)*(.22-.44*lift)-.18*sin(pi*lift))+4*sin(tau*4*f)
     pen = Image.new("RGBA", (137, 153))
     d = ImageDraw.Draw(pen)
     d.polygon([(5, 5), (42, 27), (128, 136), (111, 150), (23, 48)], "#4e36214a")

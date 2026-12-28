@@ -98,7 +98,7 @@ def _torso(who,s,clock,mood,sides,waist):
     unit=s*(1.22 if who in _GROWN else 1.)
     x,y=round(unit*96),round(unit*283)
     piece=Image.new('RGBA',(2*x,y+round(12*unit)))
-    person(piece,x,y,who,s,'stand',mood,t=clock/18)
+    person(piece,x,y,who,s,'stand',mood,t=clock)
     d=ImageDraw.Draw(piece)
     for i in sides:
         lo=0 if i<0 else x+31*unit
@@ -109,7 +109,7 @@ def _torso(who,s,clock,mood,sides,waist):
 
 
 def _body(im,x,y,who,s,t,mood='neutral',sides=(-1,1),waist=False):
-    art,a,b=_torso(who,round(s,3),round(t*18),mood,sides,waist)
+    art,a,b=_torso(who,s,t,mood,sides,waist)
     im.alpha_composite(art,(round(x)-a,round(y)-b))
 
 

@@ -646,6 +646,6 @@ def background(place='class',time='day',side='normal',title='我们班',clock=(1
         raise ValueError("Unknown school lighting: "+str(time))
     if place!='class':side,clock='normal',(10,10)
     if place=='wood':time,title='day',''
-    if place=='park' or place in ANIMATED:phase=round(fan_phase*8)%8/8
-    else:phase=round(fan_phase*24)%8/24 if side in ('fan','twofans') else 0
+    if place=='park' or place in ANIMATED:phase=fan_phase%1
+    else:phase=fan_phase%(1/3) if side in ('fan','twofans') else 0
     return _scene(place,time,side,str(title),tuple(clock),phase).copy()

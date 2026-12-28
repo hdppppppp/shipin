@@ -107,6 +107,38 @@ def _cue(shot):
     return _identify(shot['text'])
 
 
+def travel_pose(shot,who,j,pose,u):
+    """How far the head has turned away, and how much weight is on the gait."""
+    key,trade=_cue(shot)
+    turn=None
+    weight=1.
+    if key=='turn_back':
+        turn=1-_ease(u,.32,.61)
+        weight=_ease(u,.73,.80)
+    elif key=='notice' and j!=1:
+        turn=1-_ease(u,.46,.74)
+    elif key=='hide' and who=='girl':
+        turn=_ease(u,.29,.60)
+    elif key=='leave':
+        turn=1-_ease(u,.08,.36)
+        weight=_ease(u,.24,.34)
+    elif key=='turn' and j:
+        turn=_ease(u,.74,.99)
+        weight=1-_ease(u,.77,.91)
+    elif key in ('office','approach'):
+        end=.68 if key=='office' else .8
+        turn=_ease(u,end-.14,end+.12)
+        weight=1-_ease(u,end-.14,end)
+    elif key in ('mother','door','guard','stop','surround'):
+        end={'mother':.43,'door':.45,'guard':.46,'stop':.22,'surround':.35}[key]
+        weight=1-_ease(u,end-.13,end)
+    elif key=='exit':
+        weight=_ease(u,.32,.45)
+    elif key=='move_left' and who=='girl':
+        weight=_ease(u,.21,.34)*(1-_ease(u,.69,.83))
+    return turn,weight
+
+
 def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
     """Move the entire figure first; the camera follows this returned anchor."""
     key, trade = _cue(shot)
@@ -330,6 +362,7 @@ def blocking(shot, j, who, x, y, s, pose, mood, flip, badge, prop, phase, t, u):
         if u<.22:
             pose,mood='walk','sad'
     elif key == 'turn_back':
+        flip = True
         if u < .48:
             pose = 'back'
         if u > .73:
@@ -397,13 +430,13 @@ def acting(shot,who,j,t,u,pose):
         elif key=='trained':
             action = 1
         elif key=='chorus':
-            action = _ramp(u,.08,.29)
+            action = _ramp(u,.055+.033*((j*5)%4),.33+.033*((j*5)%4))
         elif key=='protest':
             action = _ramp(u,.12,.42)
         elif key=='veto':
             action = _ramp(u,.29,.51)
         elif shot['place']=='room':
-            action = _ramp(u,.045*(j%3)+.087*(j//3),.24+.045*(j%3)+.087*(j//3))
+            action = _ramp(u,.045*(j%3)+.087*(j//3),.34+.045*(j%3)+.087*(j//3))
     elif key in ('look_left','look_right','peek'):
         gaze = (-1 if key=='look_left' or j else 1)*_ease(u,.22,.48)
         if u > .77:
@@ -413,7 +446,14 @@ def acting(shot,who,j,t,u,pose):
     elif key in ('watch','calendar'):
         gaze = .95*(1-_ease(u,.72,.91))
     elif key == 'guard':
-        action = _ramp(u,.46,.63)
+        action = _ramp(u,.46,.67)
+    elif key == 'mother' and who=='mom':
+        action = _ramp(u,.43,.68)
+        gaze = .63+.27*_ease(u,.30,.52)
+    elif key == 'turn_back':
+        gaze = -.74*_ease(u,.34,.52)
+    elif key == 'door':
+        gaze = -.63+.91*_ease(u,.35,.58)
     elif key in ('point','example','promise'):
         action = _ramp(u,.1,.6)
     elif key == 'slam':

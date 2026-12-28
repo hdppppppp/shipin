@@ -8,17 +8,19 @@ from story import parse
 from cinema import frame
 from sound import build
 
-FPS=30
+FPS=60
 FFMPEG=get_ffmpeg_exe()
 ROOT=Path('build')
 def run(args):
     return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
 
-def check(path,expected,episode,shots):
+def check(path,expected,episode,shots,motion):
     with av.open(str(path)) as mp4:
         video,audio=mp4.streams.video[0],mp4.streams.audio[0]
         if (video.width,video.height,video.codec_context.name,audio.codec_context.name,video.average_rate)!=(1080,1920,'h264','aac',FPS):
             raise ValueError('Unexpected media format')
+        if video.frames != round(expected*FPS):
+            raise ValueError('Video frame count changed in the encoder')
         for s in (video,audio):
             if abs(float(s.duration*s.time_base)-expected)>.09:raise ValueError('Timeline mismatch')
     stats=run([FFMPEG,'-nostdin','-hide_banner','-v','info','-i',str(path),'-af','volumedetect','-vn','-f','null','-'])
@@ -27,7 +29,7 @@ def check(path,expected,episode,shots):
     subprocess.run([FFMPEG,'-nostdin','-xerror','-v','error','-i',str(path),'-f','null','-'],check=True)
     with path.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
     result=dict(file=path.name,seconds=round(expected,2),volume=level,sha256=sha,bytes=path.stat().st_size,fps=FPS,speaker=os.getenv('SPEAKER'))
-    result.update(shots=len(shots), opening=shots[0]['text'],
+    result.update(motion=motion,shots=len(shots), opening=shots[0]['text'],
                   story_sha256=hashlib.sha256(Path('stories',episode+'.txt').read_text('utf-8-sig').encode()).hexdigest(),
                   revision=os.getenv('GITHUB_SHA'))
     print('VERIFIED',json.dumps(result,ensure_ascii=False),flush=True)
@@ -37,8 +39,6 @@ def check(path,expected,episode,shots):
             print(f"**{path.name}** · {expected:.1f} 秒 · 1080×1920 · {FPS} fps · H.264 / AAC · {level} dBFS\n\nSHA-256 `{sha}`",file=f)
 
 def main(episode,mode):
-    global FPS
-    FPS=60 if int(episode)>=41 else 30
     title,shots=parse('stories/'+episode+'.txt')
     out=ROOT/'final'/(episode+' '+title+'.mp4')
     song=ROOT/'mix.wav'
@@ -61,8 +61,8 @@ def main(episode,mode):
             if i==len(shots)-1:
                 mark=min(timing['frames']-1,timing['end']+round(.48*FPS))
             print(f'{i+1:02}  {timing["frames"]:3}  {shot["text"]}')
-            previous=None
-            duplicates=held=longest=0
+            prev=None
+            repeats=run_length=longest=0
             for k in range(timing['frames']) if proc else [mark]:
                 rgb=frame(episode,title,i,shot,timing,k,FPS,i==len(shots)-1)
                 if k==mark:
@@ -70,17 +70,18 @@ def main(episode,mode):
                 if i==0 and k==mark:
                     rgb.resize((360,640),Image.Resampling.LANCZOS).save(ROOT/'check'/'opening.jpg',quality=92)
                 if proc:
-                    pixels=rgb.tobytes()
-                    if pixels==previous:
-                        duplicates+=1
-                        held+=1
-                        longest=max(longest,held)
+                    # Compare native exposures above the subtitles, within each shot.
+                    crop=rgb.crop((48,128,672,900)).tobytes()
+                    if prev==crop:
+                        repeats+=1
+                        run_length+=1
+                        longest=max(longest,run_length)
                     else:
-                        held=0
-                    previous=pixels
-                    proc.stdin.write(pixels)
+                        run_length=0
+                    prev=crop
+                    proc.stdin.write(rgb.tobytes())
             if proc:
-                motion.append(dict(shot=i+1,frames=timing['frames'],duplicates=duplicates,longest=longest))
+                motion.append(dict(shot=i+1,frames=timing['frames'],duplicates=repeats,longest=longest))
     finally:
         if proc:
             proc.stdin.close()
@@ -89,6 +90,6 @@ def main(episode,mode):
     if proc:
         if rc:raise RuntimeError(f'Encoder exited with status {rc}')
         (ROOT/'check'/'motion.json').write_text(json.dumps(motion),encoding='utf8')
-        check(out,count/FPS,episode,shots)
+        check(out,count/FPS,episode,shots,motion)
 
 if __name__=='__main__':main(*sys.argv[1:])

@@ -22,7 +22,7 @@ flip=True mirrors the whole figure (default points to the right).
 Moods: neutral, happy, sad, angry, shy, surprise, shut, left, right, worry.
 """
 from functools import lru_cache
-from math import cos, sin, pi, hypot
+from math import cos, sin, pi, hypot, floor, ceil
 from PIL import Image, ImageDraw, ImageFilter
 
 TAU = 2*pi
@@ -68,7 +68,9 @@ def _bezier(a, b, c, steps=12):
 class _Cut:
     """A local coordinate system, with a high-resolution working surface."""
     def __init__(self, half, height, scale):
-        self.k = 2 if scale < 1.15 else (3 if scale < 2.0 else 4)
+        self.k = 3 if scale < 1.15 else (4 if scale < 2.0 else 5)
+        self.width_factor=1.
+        self.mirror=None
         self.im = Image.new('RGBA', (2*half*self.k, (height+12)*self.k))
         self.d = ImageDraw.Draw(self.im)
         self.half, self.height, self.scale = half, height, scale
@@ -86,14 +88,17 @@ class _Cut:
 
     def pt(self, x, y):
         x,y=x+self.ox,y+self.oy
-        return (round((self.half+self.tx+self.c*x-self.sn*y)*self.k),
+        xx=(self.tx+self.c*x-self.sn*y)*self.width_factor
+        if self.mirror is not None:
+            xx=2*self.mirror-xx
+        return (round((self.half+xx)*self.k),
                 round((self.height+self.ty+self.sn*x+self.c*y)*self.k))
 
     def poly(self, points, col):
         self.d.polygon([self.pt(x,y) for x,y in points], col)
 
     def rect(self, x, y, right, bottom, col, radius=0):
-        if self.sn:
+        if self.sn or self.mirror is not None:
             r=min(radius*.66,(right-x)*.48,(bottom-y)*.48)
             if r>0:
                 self.poly([(x+r,y),(right-r,y),(right,y+r),(right,bottom-r),
@@ -110,7 +115,7 @@ class _Cut:
     def dot(self, x, y, r, col, ry=None):
         ry = ry if ry is not None else r
         cx,cy=self.pt(x,y)
-        rx,ry=round(r*self.k),round(ry*self.k)
+        rx,ry=round(r*self.k*self.width_factor),round(ry*self.k)
         self.d.ellipse((cx-rx,cy-ry,cx+rx,cy+ry),col)
 
     def line(self, points, col, width, caps=False):
@@ -119,17 +124,26 @@ class _Cut:
             for x,y in (points[0], points[-1]):
                 self.dot(x,y,width/2,col)
 
-    def finish(self, flip=False):
-        # Trim before downsampling to bound cost when composing entire classrooms.
-        bounds = self.im.getbbox()
-        k = self.k
-        x0,y0 = max(0, bounds[0]//k-6), max(0,bounds[1]//k-6)
-        x1,y1 = min(self.im.width//k,bounds[2]//k+9),min(self.im.height//k,bounds[3]//k+10)
-        art = self.im.crop((x0*k,y0*k,x1*k,y1*k))
-        z = self.scale
-        size = (max(1, round((x1-x0)*z)), max(1, round((y1-y0)*z)))
-        art = art.resize(size, Image.Resampling.LANCZOS, reducing_gap=2.0)
-        anchor = (round((self.half-x0)*z),round((self.height-y0)*z))
+    def finish(self, flip=False, sub=(0.,0.)):
+        # Lock the raster grid to the feet. A moving hand changes the bounding
+        # box, never the effective scale or the sampling phase of the face.
+        k,z=self.k,self.scale
+        fx,fy=sub
+        if flip:fx=-fx
+        left,top,right,bottom=self.im.getbbox()
+        ox,oy=self.half*k,self.height*k
+        x0=floor((left-ox)*z/k+fx)-5
+        y0=floor((top-oy)*z/k+fy)-5
+        x1=ceil((right-ox)*z/k+fx)+ceil(7*z)
+        y1=ceil((bottom-oy)*z/k+fy)+ceil(9*z)
+        size=(x1-x0,y1-y0)
+        x=ox+(x0-fx)*k/z
+        y=oy+(y0-fy)*k/z
+        ix,iy=floor(x),floor(y)
+        endx,endy=x+size[0]*k/z,y+size[1]*k/z
+        art=self.im.crop((ix,iy,ceil(endx)+1,ceil(endy)+1))
+        art=art.resize(size,Image.Resampling.BICUBIC,box=(x-ix,y-iy,endx-ix,endy-iy))
+        anchor=(-x0,-y0)
         if flip:
             art = art.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             anchor = (size[0]-anchor[0],anchor[1])
@@ -266,7 +280,7 @@ def _object(p, prop, x, y):
 
 def _swept_hair(p,hair,pose,ph):
     """Large asymmetric overlapping curls and a smaller curl at the part."""
-    lift = (1.3*sin(ph)) if pose in ('run','walk','wave') else 0
+    lift = (3.2 if pose=='run' else 1.8)*sin(2*ph-1.3) if pose in ('run','walk','wave','umbrella','raincoat') else .6*sin(ph-.7)
     dark = _tone(hair,-6)
     p.dot(-1,-232,43,dark,21)
     for x,y,r,ry in [(-37,-224,9,16),(-30,-239,15,15),
@@ -286,7 +300,7 @@ def _swept_hair(p,hair,pose,ph):
            _bezier((40,-224),(28,-214),(17,-240)),hair)
 
 
-def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down):
+def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down,turn=0):
     """Hair and face are offset as one head by the caller."""
     if cut in ('bob','teacher'):
         if pose=='back':
@@ -297,14 +311,15 @@ def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down):
                 p.poly([(30*side,-215),(45*side,-221),(45*side,-155),
                         (32*side,-159),(30*side,-187)],hair)
     if cut == 'braids':
+        trail=(5.6 if pose=='run' else 3.5 if pose in ('walk','wave') else 1.5)*sin(ph-1.08)
         for side in (-1,1):
             for j in range(3):
-                p.dot(side*(39+3*j),-190+j*14,12-j,hair)
+                p.dot(side*(39+3*j)+trail*j*.5,-190+j*14+side*trail*j*.18,12-j,hair)
             ribbon = '#d9563e' if person=='girl' else '#f4c65f'
             for d in (-1,1):
-                x=side*45
+                x=side*45+trail*.6
                 p.poly([(x,-174),(x+d*12,-180),(x+d*12,-167)],ribbon)
-            p.dot(side*45,-174,4,'#f9c76a')
+            p.dot(side*45+trail*.6,-174,4,'#f9c76a')
     if cut == 'teacher':
         p.dot(25,-247,19,hair)
         p.line([(19,-239),(41,-257)],'#bb684c',4,True)
@@ -372,7 +387,10 @@ def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down):
         mood='sad'
     if pose == 'sleep':
         mood='shut'
-    sh = 5.8*look
+    # The visible cheek narrows as the head turns. Hair travels around
+    # the skull, covering the far eye before the near eye.
+    profile=_ease(turn/.83)
+    sh = 5.8*look*(1-profile)+29*profile
     lower = min(4.1,3.1*down+(1 if mood=='shy' else 0))
     # Frames of the glasses follow the head. The pupils can still dart inside.
     p.ox+=sh*.55
@@ -388,9 +406,9 @@ def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down):
         p.line([(-3,-209),(3,-209)],'#644139',2.7)
     p.ox-=sh*.55
     for i in (-1,1):
-        x = i*15+sh
+        x = i*15*(1-.56*profile)+sh
         y = -208+lower
-        p.dot(i*25,-196,6, '#e68e75' if mood in ('shy','happy') else _tone(skin,-15), 2.6)
+        p.dot(i*25*(1-.38*profile)+profile*10,-196,6, '#e68e75' if mood in ('shy','happy') else _tone(skin,-15), 2.6)
         if person=='me':
             for dx,dy in [(19,-198),(24,-195),(29,-199)]:
                 p.dot(i*dx,dy,1.5,'#b7664c')
@@ -406,7 +424,7 @@ def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down):
             p.line([(x-i*4,y-9+d*3),(x+i*5,y-9-d*2)],hair,2.8,True)
         if pose=='cry':
             p.dot(x,y+6+((ph/TAU+i*.24)%1)*21,3.1,'#9ac5d7',6)
-    mouth=sh*.7
+    mouth=sh*(.7+.27*profile)
     if jaw>.05:
         width=(6.5 if mood!='surprise' else 4.5)+2*cos(ph*2)*jaw
         p.dot(mouth,-189+jaw,width,INK,1.5+5.9*jaw)
@@ -422,6 +440,13 @@ def _face(p,person,skin,hair,cut,mood,pose,ph,look,blink,jaw,down):
         p.dot(mouth,-189,4.5,INK,6)
     else:
         p.line([(mouth-7,-189),(mouth+7,-189)],INK,3.8)
+
+
+    if turn>0:
+        # Trace both edges along the head ellipse, including the hairline.
+        sweep=2*_ease((turn-.04)/.91)-1
+        edge=[(42*sweep*cos(a*pi/32),-212+42*sin(a*pi/32)) for a in range(-16,17)]
+        p.poly(edge+[(-42*cos(a*pi/32),-212+42*sin(a*pi/32)) for a in range(16,-17,-1)],hair)
 
 
 def _umbrella(p,bob):
@@ -464,15 +489,15 @@ def _hand(p,x,y,skin):
     p.dot(x+(7 if x<0 else -7),y-5,4.5,skin)
 
 
-def _dungarees(p,back):
+def _dungarees(p,back,turn=0.):
     # Cotton knit below an indigo bib, with brass buttons and a stitched pocket.
     for y in (-157,-142,-127,-112):
         p.rect(-35,y,33,y+5,'#ffe3a0')
     p.rect(-36,-107,36,-84,'#263955',6)
     p.rect(-36,-110,36,-89,'#324a67',4)
     for i in (-1,1):
-        p.line([(i*22,-174),(i*(-17 if back else 18),-135)],'#293e59',11)
-        p.line([(i*21,-172),(i*(-17 if back else 17),-135)],'#455c74',3)
+        p.line([(i*22,-174),(i*(18-35*turn),-135)],'#293e59',11)
+        p.line([(i*21,-172),(i*(17-34*turn),-135)],'#455c74',3)
     p.rect(-25,-146,25,-104,'#304964',4)
     p.line([(-23,-142),(23,-142)],'#526983',2)
     p.rect(-35,-106,35,-100,'#253b53')
@@ -487,7 +512,7 @@ def _dungarees(p,back):
     p.rect(4,-132,10,-126,'#bd573e')
 
 
-def _uniform(p,who,top,pose):
+def _uniform(p,who,top,pose,turn=0.):
     if pose=='raincoat':
         p.line([(0,-164),(0,-62)],'#c78620',2)
         for yb in range(-145,-65,24):
@@ -497,7 +522,7 @@ def _uniform(p,who,top,pose):
             p.line([(i*15,-105),(i*30,-110)],'#bb801c',4,True)
         return
     if who=='me':
-        _dungarees(p,pose=='back')
+        _dungarees(p,pose=='back',turn)
         return
     if pose=='back':
         return
@@ -595,33 +620,44 @@ def _mix(a,b,t):
     return (a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
 
 
-def _steps(p,who,ph,walking,run,dx,dy):
-    """Alternating ground contact and swing, plus a short airborne run phase."""
+def _foot(cycle,run,stride):
+    """Displacement relative to the pelvis, lift and shoe rotation.
+
+    During stance the heel cancels the travelled distance. During swing the
+    cubic return hits the next mark at matching velocity without a skid.
+    """
+    contact=.38 if run else .54
+    q=(cycle-contact)/(1-contact)
+    bend=_ease(q)
+    arc=sin(pi*max(0,q))
+    progress=contact*.5-cycle+bend
+    lift=(28 if run else 14)*arc**1.65
+    pitch=(23 if run else 15)*sin(2*pi*max(0,q))*arc
+    return stride[0]*progress,stride[1]*progress,lift,pitch
+
+
+def _steps(p,who,ph,walking,run,dx,dy,stride=(43.,0.),weight=1.):
     for i in (-1,1):
         offset=16 if who=='fat' else 13
-        stride=(ph/TAU+(.5 if i>0 else 0))%1
-        stance=.39 if run else .55
-        swing=max(0,(stride-stance)/(1-stance))
-        lift=(30 if run else 16)*sin(pi*swing)**1.45 if walking else 0
-        travel=1-2*stride/stance if stride<stance else 2*_ease(swing)-1
-        if not walking:travel=0
+        cycle=(ph/TAU+(.5 if i>0 else 0))%1
+        step,depth,lift,tilt=_foot(cycle,run,stride) if walking else (0.,)*4
+        step,depth,lift,tilt=(v*weight for v in (step,depth,lift,tilt))
+        # Offset the two foot lanes in depth for oblique crossings.
+        if walking:depth+=i*min(5.,abs(stride[0])*.065)*weight
         hip=(i*offset+dx,-91+dy)
-        step=(12 if run else 7)*travel
-        # Slightly oblique foreshortening keeps the feet separated from the front.
-        shoe=(i*(offset+3)+step,-8-lift)
-        knee=(hip[0]+step*.63+lift*.55+i*(3+lift*.12),
-              -48+dy*.5-lift*.68)
+        shoe=(i*(offset+3)+step,-8-lift+depth)
+        knee=(hip[0]+(shoe[0]-hip[0])*.49+lift*.63+i*(2.7+lift*.1),
+              -48+(dy+depth)*.5-lift*.60)
         p.line([hip,knee,shoe],NAVY if i==1 else '#2c3850',21,True)
         p.line([knee,shoe],'#33445d' if i==1 else '#2c394e',19,True)
         p.line([(shoe[0],shoe[1]-13),(shoe[0],shoe[1]-5)],'#f5e6c7',16)
-        tilt=(27 if run else 16)*sin(2*pi*swing) if walking else 0
         p.joint(*shoe,0,-abs(tilt)*.1,tilt)
         p.rect(shoe[0]-11,shoe[1]-4,shoe[0]+13,shoe[1]+7,'#a74231' if who=='me' else '#302832',3)
         p.rect(shoe[0]-11,shoe[1]+5,shoe[0]+13,shoe[1]+7,'#f3dfbb' if who=='me' else '#1f2029')
         p.joint()
 
 
-def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
+def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,pulse,dx,dy,lean,weight,clock):
     """Pose shoulder, elbow, wrist and grasp in sequence, then return the front layers."""
     e,h=_sweep(a),_sweep(a,.12)
     hands=[]
@@ -635,13 +671,16 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
         elbow=(base[0]+i*1.6*b,base[1])
         hand=(rest[0]+i*2.7*b,rest[1]+(0 if seated else 2*sin(ph-.4)))
         if pose in ('run','walk','raincoat','bag','umbrella'):
-            # Opposite arm swings forward with the advancing knee.
+            # Arms oppose the stepping leg. Forearm trails the shoulder,
+            # with the elbow kept flexed through the running backswing.
             running=pose=='run'
-            swing=i*cos(ph+.2)
-            elbow=(sx+i*(14 if running else 8)+(17 if running else 8)*swing,
-                   sy+(22 if running else 28)+8*swing)
-            hand=(elbow[0]+(28 if running else 13)*i*cos(ph-.37),
-                  elbow[1]+(-11 if running else 31)-(29 if running else 10)*swing)
+            swing=i*cos(ph-.18)
+            upper=.16*i+(.67 if running else .39)*swing
+            lower=.12*i+(.97 if running else .48)*i*cos(ph-.56)+(.96 if running else .11)
+            mid=(sx+34*sin(upper),sy+34*cos(upper))
+            tip=(mid[0]+37*sin(lower),mid[1]+37*cos(lower))
+            elbow=_mix(elbow,mid,weight)
+            hand=_mix(hand,tip,weight)
         if pose=='run' and prop=='shelter':
             elbow=(i*66+dx,-205+dy+3*sin(ph+i))
             hand=(i*28+dx+9,-259+dy+3*sin(ph-.4))
@@ -655,11 +694,16 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
             hand=(elbow[0]+length*sin(lower),elbow[1]+length*cos(lower))
         elif pose in ('point','give','reach') and i==1:
             transfer=pose!='point'
-            x,y=(93,-144) if transfer else (101,-163+5*b)
+            x,y=(93,-144) if transfer else (101+2*sin(clock-.6),-163+5*b)
             if transfer:rest=(22+dx,-142+dy)
             elbow=_mix(base,(68,-129 if transfer else -155+2*b),e)
+            if transfer:
+                # Share one endpoint and avoid wrist recoil through a partner.
+                e=_ease(a)
+                h=_ease((a-.065)/.935)
+                elbow=_mix(base,(68,-129),e)
             hand=_mix(rest,(x,y),h)
-            hand=(hand[0]+(0 if transfer else 9)*sin(pi*h),hand[1]-16*sin(pi*h))
+            hand=(hand[0]+(0 if transfer else 9)*sin(pi*h),hand[1]-(11 if transfer else 16)*sin(pi*h))
             if transfer and prop:
                 item=(prop,hand[0],hand[1]-2,0)
         elif pose in ('give','reach') and i==-1:
@@ -678,9 +722,12 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
             elbow=_mix(base,(i*61,-133+dy),e)
             hand=_mix(rest,(i*82,-162+4*b+3*i),h)
         elif pose=='talk' and i==1:
-            emphasis=(.56+.29*b+.09*sin(ph-.7)+.12*jaw)*h
-            elbow=_mix(base,(i*58,-130+dy),e*.85)
-            hand=_mix(rest,(77,-165+8*sin(ph)),emphasis)
+            emphasis=(.38+.18*b+.13*sin(clock*2.35-.7)+.34*pulse)*h
+            elbow=_mix(base,(58+7*pulse,-131+dy-8*pulse),e*.85)
+            hand=_mix(rest,(77+5*sin(clock*2),-159+5*sin(clock*2.35-.8)),emphasis)
+            hand=(hand[0]+7*sin(pi*emphasis),hand[1])
+        elif pose=='talk' and not seated:
+            hand=(hand[0]-2.4*sin(clock-.8),sy+67+3*sin(clock*1.45-.8))
         elif pose=='sleep':
             elbow=_mix(base,(i*45,-136),e)
             hand=_mix(rest,(i*12,-130),h)
@@ -727,13 +774,13 @@ def _act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean):
     return hands,item
 
 
-@lru_cache(maxsize=220)
-def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
+@lru_cache(maxsize=24)
+def _sprite(who,s,pose,mood,ph,flip,badge,prop,clock,a,jaw,gaze,seated,sub,stride,weight,pulse,turn):
     skin,hair,top,cut=CAST.get(who,CAST['boy'])
     if who in ('teacher','guard','mom','principal','cook','dad','gran','uncle','nan','aunt'):s*=1.22
     half=153 if pose in ('umbrella','raise','wave','give','reach') else 135
     p=_Cut(half,369 if pose=='umbrella' else 324,s)
-    ph=TAU*frame
+    p.width_factor=1-.32*sin(pi*turn)**2
     walking=pose in ('walk','run','bag','umbrella','raincoat')
     run=pose=='run'
     w=46 if who=='fat' else 36
@@ -741,11 +788,15 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     e=_sweep(a)
     # Hip weight shifts onto the planted leg. The vertical compression on
     # contact is followed by a lift at toe-off, twice per gait cycle.
-    dx,dy,lean=1.7*b,1.9*cos(clock-.45),1.4*sin(clock-.3)
+    shift=sin(clock*.5-.72)
+    dx,dy,lean=2.2*b+1.05*shift,2.2*cos(clock-.45),1.65*sin(clock-.3)+.74*shift
+    if pose in ('stand','sit','back','read','hold','nod'):
+        lean+=1.15*sin(1.7*clock-.94)
+        dy+=.7*cos(2*clock-.75)
     if walking:
-        dx=-(5.2 if run else 3.8)*sin(ph-.12)
-        dy=(7.7 if run else 3.4)*sin(2*ph-.82)-(4 if run else 0)
-        lean=(6.8 if run else 1.4)+2*sin(ph-.52)
+        dx+=weight*(-(5.5 if run else 4.1)*sin(ph-.12)-dx)
+        dy+=weight*((7.1 if run else 3.6)*cos(2*ph-(1.7 if run else .38))-(4 if run else 0)-dy)
+        lean+=weight*((7.2 if run else 2.5)+2.1*sin(ph-.52)-lean)
     elif pose in ('give','reach','point'):
         lean+=4*e
     elif pose in ('raise','wave','shrug'):
@@ -762,8 +813,8 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
         dy+=15*e
         lean-=7*e
     elif pose=='talk':
-        dy+=1.8*sin(clock*3)+jaw*1.9
-        lean+=2.8*sin(clock*2)
+        dy+=1.4*sin(clock*2.7)+pulse*2.2
+        lean+=1.8*sin(clock*2)+2.4*pulse
     elif pose=='clap':
         dy+=2.2*cos(ph)
         lean+=1.3*sin(ph)
@@ -776,10 +827,10 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
         p.joint(51,-154,dx,dy,1.4*sin(ph-.6))
         _umbrella(p,0)
         p.joint()
-    _steps(p,who,ph,walking,run,dx,dy)
+    _steps(p,who,ph,walking,run,dx,dy,stride,weight)
     p.joint(0,-92,dx,dy,lean)
     if run and prop=='satchel':
-        bounce=round(5*sin(2*ph-1.6))
+        bounce=5*sin(2*ph-1.6)
         p.rect(-56,-164+bounce,38,-76+bounce,'#763921',12)
         p.rect(-54,-163+bounce,-25,-80+bounce,'#bc5733',9)
         p.rect(-55,-129+bounce,-37,-99+bounce,'#ed9d54',5)
@@ -788,15 +839,16 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
         p.rect(-50,-274,50,-164,'#ffd44e',45)
     if who in ('teacher','mom','gran','nan','aunt') or pose=='raincoat':
         skirt={'teacher':'#455765','mom':'#77483e','gran':'#544157','nan':'#574038','aunt':'#563c43'}.get(who,top)
-        p.poly([(-32,-122),(32,-122),(49,-57),(-49,-57)],skirt)
+        hem=-4.4*sin(ph-1.1)*weight if walking else 1.2*sin(clock-1.1)
+        p.poly([(-32,-122),(32,-122),(49+hem,-57),(-49+hem,-57)],skirt)
         if who in ('teacher','mom','gran','nan','aunt'):
             for i in (-1,1):
-                p.poly([(i*17,-96),(i*27,-57),(i*17,-57)],_tone(skirt,-13))
+                p.poly([(i*17,-96),(i*27+hem,-57),(i*17+hem,-57)],_tone(skirt,-13))
     p.rect(-w,-173,w,-85,_tone(top,-19),9)
     p.rect(-w,-175,w-2,-89,top,8)
     p.rect(-w+2,-97,w-3,-92,_tone(top,6))
     p.rect(-13,-184,13,-164,_tone(skin,-17),5)
-    _uniform(p,who,top,pose)
+    _uniform(p,who,top,'back' if turn>=.5 else 'stand' if pose=='back' else pose,turn)
     if run and prop=='satchel':
         for sign in (-1,1):
             p.line([(sign*29,-171),(sign*21,-143),(sign*26,-110)],'#96432b',9)
@@ -807,22 +859,27 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
         p.dot(17,-147,13,'#ffda70')
         p.dot(17,-147,10,'#dd9420')
         _star(p,17,-147,9,'#fff5aa')
-    hands,item=_act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,jaw,dx,dy,lean)
+    hands,item=_act(p,who,w,top,skin,pose,mood,prop,ph,a,seated,b,pulse,dx,dy,lean,weight,clock)
     neckx,necky=p.world(0,-174)
     # Eyes move first. The head follows and settles after the arm has moved.
     dart=_ease((sin(clock*2.0-.4)+.18)*3.7)
     look=gaze if gaze is not None else {'left':-1,'right':1}.get(mood)
     if look is None:
-        if walking:look=.63
+        if walking:look=.63*weight+(dart-.49)*.71*(1-weight)
         elif pose in ('point','give','reach'):look=.85*e
         elif pose in ('write','read'):look=.46*sin(ph-.4)
         else:look=(dart-.49)*.71
     tilt=lean*.5+4.8*look+2.1*sin(clock-.78)
     down=1 if mood in ('sad','shy','worry') or pose in ('read','write','cry') else 0
     dip=3.2*down
-    if walking:tilt+=2.2*sin(ph-.65)
+    if walking:
+        tilt+=weight*2.4*sin(ph-.85)+(1-weight)*1.6*sin(1.43*clock-1.2)
+        dip+=weight*(2.0 if run else 1.2)*sin(2*ph-1.33)+(1-weight)*1.75*sin(1.65*clock-.85)
+    elif pose in ('stand','sit','back','hold','read'):
+        dip+=1.75*sin(1.65*clock-.85)
+        tilt+=1.6*sin(1.43*clock-1.2)
     if pose=='talk':
-        dip+=3*sin(clock*3-.44)+1.7*jaw
+        dip+=2.6*sin(clock*2.6-.44)+2.4*pulse
         tilt+=3.3*sin(clock*2-.57)
     elif pose=='write':dip+=2+1.9*cos(ph)
     elif pose in ('raise','wave'):tilt-=6*e
@@ -840,12 +897,18 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     elif mood=='surprise':dip-=5*e
     blink=1-_ease((abs((clock+.33)%TAU-pi)-.055)/.19)
     p.joint(0,-174,neckx,necky+174+dip,tilt)
-    _face(p,who,skin,hair,cut,mood,pose,ph,look,blink,jaw,down)
+    p.width_factor=1-.12*sin(pi*turn)**2
+    face_pose='back' if turn>=1 else 'stand' if pose=='back' else pose
+    _face(p,who,skin,hair,cut,mood,face_pose,ph,look,blink,jaw,down,turn)
+    p.width_factor=1-.32*sin(pi*turn)**2
     p.joint()
     if item:
         name,x,y,angle=item
         p.joint(x,y,0,0,angle)
+        # A transferred object's handedness is independent of its owner.
+        if flip and pose in ('give','reach'):p.mirror=x
         _object(p,name,x,y)
+        p.mirror=None
         p.joint()
     if pose=='write':
         hx,hy=hands[1]
@@ -866,30 +929,33 @@ def _sprite(who,s,pose,mood,frame,flip,badge,prop,clock,a,jaw,gaze,seated):
     if pose=='hold' and prop=='bread' and mood=='shut':
         hx,hy=hands[1]
         p.dot(hx-6,hy-7,4,'#f9d79e')
-    return p.finish(flip)
+    return p.finish(flip,sub)
 
 
 def person(im,x,y,who='me',s=1,pose='stand',mood='neutral',phase=0,flip=False,
-           badge=False,prop=None,*,t=None,action=1.0,voice=None,gaze=None,seated=False):
+           badge=False,prop=None,*,t=None,action=1.0,voice=None,gaze=None,seated=False,
+           stride=None,weight=1.,pulse=0.,turn=None):
     """Draw a puppet at t seconds. phase is a cyclic turn; action is the
     un-eased progress of a single gesture (0..1). voice is 0..1 mouth opening,
     or None for automatic speech on talk poses. gaze is screen-relative -1..1.
     """
     if s<=0:return
     seed=sum((j+1)*ord(c) for j,c in enumerate(who))%113
-    # Sample poses at the exact film time. Rounding to 60 values per full
-    # breath reduced a 3-second head turn to 20 distinct poses per second.
-    clock=(phase if t is None else t/(2.65+(seed%7)*.13))+seed/113
-    clock=TAU*(clock%1.)
-    frame=float(phase)%1.
-    if pose in ('sit','stand','back','nod','sleep','bow','give','reach') and voice is None:
-        frame=clock/TAU
-    if voice is None:voice=.78*abs(sin(TAU*phase)) if pose=='talk' else 0
+    # Use continuous time, even in an idle pose. Keep independent breathing,
+    # gesture and articulation tracks at the native exposure rate.
+    clock=TAU*((phase if t is None else t/(2.65+(seed%7)*.13))+seed/113)
+    ph=TAU*phase
+    if pose in ('sit','stand','back','nod','sleep','bow','give','reach'):
+        ph=clock
+    if voice is None:voice=.78*sin(TAU*phase)**2 if pose=='talk' else 0
     a=1 if action is None else max(0,min(1,action))
     jaw=max(0,min(1,voice))
     look=None if gaze is None else max(-1,min(1,gaze))*(-1 if flip else 1)
-    _stamp(im,x,y,_sprite(who,round(float(s),3),pose,mood,frame,bool(flip),bool(badge),
-                          prop,clock,a,jaw,look,seated or pose=='sit'))
+    sub=(x-round(x),y-round(y))
+    stride=stride or ((79.,0.) if pose=='run' else (43.,0.))
+    turn=float(pose=='back') if turn is None else turn
+    _stamp(im,x,y,_sprite(who,float(s),pose,mood,ph,bool(flip),bool(badge),
+                          prop,clock,a,jaw,look,seated or pose=='sit',sub,stride,weight,pulse,turn))
 
 
 @lru_cache(maxsize=64)
