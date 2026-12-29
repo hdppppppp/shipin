@@ -1,0 +1,46 @@
+换一个同意的人
+我们学校有一个规矩。|class|cut=opening cam=still fx=bell
+花班费买东西，/必须有*三个监督员*签字。|class|cut=three_rows cam=still
+三个人都同意，/钱才能拿出去。|class|cut=rule_marks cam=still
+老师说，这样，班费就不是/谁一个人说了算的。|class|cut=teacher_rule cam=still
+我是三个监督员里的一个。|class|cut=three_pupils cam=still
+小杰推荐我的时候，说，|class|cut=recommend cam=still
+小满最认真，/肯定不会乱签。|class|cut=trust cam=still
+我特别高兴，/专门买了一支新笔。|class|cut=new_pen cam=still
+第一次，买粉笔。|class|cut=chalk_buy cam=still fx=page
+第二次，买扫把。|class|cut=broom_buy cam=still fx=page
+第三次，给教室换窗帘。|class|cut=curtain_buy cam=still fx=page
+每一回，我都仔细看完价钱，|class|cut=read_prices cam=still
+才写下自己的名字。|class|cut=sign_before cam=still fx=chalk
+后来，小杰想买一个扩音喇叭。|class|cut=horn_plan cam=still
+他说，做操集合的时候，/用得上。|class|cut=horn_reason cam=still
+我问，教室后面那把坏椅子，/什么时候修呀？|class|cut=ask_chair cam=still
+小胖已经站着，/上了两天课了。|class|cut=broken_chair cam=still
+小杰说，先买喇叭，/下个月再修。|class|cut=later cam=still
+我看了看账本。|class|cut=budget cam=still
+买完喇叭，/就只剩*三块钱*了。|class|cut=three_yuan cam=still
+这回，*我没签*。|class|cut=pen_stops cam=still gap=0.35
+另外两个监督员劝我，|class|cut=other_two cam=still
+说，大家都签了，/就差你。|class|cut=please_sign cam=still
+我说，那正好。|class|cut=answer cam=still
+规定不是说，/三个人都同意才行吗？|class|cut=all_three cam=still gap=0.25
+那天，我第一次觉得，/当监督员真有用。|class|cut=useful cam=still
+第二天，/小杰没再来找我。|class|cut=next_day cam=still
+他拿着一张纸，/去找了老师。|office|cut=bring_form cam=still
+纸上写着，/申请调整班费监督员。|office|cut=change_form cam=still
+理由是，我每天下课都去图书角，|office|cut=reason_read cam=still
+不方便及时商量事情。|office|cut=reason_finish cam=still
+老师问，/跟小满说过了吗？|office|cut=teacher_asks cam=still
+小杰说，一会儿就说。|office|cut=tell_later cam=still gap=0.35
+下午，喇叭买回来了。|class|cut=horn_arrives cam=still
+我去看账本。|class|cut=open_book cam=still fx=page
+三个名字，一个不少。|class|cut=three_names cam=still
+第三个，/换成了*小雨*。|class|cut=rain_name cam=still gap=0.45
+小雨有点不好意思，说，|class|cut=girl_shy cam=still
+小杰说以后要经常帮忙，/我就答应了。|class|cut=girl_explains cam=still
+我问，你知道/那把坏椅子吗？|class|cut=ask_girl cam=still
+她摇摇头。|class|cut=girl_shakes cam=still gap=0.4
+这时候，喇叭响了。|class|cut=horn_switch cam=still
+第一次从里面传出来的，/是我的名字。|class|cut=hears_name cam=still gap=0.35
+小满，请把监督员的红袖章，|class|cut=announcement cam=still
+交给小雨。|class|cut=armband_handoff cam=still gap=2.1

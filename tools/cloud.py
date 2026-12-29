@@ -2,6 +2,7 @@
 
 python tools/cloud.py 01,03 -o outputs
 python tools/cloud.py all --mode proof -o work/proofs --dry-run
+python tools/cloud.py 33,34 --studio --proof-dir ../review -o ../films --dry-run
 
 No media generation, pushes, or commits happen on the client. Requires Python
 3.11+, git and an authenticated gh that returns the workflow dispatch URL.
@@ -18,7 +19,10 @@ from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ".github/workflows/campus.yml"
+
+
+def workflow(args):
+    return ".github/workflows/" + ("studio.yml" if args.studio else "campus.yml")
 
 
 def capture(*cmd, timeout=90):
@@ -57,7 +61,7 @@ def preflight(args):
     target = ",".join(ids)
     if subprocess.run([sys.executable, "-B", "tools/preflight.py", target], cwd=ROOT).returncode:
         raise ValueError("分镜预检未通过")
-    paths = [WORKFLOW, "scripts", *(f"stories/{ep}.txt" for ep in ids)]
+    paths = [workflow(args), "scripts", "tools/preflight.py", *(f"stories/{ep}.txt" for ep in ids)]
     capture("git", "ls-files", "--error-unmatch", "--", *paths)
     dirty = capture("git", "status", "--porcelain", "--untracked-files=all", "--", *paths)
     if dirty:
@@ -75,8 +79,14 @@ def preflight(args):
 
 
 def dispatch(args, target):
-    cmd = ["gh", "workflow", "run", "campus.yml", "-R", args.repo, "--ref", args.ref,
-           "-f", f"episodes={target}", "-f", f"mode={args.mode}", "-f", f"speaker={args.speaker}"]
+    cmd = ["gh", "workflow", "run", Path(workflow(args)).name, "-R", args.repo,
+           "--ref", args.ref, "-f", f"mode={args.mode}"]
+    if args.studio:
+        cmd.extend(["-f", f"episode={target}", "-f", f"speed={args.speed}", "-f", f"steps={args.steps}"])
+    else:
+        cmd.extend(["-f", f"episodes={target}", "-f", f"speaker={args.speaker}"])
+    if args.studio and args.mode == "render":
+        cmd.extend(["-f", f"reuse_run={args.reuse_run or 'auto'}"])
     if args.dry_run:
         print(subprocess.list2cmdline(cmd))
         print("试运行完成，未触发构建或下载")
@@ -94,7 +104,7 @@ def watch(args, run_id, sha):
     prev = None
     while True:
         state = api(args.repo, f"actions/runs/{run_id}")
-        if (state["head_sha"] != sha or state["path"].split("@")[0] != WORKFLOW
+        if (state["head_sha"] != sha or state["path"].split("@")[0] != workflow(args)
                 or state["event"] != "workflow_dispatch"):
             raise ValueError("构建版本或工作流已变化，请核对运行链接")
         status = state["status"]
@@ -108,10 +118,14 @@ def watch(args, run_id, sha):
 
 
 def receive(args, target, run_id):
-    if args.mode == "render":
-        return subprocess.run([sys.executable, "-B", "tools/receive.py", run_id,
-                               "--repo", args.repo, "--episodes", target,
-                               "-o", str(args.output)], cwd=ROOT).returncode
+    if args.mode in ("render", "preview"):
+        speaker = "authorized-zipvoice" if args.studio else args.speaker
+        cmd = [sys.executable, "-B", "tools/receive.py", run_id,
+               "--repo", args.repo, "--episodes", target, "-o", str(args.output),
+               "--check-mode", args.mode, "--expected-speaker", speaker]
+        if args.proof_dir:
+            cmd.extend(["--proof-dir", str(args.proof_dir)])
+        return subprocess.run(cmd, cwd=ROOT).returncode
     # One folder per episode. gh run download extracts a single artifact
     # directly into its destination, omitting the artifact name.
     failed = []
@@ -134,12 +148,44 @@ def main():
     parser = argparse.ArgumentParser(description="检查远程分镜版本，在 GitHub Actions 制作并下载")
     parser.add_argument("episodes", help="集号，如 01,03 或 all")
     parser.add_argument("-o", "--output", type=Path, required=True)
-    parser.add_argument("--mode", choices=["render", "proof", "voice", "audition"], default="render")
-    parser.add_argument("--speaker", default="59", choices="59 62 3 49 52 55 65 72 76 80 89 98".split())
+    parser.add_argument("--mode", choices=["render", "proof", "voice", "audition", "sample", "preview"],
+                        default="render", help="默认在 GitHub Actions 渲染完整成片")
+    parser.add_argument("--studio", action="store_true", help="使用已授权音色的 studio.yml")
+    parser.add_argument("--reuse-run", metavar="auto|fresh|RUN_ID",
+                        help="授权音色完整成片可自动复用、全新制作或校验指定的正式运行")
+    parser.add_argument("--speed", type=float, help="授权旁白语速，默认 1.0")
+    parser.add_argument("--steps", choices=("4", "8", "12"), help="授权旁白推理步数，默认 4")
+    parser.add_argument("--proof-dir", type=Path, help="同步保存成片或预览的校样和时间表")
+    parser.add_argument("--speaker", choices="59 62 3 49 52 55 65 72 76 80 89 98".split(),
+                        help="内置音色，默认 59。使用授权音色请改用 --studio")
     parser.add_argument("--repo", default="hdppppppp/shipin")
     parser.add_argument("--ref", default="main")
     parser.add_argument("--dry-run", action="store_true", help="只预检并读取远程版本")
     args = parser.parse_args()
+    if args.reuse_run is not None:
+        if not args.studio or args.mode != "render":
+            parser.error("--reuse-run 仅用于 --studio --mode render")
+        if not re.fullmatch(r"auto|fresh|[1-9][0-9]{0,17}", args.reuse_run):
+            parser.error("--reuse-run 需要 auto、fresh 或数字运行 ID")
+    if args.studio:
+        if args.repo != "hdppppppp/shipin" or args.ref != "main":
+            parser.error("studio.yml 仅在 hdppppppp/shipin 的 main 分支运行")
+        if args.mode not in ("sample", "preview", "render") or args.speaker is not None:
+            parser.error("--studio 可用 sample、preview、render，不接受 --speaker")
+        args.steps = args.steps or "4"
+        args.speed = 1.0 if args.speed is None else args.speed
+        if not .5 <= args.speed <= 1.75:
+            parser.error("--speed 的范围为 0.5 至 1.75")
+    else:
+        if args.mode in ("sample", "preview") or args.speed is not None or args.steps is not None:
+            parser.error("sample、preview、--speed 和 --steps 需指定 --studio")
+        args.speaker = args.speaker or "59"
+    if args.proof_dir:
+        if args.mode not in ("render", "preview"):
+            parser.error("--proof-dir 用于 render 或 preview")
+        args.proof_dir = args.proof_dir.expanduser().resolve()
+        if args.proof_dir.exists() and not args.proof_dir.is_dir():
+            parser.error("校样路径必须是目录")
     args.output = args.output.expanduser().resolve()
     if args.output.exists() and not args.output.is_dir():
         parser.error("输出路径必须是目录")
