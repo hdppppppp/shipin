@@ -57,6 +57,8 @@ def cut_names(ep):
     require(re.fullmatch(r"[0-9]{2,4}", ep) and int(ep) > 0, "专属镜头需要数字集号")
     group = 1 + (int(ep) - 1) // 8 * 8
     filename = f"acts{group:02d}.py"
+    if int(ep) in (44, 45):
+        filename = f'acts{int(ep)}.py'
     if int(ep) == 43:
         filename = 'acts43.py'
     if int(ep) == 34:

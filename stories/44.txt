@@ -1,0 +1,57 @@
+保管得真好
+我们学校有一个规矩。|class|cut=b_opening cam=still fx=bell
+班里的篮球，/每个同学都能借。|class|cut=b_everyone cam=still
+但是，弄坏了、弄丢了，/得由保管员赔一个新的。|class|cut=b_liability cam=still
+老师抱来新篮球的时候，/我第一个举了手。|class|cut=b_volunteer cam=still
+以前，我们总要等隔壁班打完，/才能借他们的球。|class|cut=b_wait_before cam=still
+现在好了。|class|cut=b_new_hope cam=still
+我把自己的名字写在球袋上，|class|cut=b_bag_name cam=still
+最后一笔，/还描粗了一点。|class|cut=b_name_thicken cam=still
+头一天，/每个课间都有人来找我。|class|cut=b_first_borrow cam=still
+我解开袋口，|class|cut=b_bag_open cam=still
+大家抱着球往外跑，/也喊我一起。|class|cut=b_run_out cam=still
+第二天收球的时候，/球皮上多了一道白印。|class|cut=b_return_ball cam=still
+阿远说，滚进花坛，/蹭着砖头了。|class|cut=b_scuff cam=still
+老师用手擦了擦，/没擦掉。|class|cut=b_teacher_rub cam=still
+小满，可得保管好。/真破了，要赔的。|class|cut=b_warning cam=still
+我问，一个新球多少钱。|class|cut=b_ask_price cam=still
+八十。|class|cut=b_eighty cam=still
+我摸了摸口袋里的六块五。|class|cut=b_pocket cam=still
+那大家一起玩的，/能不能一起赔？|class|cut=b_share_cost cam=still
+老师把球放回我怀里。|class|cut=b_return_to_me cam=still
+球交给谁保管，/我就找谁呀。|class|cut=b_responsible cam=still gap=0.3
+第三天，/我跟着他们去了操场。|class|cut=b_follow_court cam=still
+球传高了，/我怕碰着铁架。|class|cut=b_iron_fear cam=still
+球传远了，/我怕滚进花坛。|class|cut=b_flower_fear cam=still
+阿远投篮的时候，/我站在篮架底下，|class|cut=b_under_hoop cam=still
+伸着两只手。|class|cut=b_hands_up cam=still
+他喊，你挡着，/我怎么投呀？|class|cut=b_blocked cam=still
+我往旁边挪了挪。|class|cut=b_move_aside cam=still
+那一球没进，/砸在篮圈上，响了一声。|class|cut=b_rim_hit cam=still
+我的心也跟着响了一下。|class|cut=b_heart cam=still
+后来下雨，/我说地滑，不能借。|class|cut=b_rain_refuse cam=still
+天晴了，/我说场上有碎石子。|class|cut=b_stones_refuse cam=still
+小川拿来一把扫帚。|class|cut=b_broom_arrives cam=still
+扫干净就行了吧？|class|cut=b_sweep_offer cam=still
+我看着他的扫帚，/想了半天。|class|cut=b_look_broom cam=still
+今天风大，/还是明天吧。|class|cut=b_wind_excuse cam=still
+再后来，/大家不来问了。|class|cut=b_no_visitors cam=still
+每个课间，我都坐在教室里，/把篮球放在腿上。|class|cut=b_lap_ball cam=still
+隔着窗户，能看见阿远他们/站在操场边，等隔壁班打完。|class|cut=b_window_wait cam=still
+学期末，/老师检查体育用品。|class|cut=b_term_check cam=still
+别的班，/篮球上的字都快磨没了。|class|cut=b_worn_other cam=still
+我们班的，/还能看清每一道细纹。|class|cut=b_fine_texture cam=still
+老师把球举起来。|class|cut=b_teacher_lift cam=still
+你们看，/小满保管得多好。|class|cut=b_praise cam=still
+大家鼓了掌。|class|cut=b_applause cam=still
+我也笑了，站起来，/把球袋递过去。|class|cut=b_offer_bag cam=still
+老师没有接。|class|cut=b_not_accept cam=still
+下学期，/还让你管。|class|cut=b_next_term cam=still gap=0.3
+放学前，阿远又来找我。|class|cut=b_last_visit cam=still
+明天就放假了，/再投一会儿吧。|class|cut=b_last_request cam=still
+他站在桌边，/两只手已经伸出来了。|class|cut=b_outstretched cam=still
+我把球袋放在桌上。|class|cut=b_bag_on_desk cam=still
+刚解开一半，/又想起老师说的下学期。|class|cut=b_half_open cam=still
+阿远等了一会儿，/把手放下了。|class|cut=b_hands_drop cam=still
+我低着头，|class|cut=b_look_down cam=still
+把袋口重新打了个结。|class|cut=b_knot cam=still gap=1.5

@@ -5,6 +5,8 @@ from functools import lru_cache
 
 def module_name(ep):
     number = int(ep)
+    if number in (44, 45):
+        return 'acts' + str(number)
     if number == 43:
         return 'acts43'
     if number == 34:

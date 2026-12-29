@@ -31,6 +31,9 @@ def paint(im,n):
             for j in range(10):
                 star(d,x+(j%5-2)*41,445+(j//5)*40,19,GOLD)
         plane(d,401,117,.87,BLUE,-.34,1.2)
+    elif n in (44,45):
+        from covers44 import paint as current
+        current(im,n)
     elif n==43:
         from covers43 import paint as current
         current(im,n)

@@ -1,0 +1,63 @@
+听取了我的意见
+我们学校有一个规矩。|class|cut=w_opening cam=still fx=bell
+上面来检查，/同学们有什么困难，都可以当面说。|class|cut=w_rule_speak cam=still
+要说的话，得提前写好，/交给老师看一遍。|class|cut=w_rule_paper cam=still
+老师说，怕我们上了台紧张，/把要紧的事忘了。|class|cut=w_teacher_reason cam=still
+这回，县教育局/要来看新装的饮水机。|class|cut=w_county_visit cam=still
+买机器的钱，/是县里拨的。|class|cut=w_public_funds cam=still
+我被选去参加学生座谈会。|class|cut=w_selected cam=still
+那天晚上，/我写了满满一页。|class|cut=w_write_page cam=still
+二楼的饮水机/坏了两个星期。|class|cut=w_broken cam=still
+我们要拿着杯子，/去一楼排队。|class|cut=w_queue cam=still
+有时刚排到，/上课铃就响了。|class|cut=w_queue_bell cam=still fx=bell
+小川有一回接了热水，/跑得急，洒了一袖子。|class|cut=w_wet_sleeve cam=still
+我在最后写，|class|cut=w_last_line cam=still
+能不能先把二楼的修好？|class|cut=w_repair_request cam=still
+第二天，老师拿着我的稿子，|class|cut=w_bring_draft cam=still
+把这一段画掉了。|class|cut=w_strike cam=still
+这个已经报修了。|class|cut=w_reported cam=still
+我说，可是还没修好呀。|class|cut=w_still_broken cam=still
+师傅总要排时间。|class|cut=w_wait_time cam=still
+人家来了，你再提一遍，/好像学校没管似的。|class|cut=w_dont_repeat cam=still
+我问，那我说什么？|class|cut=w_what_say cam=still
+老师想了想。|class|cut=w_teacher_thinks cam=still
+说说你的愿望。|class|cut=w_wish cam=still
+比如，希望图书角/多添一些课外书。|class|cut=w_books_suggest cam=still
+我确实也想多看几本书。|class|cut=w_books_wish cam=still
+老师帮我重新写了一页。|class|cut=w_new_page cam=still
+开头感谢县里关心，|class|cut=w_thanks cam=still
+接着说新机器很方便，|class|cut=w_convenient cam=still
+最后提图书角。|class|cut=w_books_end cam=still
+我指着中间那句话。|class|cut=w_point_sentence cam=still
+可是，我们还得下楼。|class|cut=w_downstairs cam=still
+老师拿起笔，/添了几个字。|class|cut=w_add_words cam=still
+一楼的新机器很方便。|class|cut=w_first_floor_words cam=still
+这回，/每个字都是真的。|class|cut=w_all_true cam=still gap=0.3
+检查那天，老师领着叔叔们/去了那台能出水的机器前。|class|cut=w_check_day cam=still
+有人接了半杯，/喝了一口。|class|cut=w_half_cup cam=still
+温度正好。|class|cut=w_right_temperature cam=still
+轮到我发言时，/叔叔把椅子往前挪了挪。|class|cut=w_meeting_start cam=still
+别紧张，/有什么困难就说。|class|cut=w_ask_truth cam=still
+我展开稿子。|class|cut=w_unfold cam=still
+老师坐在对面，/朝我点了一下头。|class|cut=w_teacher_nod cam=still
+我从感谢开始念。|class|cut=w_read_thanks cam=still
+念到图书角的时候，|class|cut=w_read_books cam=still
+叔叔拿起笔，/记在本子上。|class|cut=w_take_notes cam=still
+这个建议很好。|class|cut=w_good_suggestion cam=still
+他说完，又问，/还有吗？|class|cut=w_anything_else cam=still gap=0.3
+我低头看了看。|class|cut=w_look_paper cam=still
+稿纸已经念到底了。|class|cut=w_paper_bottom cam=still
+我摇摇头。|class|cut=w_shake_head cam=still
+散会后，老师说我表现得很好，|class|cut=w_teacher_praise cam=still
+一个字都没念错。|class|cut=w_no_mistake cam=still
+过了几天，走廊里/贴出检查时拍的照片。|class|cut=w_posted_photo cam=still
+照片上，叔叔低着头记，/我捧着稿纸念。|class|cut=w_photo_detail cam=still
+下面写着，/认真听取学生意见。|class|cut=w_photo_caption cam=still
+小川端着杯子，/站在我旁边看了一会儿。|class|cut=w_friend_looks cam=still
+你跟他说了吗？|class|cut=w_did_you cam=still
+我指着照片上的本子。|class|cut=w_point_notebook cam=still
+说了，他还记了。|class|cut=w_he_wrote cam=still
+那什么时候修呀？|class|cut=w_when_repair cam=still gap=0.3
+我没回答。|class|cut=w_no_answer cam=still
+我们拿着空杯子，/一起往一楼走。|class|cut=w_empty_cups cam=still
+还没下完楼梯，/上课铃就响了。|class|cut=w_stairs_bell cam=still fx=bell gap=1.5
