@@ -53,6 +53,7 @@ jobs:
           fi
           sudo cp -r build/fonts/* /usr/share/fonts/
           python -u scripts/posters.py "$IDS"
+          python -B tools/companions.py build/companion --art-only
       - uses: actions/upload-artifact@v6
         with:
           name: school-rules
