@@ -136,9 +136,12 @@ def document(im,k,t,u):
         if k=='strike':
             q=ease(u,.08,.82)
             for j in range(5):
-                r=ease(q,j*.17,min(.999,j*.17+.25))
+                r=ease(q*5-j,0,.65)
                 if r:line(d,[(136,349+j*84),(136+433*r,349+j*84)],RED,4)
-            x=136+433*ease(q,.68,.94);y=685
+            active=min(4,int(q*5));part=q*5-active
+            x=136+433*ease(part,0,.65);y=349+active*84
+            if part>.65 and active<4:
+                lift=ease(part,.65,1);x=569-433*lift;y+=84*lift-19*sin(pi*lift)
             writing_hand(d,x,y,s=.74)
         elif k=='last_line':
             writing_hand(d,174+365*ease(u,.08,.73),685,s=.74)
@@ -184,10 +187,11 @@ def teacher_pair(im,k,t,u,v):
           hands={-1:(-59-12*q,-134-9*q),1:(36,-122)},
           nod=.45*q if k=='teacher_thinks' else 0,lookdown=.4)
     bare_table(d,788)
-    crossed=k not in {'rule_paper','bring_draft','selected','teacher_reason'}
-    if k!='bring_draft':paper(d,384,717,.96,'old')
+    crossed=k not in {'rule_paper','bring_draft','selected','teacher_reason','downstairs'}
+    mode='blank' if k in {'rule_paper','selected','teacher_reason'} else 'before' if k=='downstairs' else 'old'
+    if k!='bring_draft':paper(d,384,717,.96,mode)
     if crossed and k!='bring_draft':
-        for j in range(3):line(d,[(337,703+j*25),(430,703+j*25)],RED,2)
+        for j in range(5):line(d,[(332,696+j*19.2),(436,696+j*19.2)],RED,2)
     if k=='bring_draft':
         q=ease(u,.07,.77);px=289+95*q;py=647+70*q
         paper(d,px,py,.96,'old')

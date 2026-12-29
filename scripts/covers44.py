@@ -21,7 +21,7 @@ def paint(im,n):
         hold(im,183,576,'me',1.52,.23,225,387,lambda d,x,y:paper(d,x,y,1.0,'final'),
              r=39,mood='worry',eyes=.8)
         paper(d,355,136,1.04,'old')
-        for j in range(3):line(d,[(307,120+j*28),(404,120+j*28)],RED,3)
+        for j in range(5):line(d,[(303,113+j*20.8),(407,113+j*20.8)],RED,3)
         # An empty cup sits at the child's feet, retaining the concrete unmet need.
         cup(d,108,566,1.45,0)
     else:raise ValueError(n)

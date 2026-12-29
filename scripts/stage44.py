@@ -98,8 +98,9 @@ def paper(d,x,y,s=1,mode='final'):
     d.rectangle((x-61*s+4,y-78*s+5,x+61*s+4,y+78*s+5),fill='#937857')
     d.rectangle((x-61*s,y-78*s,x+61*s,y+78*s),fill=PAPER)
     text(d,x,y-49*s,'我的发言',round(18*s),TEAL)
-    words=['感谢县里关心','一楼的新机器很方便','图书角多添书'] if mode=='final' else ['二楼机器坏了','下楼接水排队','请先修好二楼']
-    for j,word in enumerate(words):text(d,x,y+(-15+27*j)*s,word,round(12*s),INK)
+    if mode=='blank':return
+    words=['感谢县里关心','一楼的新机器很方便' if mode=='final' else '新机器很方便','希望图书角','多添一些课外书'] if mode in {'final','before'} else ['二楼的饮水机','坏了两个星期','我们要下楼排队','小川洒了一袖子','能不能先把二楼修好']
+    for j,word in enumerate(words):text(d,x,y+(-22+20*j)*s,word,round(10*s),INK)
 
 def bare_table(d,y=768):
     d.polygon([(73,y-38),(624,y-38),(665,y),(37,y)],fill='#d3a473')
