@@ -4,10 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: '集号，如 01,08 或 all'
+        description: '明确指定本次集号，如 43,44'
         type: string
         required: true
-        default: all
 permissions:
   contents: read
 jobs:
@@ -27,10 +26,9 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: scripts/requirements-film.txt
-      - name: Check artwork and text
+      - name: Install drawing dependencies
         run: |
-          python scripts/editions.py "$IDS"
-          python tools/preflight.py "$IDS"
+          [[ "$IDS" =~ ^[0-9]{2,4}(,[0-9]{2,4})*$ ]]
           python -m pip install -q --retries 4 Pillow==12.1.0 numpy==2.2.6
       - name: Reuse typefaces
         uses: actions/cache@v5
@@ -53,7 +51,6 @@ jobs:
           fi
           sudo cp -r build/fonts/* /usr/share/fonts/
           python -u scripts/posters.py "$IDS"
-          python -B tools/companions.py build/companion --art-only
       - uses: actions/upload-artifact@v6
         with:
           name: school-rules

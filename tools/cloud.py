@@ -1,8 +1,6 @@
 """Preflight a checked-out Campus cinema repo, run Actions and receive results.
 
-python tools/cloud.py 01,03 -o outputs
-python tools/cloud.py all --mode proof -o work/proofs --dry-run
-python tools/cloud.py 33,34 --studio --proof-dir ../review -o ../films --dry-run
+python tools/cloud.py 43 --studio --proof-dir ../review -o ../films --dry-run
 
 No media generation, pushes, or commits happen on the client. Requires Python
 3.11+, git and an authenticated gh that returns the workflow dispatch URL.
@@ -46,13 +44,9 @@ def api(repo, endpoint):
 
 
 def preflight(args):
-    if args.episodes == "all":
-        ids = sorted(p.stem for p in (ROOT / "stories").glob("*.txt")
-                     if re.fullmatch("[0-9]{2,4}", p.stem))
-    else:
-        ids = list(dict.fromkeys(s.strip() for s in args.episodes.split(",")))
+    ids = list(dict.fromkeys(s.strip() for s in args.episodes.split(",")))
     if not ids or not all(re.fullmatch("[0-9]{2,4}", i) for i in ids):
-        raise ValueError("请指定 all 或用逗号分隔的集号，如 01,03")
+        raise ValueError("请明确指定本次集号，如 43,44；归档集不自动加入制作")
     if not re.fullmatch(r"[\w-]+/[\w.-]+", args.repo) or args.repo.endswith(("/.", "/..")):
         raise ValueError("仓库名格式应为 OWNER/REPO")
     if args.ref.startswith("-") or args.ref in (".", ".."):
@@ -74,7 +68,7 @@ def preflight(args):
         if capture("git", "diff", "--name-only", sha, "HEAD", "--", *paths):
             raise ValueError(f"制作文件与 {args.repo}@{args.ref} 不一致，请先同步")
     print(f"远程版本 {args.repo}@{args.ref}  {sha}", flush=True)
-    # Pin the actual episode set even for 'all', excluding unrelated remote files.
+    # Pin only the explicitly selected episodes.
     return target, sha
 
 
@@ -146,7 +140,7 @@ def receive(args, target, run_id):
 
 def main():
     parser = argparse.ArgumentParser(description="检查远程分镜版本，在 GitHub Actions 制作并下载")
-    parser.add_argument("episodes", help="集号，如 01,03 或 all")
+    parser.add_argument("episodes", help="明确指定本次集号，如 43,44")
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--mode", choices=["render", "proof", "voice", "audition", "sample", "preview"],
                         default="render", help="默认在 GitHub Actions 渲染完整成片")

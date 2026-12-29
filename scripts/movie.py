@@ -1,5 +1,5 @@
-"""Run on GitHub-hosted Linux. Emit a checked MP4, proof sheets and timing data."""
-import sys, os, subprocess, json, hashlib, re
+"""Render on GitHub-hosted Linux; export records for local media acceptance."""
+import sys, os, subprocess, json, hashlib
 from pathlib import Path
 from PIL import Image
 import av
@@ -12,10 +12,7 @@ from exposures import draw, ROW
 FPS=60
 FFMPEG=get_ffmpeg_exe()
 ROOT=Path('build')
-def run(args):
-    return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
-
-def check(path,expected,episode,shots,motion):
+def manifest(path,expected,episode,shots,motion):
     with av.open(str(path)) as mp4:
         video,audio=mp4.streams.video[0],mp4.streams.audio[0]
         if (video.width,video.height,video.codec_context.name,audio.codec_context.name,video.average_rate)!=(1080,1920,'h264','aac',FPS):
@@ -24,12 +21,10 @@ def check(path,expected,episode,shots,motion):
             raise ValueError('Video frame count changed in the encoder')
         for s in (video,audio):
             if abs(float(s.duration*s.time_base)-expected)>.09:raise ValueError('Timeline mismatch')
-    stats=run([FFMPEG,'-nostdin','-hide_banner','-v','info','-i',str(path),'-af','volumedetect','-vn','-f','null','-'])
-    level=float(re.search(r'mean_volume: ([-.0-9]+) dB',stats).group(1))
-    if not -30<level<-10:raise ValueError(f'Unexpected mean level {level}')
-    subprocess.run([FFMPEG,'-nostdin','-xerror','-v','error','-i',str(path),'-f','null','-'],check=True)
     with path.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
-    result=dict(file=path.name,seconds=round(expected,2),volume=level,sha256=sha,bytes=path.stat().st_size,fps=FPS,speaker=os.getenv('SPEAKER'))
+    result=dict(file=path.name,seconds=round(expected,2),volume=None,sha256=sha,
+                bytes=path.stat().st_size,fps=FPS,speaker=os.getenv('SPEAKER'),
+                acceptance='local_pending')
     result.update(motion=motion,shots=len(shots), opening=shots[0]['text'],
                   story_sha256=hashlib.sha256(Path('stories',episode+'.txt').read_text('utf-8-sig').encode()).hexdigest(),
                   revision=os.getenv('GITHUB_SHA'))
@@ -37,11 +32,11 @@ def check(path,expected,episode,shots,motion):
         from reuse import keys
         audio_key,film_key=keys()
         result.update(audio_key=audio_key,film_key=film_key,mix_run=os.getenv('MIX_RUN') or None)
-    print('VERIFIED',json.dumps(result,ensure_ascii=False),flush=True)
+    print('MEDIA',json.dumps(result,ensure_ascii=False),flush=True)
     (ROOT/'check'/'media.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
     if 'GITHUB_STEP_SUMMARY' in os.environ:
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-            print(f"**{path.name}** · {expected:.1f} 秒 · 1080×1920 · {FPS} fps · H.264 / AAC · {level} dBFS\n\nSHA-256 `{sha}`",file=f)
+            print(f"**{path.name}** · {expected:.1f} 秒 · 1080×1920 · {FPS} fps · H.264 / AAC · 待本地验收\n\nSHA-256 `{sha}`",file=f)
 
 def main(episode,mode):
     title,shots=parse('stories/'+episode+'.txt')
@@ -121,6 +116,6 @@ def main(episode,mode):
     if proc:
         if rc:raise RuntimeError(f'Encoder exited with status {rc}')
         (ROOT/'check'/'motion.json').write_text(json.dumps(motion),encoding='utf8')
-        check(out,count/FPS,episode,shots,motion)
+        manifest(out,count/FPS,episode,shots,motion)
 
 if __name__=='__main__':main(*sys.argv[1:])

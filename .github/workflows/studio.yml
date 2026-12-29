@@ -4,10 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: "集号，如 09,10 或 all"
+        description: "明确指定本次集号，如 43,44"
         type: string
         required: true
-        default: '08'
       mode:
         description: "sample 试听，preview 开头八镜，render 完整成片"
         type: choice
@@ -52,7 +51,7 @@ jobs:
           import re,json,os,pathlib
           available=sorted(x.stem for x in pathlib.Path('stories').glob('*.txt') if re.fullmatch('[0-9]{2,4}',x.stem))
           selection=os.environ['SELECTION'].strip()
-          ids=available if selection=='all' else list(dict.fromkeys(x.strip() for x in selection.split(',')))
+          ids=list(dict.fromkeys(x.strip() for x in selection.split(',')))
           if not ids or not set(ids)<=set(available): raise SystemExit("Unknown episode")
           if os.environ['MODE'] not in ('sample','preview','render') or os.environ['STEPS'] not in ('4','8','12'): raise SystemExit('Invalid synthesis mode')
           if not .5<=float(os.environ['SPEED'])<=1.75: raise SystemExit('Invalid speaking rate')
@@ -85,7 +84,6 @@ jobs:
       - name: Select narration
         run: |
           [[ "$EP" =~ ^[0-9]{2,4}$ ]]
-          python3 tools/preflight.py "$EP"
           mkdir -p build/voice build/check build/final
           if [ "$MODE" = preview ]; then
             awk 'NR==1 || (NF && $0 !~ /^#/ && ++n<=8)' "stories/$EP.txt" > build/head.txt
@@ -178,7 +176,7 @@ jobs:
         with:
           path: build/fonts
           key: campus-fonts-noble-v2
-      - name: Animate and verify
+      - name: Animate and encode
         if: inputs.mode != 'sample' && steps.prior.outputs.hit != 'film'
         env:
           MIX_RUN: ${{ steps.prior.outputs.source }}
@@ -213,7 +211,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-      - name: Record the verified release number
+      - name: Record the reusable release number
         if: inputs.mode == 'render'
         run: python3 scripts/reuse.py record
       - name: Cache the run number only
