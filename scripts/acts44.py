@@ -1,6 +1,8 @@
 """The basketball stays usable while permission to use it gradually disappears."""
 from functools import lru_cache
 from math import sin,cos,pi
+from pathlib import Path
+import json,os
 from PIL import Image,ImageDraw
 from stage44 import (actor,hold,room,offsets,basketball,ballbag,INK,PAPER,TEAL,RED,
                      GOLD,BLUE,text,line,dot,ease,grip,person,chair,desk,bare_table)
@@ -234,7 +236,15 @@ def inspection(im,k,t,u,v):
     actor(im,539,880,'teacher',1.74,t+.4,eyes=-.8,
           jaw=v if k=='next_term' else 0,hands={-1:(-43,-96),1:(43,-96)})
 
-def ending(im,k,t,u,v):
+@lru_cache(maxsize=1)
+def knot_seconds():
+    source=Path(os.getenv('CAMPUS_44_TIMING','build/check/timing.json'))
+    if source.is_file():
+        cue=json.loads(source.read_text('utf8'))[-1]
+        return max(.6,cue['end']/60)
+    return 2.
+
+def ending(im,k,t,u,v,action=None):
     room(im,True);d=ImageDraw.Draw(im)
     chair(im,219,900,1.5)
     boyx=609-62*ease(u,.03,.82) if k=='last_visit' else 547
@@ -246,8 +256,9 @@ def ending(im,k,t,u,v):
           step=(609-boyx)/(79*1.43) if k=='last_visit' else None,weight=1-ease(u,.65,1) if k=='last_visit' else 1)
     q=ease(u,.08,.73) if k=='bag_on_desk' else 1 if k in {'half_open','hands_drop','look_down','knot'} else 0
     bx,by=271+73*q,726-16*q
-    hq=ease(u,.38,.85) if k=='half_open' else 1 if k in {'hands_drop','look_down'} else 1-ease(u,.1,.8) if k=='knot' else 0
-    knot=k not in {'half_open','hands_drop','look_down','knot'} or k=='knot' and u>.73
+    phase=action if action is not None else u
+    hq=ease(u,.38,.85) if k=='half_open' else 1 if k in {'hands_drop','look_down'} else 1-ease(phase,.06,.88) if k=='knot' else 0
+    knot=k not in {'half_open','hands_drop','look_down','knot'} or k=='knot' and phase>.86
     reach=ease(u,.04,.35) if k=='half_open' else 1 if k in {'hands_drop','look_down','knot'} else 0
     hand_y=by+12-69*reach
     span=33-10*reach+16*hq
@@ -259,7 +270,9 @@ def ending(im,k,t,u,v):
     for side in (-1,1):grip(d,*palms[side],1.5,'me',side)
 
 def paint(im,shot,t,u):
-    key=shot['opts']['cut'];k=key[2:];v=shot.get('voice',0);t+=offsets('44').get(key,0)
+    key=shot['opts']['cut'];k=key[2:];v=shot.get('voice',0)
+    action=min(1,t/knot_seconds()) if k=='knot' else None
+    t+=offsets('44').get(key,0)
     if k in {'wait_before','window_wait','run_out','follow_court','iron_fear','flower_fear',
              'under_hoop','hands_up','blocked','move_aside','rim_hit','heart'}:
         game(im,k,t,u,v)
@@ -272,7 +285,7 @@ def paint(im,shot,t,u):
     elif k in {'term_check','teacher_lift','praise','applause','offer_bag','not_accept','next_term'}:
         inspection(im,k,t,u,v)
     elif k in {'last_visit','last_request','outstretched','bag_on_desk','half_open','hands_drop','look_down','knot'}:
-        ending(im,k,t,u,v)
+        ending(im,k,t,u,v,action)
         if k in {'half_open','knot'}:to_camera(im,1.35,350,650)
     elif k in {'no_visitors','lap_ball'}:
         room(im);chair(im,356,888,1.7)
