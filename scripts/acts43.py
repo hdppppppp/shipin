@@ -5,6 +5,9 @@ the same stage coordinates; no accumulated simulation or random frame jitter.
 """
 from functools import lru_cache
 from math import sin, cos, pi, tau, hypot
+from pathlib import Path
+import json
+import os
 from PIL import Image, ImageDraw
 from puppets import CAST, person, desk, chair
 from stage41 import pose, shade, grip, to_camera, elbow_at
@@ -34,11 +37,14 @@ CUTS = {
 
 def broken_seat(d, x, y, s=1):
     def p(a, b): return x+a*s, y+b*s
+    # Uprights connect the backrest to the seat; only the right rear leg is broken.
+    line(d, [p(-43,-205),p(-43,-112)], '#674c36', 10*s)
+    line(d, [p(44,-200),p(44,-110)], '#674c36', 10*s)
     line(d, [p(-43,-116),p(-48,-16)], '#674c36', 10*s)
     line(d, [p(44,-116),p(48,-43)], '#674c36', 10*s)
     line(d, [p(48,-43),p(38,-37),p(48,-30)], '#d2aa73', 3*s)
-    line(d, [p(-33,-90),p(-29,0)], '#66452e', 9*s)
-    line(d, [p(32,-88),p(27,-2)], '#66452e', 9*s)
+    line(d, [p(-33,-112),p(-29,0)], '#66452e', 9*s)
+    line(d, [p(32,-108),p(27,-2)], '#66452e', 9*s)
     d.polygon([p(-54,-126),p(54,-119),p(51,-101),p(-56,-109)], fill='#ba8556')
     d.polygon([p(-46,-208),p(47,-201),p(47,-152),p(-47,-159)], fill='#ae774b')
     line(d,[p(-45,-207),p(46,-200)],'#d4aa77',4*s)
@@ -48,8 +54,8 @@ def broken_seat(d, x, y, s=1):
         line(d,[p(39+j*5,-24+j),p(33+j*4,-33-j*2)],'#d1aa72',2*s)
 
 
-@lru_cache(maxsize=8)
-def room_plate(office=False, afternoon=False, damaged=False):
+@lru_cache(maxsize=16)
+def room_plate(office=False, afternoon=False, damaged=False, curtains=True):
     im=Image.new('RGBA',(720,1280),'#ead6ae')
     d=ImageDraw.Draw(im)
     d.rectangle((0,0,720,85),'#dfc59a')
@@ -67,6 +73,16 @@ def room_plate(office=False, afternoon=False, damaged=False):
     d.rectangle((121,181,130,544),'#f2ddb4')
     d.rectangle((42,349,220,359),'#f2ddb4')
     d.rectangle((24,546,238,562),'#c49a65')
+    if curtains and not office:
+        # The purchased green striped curtains persist in all later classroom cuts.
+        line(d,[(15,157),(248,157)],'#66513a',6)
+        for left in (20,194):
+            d.polygon([(left,170),(left+48,170),(left+42,337),
+                       (left+49,550),(left-3,550)],fill='#6e9c84')
+            for j in range(4):
+                xx=left+4+j*12
+                line(d,[(xx,172),(xx-2,335),(xx+1,547)],'#8bb097',5)
+            line(d,[(left-1,340),(left+43,340)],'#d1b579',6)
     d.polygon([(232,548),(475,678),(653,1123),(431,1123)],fill='#d0af7d')
     if office:
         d.rectangle((310,180,645,513),'#b18d5e')
@@ -106,8 +122,8 @@ def room_plate(office=False, afternoon=False, damaged=False):
     return im
 
 
-def room(im, *, office=False, afternoon=False, damaged=False,t=0):
-    im.paste(room_plate(office,afternoon,damaged))
+def room(im, *, office=False, afternoon=False, damaged=False,curtains=True,t=0):
+    im.paste(room_plate(office,afternoon,damaged,curtains))
     if damaged and not office:
         person(im,522,674,'fat',.76,'stand','worry',t*.11,t=t,gaze=-.7)
         desk(im,520,674,.73,'book')
@@ -139,8 +155,8 @@ def writing_hand(d,x,y,*,side=1,s=1):
     skin=CAST['me'][0]
     hx,hy=x+31*s,y-43*s
     # A single continuous wrist enters from the near edge of the desk.
-    fore=[(hx+side*15*s,hy+22*s),(hx+side*80*s,hy+119*s),
-          (hx+side*112*s,hy+107*s),(hx+side*45*s,hy+9*s)]
+    fore=[(hx+side*5*s,hy+12*s),(hx+side*80*s,hy+119*s),
+          (hx+side*112*s,hy+107*s),(hx+side*22*s,hy-3*s)]
     d.polygon(fore,fill='#e6a36f')
     line(d,[(hx+side*73*s,hy+106*s),(hx+side*107*s,hy+95*s)],'#f1d69b',13*s)
     line(d,[(hx+side*79*s,hy+120*s),(hx+side*115*s,hy+107*s)],'#d99b27',20*s)
@@ -260,7 +276,8 @@ def conversation(im,k,t,u,v):
     damaged=k in {'horn_plan','horn_reason','ask_chair','later','girl_shy',
                   'girl_explains','ask_girl','girl_shakes'}
     right='girl' if k.startswith('girl_') or k=='ask_girl' else 'mint'
-    room(im,afternoon=k in {'girl_shy','girl_explains','ask_girl','girl_shakes'},damaged=damaged,t=t)
+    room(im,afternoon=k in {'girl_shy','girl_explains','ask_girl','girl_shakes'},
+         damaged=damaged,curtains=k not in {'recommend','trust'},t=t)
     speaker='mint' if k in {'trust','horn_reason','later'} else (
         'girl' if k=='girl_explains' else 'me' if k in {'ask_chair','ask_girl'} else '')
     pulse=sin(pi*ease(u,.12,.79))
@@ -346,7 +363,7 @@ def close_ledger(im,k,t,u):
     purchase={'chalk_buy':'chalk','broom_buy':'broom','curtain_buy':'curtain',
               'read_prices':'curtain','sign_before':'curtain'}.get(k,'horn')
     third='小雨' if k in {'open_book','three_names','rain_name'} else (
-        '小满' if k in {'chalk_buy','broom_buy','curtain_buy','read_prices','sign_before'} else '')
+        '小满' if k in {'chalk_buy','broom_buy','sign_before'} else '')
     signing=k=='sign_before'
     fraction=ease(u,.12,.73) if signing else 1
     d=ledger(im,purchase,third,fraction)
@@ -356,9 +373,9 @@ def close_ledger(im,k,t,u):
             line(d,[(455,493),(455+110*q,493)],RED,4)
             for j in range(3):
                 x=238+120*j
-                dot(d,x,958,37,'#937341',27)
-                dot(d,x,954,35,'#e9c66c',26)
-                label(d,x,953,'1',29,'#9a7134')
+                dot(d,x,1114,37,'#937341',27)
+                dot(d,x,1110,35,'#e9c66c',26)
+                label(d,x,1109,'1',29,'#9a7134')
     elif signing:
         # The pen follows the rightmost revealed ink and lifts only after contact.
         x,y=signature(im,339,751,'小满',fraction,35)
@@ -398,7 +415,7 @@ def close_ledger(im,k,t,u):
 
 
 def supervisor_group(im,k,t,u,v):
-    room(im,damaged=k in {'other_two','please_sign'},t=t)
+    room(im,damaged=k in {'other_two','please_sign'},curtains=k!='three_pupils',t=t)
     members=('boy','me','red')
     for j,who in enumerate(members):
         x=(124,360,598)[j]
@@ -422,7 +439,7 @@ def supervisor_group(im,k,t,u,v):
 
 
 def desk_reader(im,k,t,u,v):
-    room(im,damaged=k!='new_pen',t=t)
+    room(im,damaged=k!='new_pen',curtains=k!='new_pen',t=t)
     s=2.05 if k in {'new_pen','useful','hears_name'} else 1.9
     x,y=339,888
     happy=k in {'new_pen','useful'}
@@ -449,8 +466,38 @@ def desk_reader(im,k,t,u,v):
         grip(d,px,py,s,'me',1)
 
 
-def handoff(im,t,u):
+def ending_room(im,t,voice=0,live=True):
+    """The three children keep their places through the entire final exchange."""
     room(im,afternoon=True,damaged=True,t=t)
+    palms=pupil(im,380,675,'mint',.74,t+.4,mood='neutral',eyes=.76,
+                 jaw=voice,hands={1:(52,-149)},lookdown=0)
+    hx,hy=palms[1]
+    d=ImageDraw.Draw(im)
+    megaphone(d,hx+17*.5,hy-41*.5,.5,live)
+    grip(d,hx,hy,.74,'mint',1)
+
+
+def final_exchange(im,k,t,u,v):
+    ending_room(im,t,v if k=='announcement' else 0,
+                live=k in {'hears_name','announcement'})
+    pulse=sin(pi*ease(u,.12,.79))
+    speak_me=k=='ask_girl'
+    hands={-1:(-47,-96),1:(56,-90)}
+    if speak_me:hands[1]=(56+16*pulse,-90-47*pulse)
+    hearing=k in {'hears_name','announcement'}
+    pupil(im,243,881,'me',1.7,t,mood='sad' if k=='announcement' else 'worry',
+          eyes=.7 if hearing else .78,jaw=v if speak_me else 0,badge=True,hands=hands,
+          lookdown=.6 if k=='announcement' else .35)
+    ghands={-1:(-47,-96)}
+    if k=='girl_explains':ghands[-1]=(-47-23*pulse,-96-38*pulse)
+    q=ease(u,.12,.76)
+    pupil(im,548,843,'girl',1.5,t+.54,mood='shy',eyes=-.78,
+          jaw=v if k=='girl_explains' else 0,hands=ghands,lookdown=.8,
+          tilt=5.2*sin(3*pi*q) if k=='girl_shakes' else 0)
+
+
+def handoff(im,t,u,v):
+    ending_room(im,t,v)
     # Pause to hear the request, reach across, release the old cuff, then offer it.
     reach=ease(u,.04,.17)
     detach=ease(u,.20,.33)
@@ -464,12 +511,12 @@ def handoff(im,t,u):
     hy=(-90*(1-reach)+start[1]*reach)*(1-detach)+tip[1]*detach
     # After the recipient has it, the original hand withdraws without dragging the cloth.
     hx-=28*release; hy+=20*release
-    palms=pupil(im,x,y,'me',s,t,mood='sad',eyes=-.8+1.5*ease(u,.03,.24),badge=detach<.03,
+    palms=pupil(im,x,y,'me',s,t,mood='sad',eyes=.7-.1*detach,badge=detach<.03,
                  hands={1:(hx,hy),-1:(-47,-96)},lookdown=.6,tilt=-1.5*detach)
-    gx,gy,gs=548,878,1.5
+    gx,gy,gs=548,843,1.5
     target=(414,682)
     ghx=-47+((target[0]-gx)/gs+47)*accept
-    ghy=-91+((target[1]-gy)/gs+91)*accept
+    ghy=-96+((target[1]-gy)/gs+96)*accept
     other=pupil(im,gx,gy,'girl',gs,t+.54,mood='shy',eyes=-.78,
                 hands={-1:(ghx,ghy)},lookdown=.8,badge=False)
     d=ImageDraw.Draw(im)
@@ -488,10 +535,13 @@ def horn_scene(im,k,t,u,v):
     room(im,afternoon=True,damaged=True,t=t)
     d=ImageDraw.Draw(im)
     if k=='horn_switch':
-        d=table_surface(im)
+        # Detail of the same carried horn, with its support hand still on the handle.
         megaphone(d,367,533,2.5,ease(u,.22,.6)>.5)
+        d.polygon([(569,1080),(443,813),(391,845),(486,1116)],fill=CAST['mint'][2])
+        line(d,[(414,826),(324,648)],CAST['mint'][0],45)
+        grip(d,324,636,2.15,'mint',1)
         # A single cuff, wrist and bent index finger approach the actual switch.
-        q=ease(u,.04,.4)
+        q=ease(u,.04,.4)*(1-ease(u,.68,.96))
         x,y=235+25*q,591-50*q
         skin=CAST['mint'][0]
         d.polygon([(112,887),(174,664),(224,681),(198,910)],fill=CAST['mint'][2])
@@ -513,38 +563,49 @@ def horn_scene(im,k,t,u,v):
         megaphone(d,hx+19,hy-58,1.54)
         grip(d,*palms[-1],1.61,'mint',-1)
         return
-    # The horn faces across the room and its handle follows the supporting palm.
-    palms=pupil(im,197,881,'mint',1.69,t,mood='neutral',eyes=.83,jaw=v,
-                 hands={1:(52,-149)},lookdown=0)
-    hx,hy=palms[1]
-    megaphone(d,hx+18,hy-56,1.47,True)
-    grip(d,hx,hy,1.69,'mint',1)
-    pupil(im,548,877,'me',1.61,t+.6,mood='surprise',eyes=-.88,badge=True,
-          lookdown=.4*ease(u,.44,.91))
+    raise ValueError(k)
+
+
+@lru_cache(maxsize=1)
+def shot_offsets():
+    """Keep idle phases continuous using the actual, reusable narration timeline."""
+    source=Path(os.getenv('CAMPUS_43_TIMING','build/check/timing.json'))
+    if not source.is_file():return {}
+    from story import parse
+    _,shots=parse(Path(__file__).resolve().parents[1]/'stories/43.txt')
+    cues=json.loads(source.read_text('utf8'))
+    if len(cues)!=len(shots):raise ValueError('Episode 43 timeline does not match its shots')
+    offsets={};frame=0
+    for shot,cue in zip(shots,cues):
+        offsets[shot['opts']['cut']]=frame/60
+        frame+=cue['frames']
+    return offsets
 
 
 def paint(im,shot,t,u):
     k=shot['opts']['cut']; v=shot.get('voice',0)
+    t+=shot_offsets().get(k,0)
     if k in {'three_rows','rule_marks'}:
         ledger(im,'rule',fraction=3*ease(u,.08,.88) if k=='rule_marks' else 0)
     elif k in {'chalk_buy','broom_buy','curtain_buy','read_prices','sign_before','budget',
                'three_yuan','pen_stops','open_book','three_names','rain_name'}:
         close_ledger(im,k,t,u)
-    elif k in {'recommend','trust','horn_plan','horn_reason','ask_chair','later',
-               'girl_shy','girl_explains','ask_girl','girl_shakes'}:
+    elif k in {'recommend','trust','horn_plan','horn_reason','ask_chair','later'}:
         conversation(im,k,t,u,v)
+    elif k in {'girl_shy','girl_explains','ask_girl','girl_shakes','hears_name','announcement'}:
+        final_exchange(im,k,t,u,v)
     elif k in {'three_pupils','other_two','please_sign'}:
         supervisor_group(im,k,t,u,v)
-    elif k in {'new_pen','useful','next_day','hears_name'}:
+    elif k in {'new_pen','useful','next_day'}:
         desk_reader(im,k,t,u,v)
     elif k in {'bring_form','teacher_asks','tell_later'}:
         office_scene(im,k,t,u,v)
     elif k in {'change_form','reason_read','reason_finish'}:
         form_close(im,k,t,u)
-    elif k in {'horn_arrives','horn_switch','announcement'}:
-        horn_scene(im,k,t,u,v if k=='announcement' else 0)
+    elif k in {'horn_arrives','horn_switch'}:
+        horn_scene(im,k,t,u,0)
     elif k=='armband_handoff':
-        handoff(im,t,u)
+        handoff(im,t,u,v)
     elif k=='broken_chair':
         room(im,damaged=False,t=t)
         d=ImageDraw.Draw(im)
@@ -558,12 +619,12 @@ def paint(im,shot,t,u):
         pupil(im,325,886,'me',2.1,t,mood='neutral' if k=='answer' else 'worry',eyes=.78,
               jaw=v,badge=True,hands={1:(60+17*q,-131-16*q)},nod=.3*q)
     elif k=='teacher_rule':
-        room(im,t=t)
+        room(im,curtains=False,t=t)
         q=sin(pi*ease(u,.12,.8))
         pupil(im,366,883,'teacher',2.02,t,mood='happy',eyes=-.25,jaw=v,
               hands={-1:(-54-26*q,-132-21*q)})
     elif k=='opening':
-        room(im,t=t)
+        room(im,curtains=False,t=t)
         for j,who in enumerate(('boy','me','red')):
             x=125+j*235
             pupil(im,x,870,who,1.31,t+j*.49,eyes=.4 if j<2 else -.6,
@@ -571,8 +632,7 @@ def paint(im,shot,t,u):
             desk(im,x,870,1.08,'paper')
     else:
         raise ValueError(k)
-    if k in {'recommend','trust','horn_plan','horn_reason','ask_chair','later',
-             'girl_shy','girl_explains','ask_girl','girl_shakes','horn_arrives','announcement'}:
+    if k in {'recommend','trust','horn_plan','horn_reason','ask_chair','later','horn_arrives'}:
         to_camera(im,1.19,360,613)
     elif k in {'bring_form','teacher_asks','tell_later','broken_chair'}:
         to_camera(im,1.12,360,628)
