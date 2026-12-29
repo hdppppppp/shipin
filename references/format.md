@@ -76,6 +76,7 @@
 
 - `scripts/plates.py` 负责按集号分配绘制模块。`09` 至 `16` 对应 `acts09.py`，其余通常每八集一个模块。第 33 集与第 34 集分别使用 `acts33.py` 和 `card34.py`。`35` 至 `40` 使用现有的 `family35.py`、`family37.py`、`family39.py`。第 41、42 集使用 `scripts/acts41.py`；第 43 集单独使用 `scripts/acts43.py`。通用人物控制见 `scripts/stage41.py`。新集先查分流，不默认沿用第 43 集动作。新增专属动作前先读[动作和镜头验收](shot-review.md)。
 - 模块公开字面量 `CUTS = {...}` 和 `paint(im, shot, t, u)`，可沿用 `scripts/acts09.py` 的接口。预检用 AST 读取 `CUTS`，不要用动态表达式生成。若改集号分流规则，同时改 `tools/preflight.py` 的 `cut_names`。
+- 第44、45集分别使用 `scripts/acts44.py`、`scripts/acts45.py`，共用新集的 `scripts/stage44.py`；封面由 `covers41.py` 转到 `covers44.py`。这两集不走 `acts41.py` 的默认分组。
 - `im` 为 720×1280 RGBA 舞台，`t` 是镜内秒数，`u` 是 0 至 1 的镜内进度。帧须能独立绘制。基础场景和角色先画出，之后运行 `cut`，最后统一应用相机变换、纸张颗粒和字幕。要替换整个构图，可先铺新场景。动作需要口型时读 `shot["voice"]`。
 - 字幕叠在舞台 `y=918` 至 `1022`。留出字幕区域，远景时注意脸与重点道具别躲到字幕下面。校样后看片头、动作交接与镜尾，确认镜头推进后仍然看得清。背景、动作或道具若超出现有词表，更新相应绘制、预检与分镜说明。
 
