@@ -3,8 +3,8 @@ from functools import lru_cache
 from math import sin,pi
 from PIL import Image,ImageDraw
 from stage44 import (actor,hold,room,offsets,cup,paper,INK,PAPER,TEAL,RED,GOLD,BLUE,
-                     text,line,dot,ease,grip,person,chair,desk,bare_table)
-from acts43 import table_surface,writing_hand
+                     text,line,dot,ease,grip,person,chair,desk,bare_table,writing_hand,pointing_hand)
+from acts43 import table_surface
 
 CUTS = {
  'w_opening','w_rule_speak','w_rule_paper','w_teacher_reason','w_county_visit',
@@ -142,7 +142,7 @@ def document(im,k,t,u):
             x=136+433*ease(part,0,.65);y=349+active*84
             if part>.65 and active<4:
                 lift=ease(part,.65,1);x=569-433*lift;y+=84*lift-19*sin(pi*lift)
-            writing_hand(d,x,y,s=.74)
+            writing_hand(d,x,y,s=.74,who='teacher')
         elif k=='last_line':
             writing_hand(d,174+365*ease(u,.08,.73),685,s=.74)
         elif k=='repair_request':
@@ -160,16 +160,15 @@ def document(im,k,t,u):
                 q=ease(u,.12,.79) if k=='add_words' else 1
                 if q>0:text(d,186,y,'一楼的'[:max(1,round(q*3))],30,INK)
                 line(d,[(237,493),(250,481),(263,493)],RED,3)
-                if k=='add_words':writing_hand(d,147+79*q,478,s=.73)
+                if k=='add_words':writing_hand(d,147+79*q,478,s=.73,who='teacher')
             else:text(d,411,y,word,35,INK)
         else:text(d,352,y,word,35,INK)
     if k in {'thanks','convenient','books_end','point_sentence'}:
         y={'thanks':359,'convenient':475,'books_end':690,'point_sentence':475}[k]
         if k=='point_sentence':
             # One finger reaches the sentence instead of drawing a second pen.
-            skin='#f0ae7d';q=ease(u,.05,.67)
-            line(d,[(619,943),(552,728),(438,518-27*q)],skin,31)
-            dot(d,438,518-27*q,17,skin)
+            q=ease(u,.05,.67)
+            pointing_hand(d,438,518-27*q,.9)
         else:line(d,[(154,y+30),(552,y+30)],'#b59661',3)
     if k=='paper_bottom':
         line(d,[(151,784),(554,784)],'#c7b18b',2)
@@ -257,15 +256,21 @@ def meeting(im,k,t,u,v):
 def meeting_photo():
     im=Image.new('RGBA',(720,1280))
     meeting(im,'photo_detail',13.2,.6,.45)
-    return im.crop((64,345,668,813)).resize((456,322),Image.Resampling.LANCZOS)
+    return im.crop((0,385,720,817))
 
 def bulletin(im,close=False):
     im.paste('#dfceae',(0,0,720,1280));d=ImageDraw.Draw(im)
     d.rectangle((0,680,720,1280),fill='#b8a789')
+    if close:
+        d.rectangle((29,180,691,772),fill='#9b7953')
+        d.rectangle((40,192,680,760),fill=PAPER)
+        im.alpha_composite(meeting_photo().resize((608,365),Image.Resampling.LANCZOS),(56,211))
+        text(d,360,673,'认真听取学生意见',39,RED)
+        return
     d.rectangle((74,110,663,506),fill='#9b7953')
     d.rectangle((85,122,651,494),fill='#ddd0ad')
     d.rectangle((117,145,619,478),fill=PAPER)
-    im.alpha_composite(meeting_photo().resize((456,264),Image.Resampling.LANCZOS),(140,158))
+    im.alpha_composite(meeting_photo().resize((456,274),Image.Resampling.LANCZOS),(140,151))
     text(d,368,451,'认真听取学生意见',31,RED)
     for x in (131,607):dot(d,x,151,5,TEAL)
 
@@ -282,6 +287,10 @@ def end_corridor(im,k,t,u,v):
                     mood=mood,jaw=v if speaking else 0,hands=hands,lookdown=.6 if k=='no_answer' else 0)
         cup(d,hx+14,hy-13,1.04,0)
         grip(d,*palms[1],1.44,who,1)
+        if who=='me' and k=='point_notebook':
+            px,py=palms[-1]
+            dx,dy=476-px,399-py;length=max(1,(dx*dx+dy*dy)**.5)
+            line(d,[(px,py),(px+dx/length*23,py+dy/length*23)],'#f0ae7d',9)
 
 def stairs(im,k,t,u):
     im.paste('#ded1b4',(0,0,720,1280));d=ImageDraw.Draw(im)
@@ -322,7 +331,7 @@ def paint(im,shot,t,u):
         hold(im,235,890,'me',1.5,t,260,681,lambda d,x,y:paper(d,x,y,.73),r=33,mood='neutral',eyes=.8)
         actor(im,535,890,'teacher',1.74,t+.4,eyes=-.8,jaw=v,hands={-1:(-63,-130)})
     elif k in {'posted_photo','photo_detail','photo_caption'}:
-        bulletin(im)
+        bulletin(im,close=k!='posted_photo')
         if k=='posted_photo':
             actor(im,106,1155,'mint',1.15,t+.4,eyes=.8)
             actor(im,555,1155,'me',1.15,t,eyes=-.8)

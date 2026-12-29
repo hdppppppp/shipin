@@ -5,8 +5,8 @@ from pathlib import Path
 import json,os
 from PIL import Image,ImageDraw
 from stage44 import (actor,hold,room,offsets,basketball,ballbag,INK,PAPER,TEAL,RED,
-                     GOLD,BLUE,text,line,dot,ease,grip,person,chair,desk,bare_table)
-from acts43 import table_surface,writing_hand
+                     GOLD,BLUE,text,line,dot,ease,grip,person,chair,desk,bare_table,writing_hand)
+from acts43 import table_surface
 from stage41 import to_camera
 
 CUTS = {
@@ -106,15 +106,29 @@ def game(im,k,t,u,v):
               hands={-1:(-43-10*q,-116-111*q),1:(43+10*q,-116-111*q)},
               step=(341-x)/(79*1.49) if k=='move_aside' else None,weight=sin(pi*shift) if k=='move_aside' else 1)
         if k in {'rim_hit','heart'}:
-            q=ease(u,.04,.88) if k=='rim_hit' else 1
-            a=ease(q,0,.54);b=ease(q,.54,1)
-            bx=(506-152*a)*(1-b)+(354-94*b)*b
-            by=(535-185*a-115*sin(pi*a))*(1-b)+(350+374*b)*b
-            actor(im,536,849,'boy',1.32,t+.3,mood='neutral',eyes=-.7,
-                  hands={-1:(-47,-207),1:(41,-209)})
+            if k=='rim_hit':
+                out=ease(u,.015,.13);up=ease(u,.13,.29)
+                fly=ease(u,.31,.62);drop=ease(u,.62,.96)
+                if u<.31:bx,by=506+131*out,647-175*up
+                elif u<.62:bx,by=637-256*fly,472-127*fly-158*sin(pi*fly)
+                else:bx,by=381+52*drop,345+480*drop-54*sin(pi*drop)
+                carry=u<.31
+                lower=ease(u,.43,.84)
+                aim=(637,472)
+                if carry:aim=(bx,by)
+                hands={i:((aim[0]+i*31-536)/1.32*(1-lower)+i*43*lower,
+                          (aim[1]+14-849)/1.32*(1-lower)-98*lower) for i in (-1,1)}
+                palms=actor(im,536,849,'boy',1.32,t+.3,mood='neutral',eyes=-.7,hands=hands)
+            else:
+                bx,by=433,825-18*sin(pi*ease(u,.02,.7))
+                carry=False
+                palms=actor(im,536,849,'boy',1.32,t+.3,mood='neutral',eyes=-.7,
+                            hands={-1:(-43,-98),1:(43,-98)})
             basketball(d,bx,by,36,True)
-            if k=='rim_hit' and .43<q<.65:
-                pulse=sin(pi*ease(q,.43,.65))
+            if carry:
+                for i in (-1,1):grip(d,*palms[i],1.32,'boy',i)
+            if k=='rim_hit' and .58<u<.69:
+                pulse=sin(pi*ease(u,.58,.69))
                 for j in (-1,1):line(d,[(354+j*68,348),(354+j*(68+20*pulse),337)],GOLD,4)
             if k=='heart':
                 for j in range(2):d.arc((x-66-j*9,595-j*11,x+64+j*9,720+j*9),-60,60,fill='#cf9963',width=2)
@@ -143,17 +157,29 @@ def school_pair(im,k,t,u,v):
     if k=='teacher_rub':
         rub=sin(3*pi*ease(u,.08,.65))
         teachhands[-1]=((ball_x+17+9*rub-534)/1.73,(ball_y-12-879)/1.73)
+        keep=1-ease(u,.79,.98);take=ease(u,.57,.9)
+        for i,rest in ((-1,(-44,-98)),(1,(55,-104))):
+            end=((anchors[i][0]-222)/1.57,(anchors[i][1]-879)/1.57)
+            mehands[i]=tuple(a+(b-a)*keep for a,b in zip(rest,end))
+        end=((anchors[1][0]-534)/1.73,(anchors[1][1]-879)/1.73)
+        teachhands[1]=tuple(a+(b-a)*take for a,b in zip((45,-105),end))
     if k=='return_to_me':
-        q=ease(u,.32,.67)
-        mehands[1]=(55+(anchors[1][0]-222-55*1.57)/1.57*q, -104+(anchors[1][1]-879+104*1.57)/1.57*q)
+        catch=ease(u,.16,.61);leave=ease(u,.66,.96)
+        for i,rest in ((-1,(-44,-98)),(1,(55,-104))):
+            end=((anchors[i][0]-222)/1.57,(anchors[i][1]-879)/1.57)
+            mehands[i]=tuple(a+(b-a)*catch for a,b in zip(rest,end))
+        for i,rest in ((-1,(-46,-99)),(1,(45,-105))):
+            start=((anchors[i][0]-534)/1.73,(anchors[i][1]-879)/1.73)
+            teachhands[i]=tuple(a+(b-a)*leave for a,b in zip(start,rest))
     palms=actor(im,222,879,'me',1.57,t,mood='worry',eyes=.8,jaw=v if k in {'ask_price','share_cost'} else 0,hands=mehands)
     companion='boy' if k in {'return_ball','scuff'} else 'teacher'
     teacher=actor(im,534,879,companion,1.73 if companion=='teacher' else 1.53,t+.4,eyes=-.8,
                   jaw=v if k in {'warning','eighty','responsible','scuff'} else 0,hands=teachhands)
     basketball(d,ball_x,ball_y,43,True)
     for i in (-1,1):
-        grip(d,*(palms if me_owns else teacher)[i],1.57 if me_owns else 1.73,'me' if me_owns else 'teacher',i)
-    if k=='teacher_rub':grip(d,*teacher[-1],1.73,'teacher',-1)
+        if k in {'teacher_rub','return_to_me'}:
+            grip(d,*palms[i],1.57,'me',i);grip(d,*teacher[i],1.73,'teacher',i)
+        else:grip(d,*(palms if me_owns else teacher)[i],1.57 if me_owns else 1.73,'me' if me_owns else 'teacher',i)
     if k=='eighty':
         d.rounded_rectangle((333,300,500,376),9,fill=PAPER)
         text(d,417,339,'80 元',42,RED)
@@ -179,8 +205,8 @@ def detail(im,k,t,u):
         for side in (-1,1):
             px=353+side*(36+67*opening);py=neck+4+17*q
             skin='#f0ae7d'
-            line(d,[(353+side*206,1029),(px+side*62,py+115),(px,py)],skin,40)
-            line(d,[(353+side*206,1029),(353+side*179,947)],'#d99922',57)
+            line(d,[(353+side*206,1350),(px+side*62,py+115),(px,py)],skin,40)
+            line(d,[(353+side*206,1350),(353+side*179,1064)],'#d99922',57)
             dot(d,px,py,26,skin,21)
             line(d,[(px-side*12,py+5),(353+side*18,neck+6)],skin,12)
         return
@@ -190,8 +216,12 @@ def detail(im,k,t,u):
     if k=='pocket':
         d.rectangle((119,204,611,551),fill='#33405b')
         line(d,[(219,255),(219,422),(270,472),(456,422),(456,255)],'#778397',5)
-        for j,(x,y,word,r) in enumerate(((228,689,'伍',63),(417,689,'壹',47),(544,689,'角',38))):
-            dot(d,x,y,r,'#c39848');dot(d,x,y,r-6,'#dfbb6a');text(d,x,y,word,35,INK)
+        d.rounded_rectangle((130,588,352,731),9,fill='#c7b28b',outline='#937a59',width=3)
+        text(d,241,641,'伍圆',42,TEAL)
+        text(d,241,698,'5 元',25,TEAL)
+        for x,word,small,r in ((447,'壹圆','1 元',51),(586,'伍角','5 角',43)):
+            dot(d,x,665,r,'#c39848');dot(d,x,665,r-6,'#dfbb6a')
+            text(d,x,654,word,24,INK);text(d,x,686,small,17,INK)
         text(d,360,818,'六块五',46,RED)
         return
     raise ValueError(k)
@@ -216,25 +246,44 @@ def refusal(im,k,t,u,v):
 
 def inspection(im,k,t,u,v):
     room(im,True);d=ImageDraw.Draw(im)
+    # Classmates occupy the back row throughout the same inspection scene.
+    for j,who in enumerate(('boy','girl')):
+        person(im,78+535*j,674,who,.71,'clap' if k=='applause' else 'sit',
+               'happy',t*1.3 if k=='applause' else t*.2,t=t,voice=0)
     if k in {'term_check','teacher_lift','praise','applause'}:
         lift=ease(u,.12,.78) if k=='teacher_lift' else 1 if k in {'praise','applause'} else 0
         cx,cy=498-95*lift,667-120*lift
         hold(im,520,882,'teacher',1.72,t+.4,cx,cy,
              lambda d,x,y:basketball(d,x,y,47,True),r=47,eyes=-.7,jaw=v if k=='praise' else 0)
         chair(im,218,880,1.44)
-        person(im,218,880,'me',1.44,'sit','happy',t*.2,t=t,gaze=.8)
-        if k=='applause':
-            for j,who in enumerate(('boy','girl')):
-                person(im,99+498*j,1107,who,1.02,'clap','happy',t*1.3,t=t)
+        hold(im,218,880,'me',1.55,t,291,704,
+             lambda d,x,y:ballbag(d,x,y,.83,1,False),r=43,mood='happy',eyes=.8,dip=29)
         return
-    # He rises into the offer; the teacher never takes the bag.
-    q=ease(u,.07,.61) if k=='offer_bag' else 1
+    # The teacher returns the inspected ball into the open bag before it is offered.
+    is_offer=k=='offer_bag'
+    rise=ease(u,.42,.7) if is_offer else 1
+    offer=ease(u,.51,.93) if is_offer else 1
+    insert=ease(u,.055,.41) if is_offer else 1
+    close=ease(u,.4,.57) if is_offer else 1
     chair(im,218,880,1.44)
-    bx,by=291+62*q,704-32*q
-    hold(im,218,880,'me',1.55,t,bx,by,lambda d,x,y:ballbag(d,x,y,.83),r=43,
-         mood='happy' if k=='offer_bag' else 'worry',eyes=.8,dip=29*(1-q))
-    actor(im,539,880,'teacher',1.74,t+.4,eyes=-.8,
-          jaw=v if k=='next_term' else 0,hands={-1:(-43,-96),1:(43,-96)})
+    bx,by=291+62*offer,704-32*rise
+    cx,cy=403+(bx-403)*insert,547+(by+20-547)*insert
+    release=ease(u,.37,.59) if is_offer else 1
+    teacher_hands={}
+    for i,rest in ((-1,(-43,-96)),(1,(43,-96))):
+        start=((cx+i*38-520)/1.72,(cy+18-882)/1.72)
+        teacher_hands[i]=tuple(a+(b-a)*release for a,b in zip(start,rest))
+    teacher=actor(im,520,882,'teacher',1.72,t+.4,eyes=-.8,
+          jaw=v if k=='next_term' else 0,hands=teacher_hands,lookdown=.4*(1-release))
+    if is_offer and insert<1:
+        layer=Image.new('RGBA',im.size);basketball(ImageDraw.Draw(layer),cx,cy,47,True)
+        if insert>.5:layer.paste((0,0,0,0),(0,round(by-58),720,1280))
+        im.alpha_composite(layer)
+    hold(im,218,880,'me',1.55,t,bx,by,
+         lambda d,x,y:ballbag(d,x,y,.83,1-close,close>.94),r=43,
+         mood='happy' if is_offer else 'worry',eyes=.8,dip=29*(1-rise))
+    if is_offer and release<1:
+        for i in (-1,1):grip(d,*teacher[i],1.72,'teacher',i)
 
 @lru_cache(maxsize=1)
 def knot_seconds():

@@ -8,7 +8,7 @@ from stage41 import pose, shade, grip
 from puppets import CAST, person, chair, desk
 from acts09 import ease, dot
 from acts17 import _text as text, _stroke as line
-from acts43 import room_plate, table_surface, pencil, writing_hand
+from acts43 import room_plate, table_surface, pencil
 
 INK='#3d3435'
 PAPER='#fff0cf'
@@ -67,11 +67,12 @@ def basketball(d,x,y,r=45,scuffed=False,worn=False,angle=0):
 
 def ballbag(d,x,y,s=1,opening=0,knot=True,name=True,ink=1):
     # x,y is the centre; the opening and tied cord share one neck.
-    d.polygon([(x-36*s,y-73*s),(x+36*s,y-73*s),(x+65*s,y-12*s),
+    neck=36+28*opening
+    d.polygon([(x-neck*s,y-73*s),(x+neck*s,y-73*s),(x+65*s,y-12*s),
                (x+57*s,y+64*s),(x-55*s,y+66*s),(x-65*s,y-6*s)],fill=TEAL)
     d.arc((x-57*s,y-43*s,x+54*s,y+65*s),26,161,fill='#5d8270',width=max(1,round(3*s)))
     for side in (-1,1):line(d,[(x+side*30*s,y-59*s),(x+side*48*s,y+42*s)],'#254b45',3*s)
-    mouth=12+26*opening
+    mouth=12+50*opening
     d.ellipse((x-mouth*s,y-79*s,x+mouth*s,y-65*s),fill='#183b36',outline='#739685',width=max(1,round(3*s)))
     line(d,[(x-34*s,y-65*s),(x+34*s,y-65*s)],'#c6ab75',3*s)
     if knot:
@@ -106,3 +107,29 @@ def bare_table(d,y=768):
     d.polygon([(73,y-38),(624,y-38),(665,y),(37,y)],fill='#d3a473')
     d.rectangle((42,y,660,y+43),fill='#a9774d')
     for x in (67,620):d.rectangle((x,y+40,x+17,1110),fill='#805737')
+
+def writing_hand(d,x,y,s=1,who='me'):
+    """The nib is x,y; the sleeve enters from outside the right frame edge."""
+    skin=CAST[who][0];top=CAST[who][2]
+    hx,hy=x+31*s,y-43*s
+    elbow=(hx+141*s,hy+176*s);entry=(780,hy+445*s)
+    line(d,[entry,elbow,(hx+10*s,hy+6*s)],skin,36*s)
+    dx,dy=elbow[0]-entry[0],elbow[1]-entry[1];length=max(1,(dx*dx+dy*dy)**.5)
+    nx,ny=-dy/length,dx/length
+    sleeve=[(entry[0]+nx*61*s,entry[1]+ny*61*s),(entry[0]-nx*61*s,entry[1]-ny*61*s),
+            (elbow[0]-nx*26*s,elbow[1]-ny*26*s),(elbow[0]+nx*26*s,elbow[1]+ny*26*s)]
+    d.polygon(sleeve,fill=top,outline='#bca682',width=max(1,round(2*s)))
+    line(d,[(elbow[0]-13*s,elbow[1]+10*s),(elbow[0]+15*s,elbow[1]-8*s)],
+         GOLD if who=='me' else TEAL,7*s)
+    dot(d,hx,hy,29*s,skin,24*s)
+    pencil(d,x,y,.91*s,-.35)
+    line(d,[(hx-13*s,hy+4*s),(x+14*s,y-21*s),(x+23*s,y-12*s)],skin,14*s)
+    line(d,[(hx-7*s,hy+13*s),(x+26*s,y-9*s)],'#d89161',3*s)
+
+def pointing_hand(d,x,y,s=1,who='me'):
+    skin=CAST[who][0];top=CAST[who][2]
+    palm=(x+19*s,y+37*s);elbow=(x+116*s,y+151*s)
+    line(d,[(778,y+261*s),elbow,palm],skin,32*s)
+    line(d,[(778,y+261*s),elbow],top,50*s)
+    dot(d,*palm,24*s,skin,21*s)
+    line(d,[(x+11*s,y+27*s),(x,y)],skin,15*s)
